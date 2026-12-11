@@ -477,6 +477,7 @@ $("#btn-need-help").addEventListener("click",()=>openSheet("sheet-help"));
 
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
+  const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
   openSheet("sheet-active");
   if(sb && sbUser){ sendLiveRequest(); return; }
   $("#active-title").textContent="Finding a nearby driver…";
