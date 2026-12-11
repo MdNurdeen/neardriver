@@ -101,8 +101,8 @@ body.is-live #demo-banner,body.is-live #view-home .card{display:none}
 .golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-72px;position:relative;z-index:6;pointer-events:none}
 .golive-wrap button{pointer-events:auto}
 .golive-wrap strong,.golive-wrap .small{background:rgba(0,0,0,.78);color:#fff;padding:5px 12px;border-radius:999px}
-#btn-golive{width:auto;height:auto;border-radius:999px;background:#06c167;color:#fff;font-size:16px;font-weight:800;letter-spacing:.3px;line-height:1;border:0;box-shadow:0 8px 24px rgba(6,193,103,.4);padding:15px 34px}
-#btn-golive.live{background:#e11900;box-shadow:0 10px 30px rgba(225,25,0,.45)}
+#btn-golive{width:auto;height:auto;border-radius:999px;background:#06c167;color:#fff;font-size:16px;font-weight:800;letter-spacing:.3px;line-height:1;border:0;box-shadow:none;padding:15px 34px}
+#btn-golive.live{background:#e11900;box-shadow:none}
 .golive-wrap strong{margin-top:12px;font-size:16px}
 .golive-wrap .small{margin-top:3px;line-height:1.45;max-width:340px}
 #view-setup,#view-profile{margin:14px}
@@ -346,6 +346,14 @@ $("#radius-sel").addEventListener("change",e=>{
 $("#btn-golive").addEventListener("click",()=>{
   const t=$("#toggle-avail"); t.checked=!t.checked; t.dispatchEvent(new Event("change"));
 });
+let swipeY=null;
+$("#btn-golive").addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY;},{passive:true});
+$("#btn-golive").addEventListener("touchend",e=>{
+  if(swipeY===null) return;
+  const dy=swipeY-e.changedTouches[0].clientY; swipeY=null;
+  const t=$("#toggle-avail");
+  if(dy>40 && t.checked){ t.checked=false; t.dispatchEvent(new Event("change")); }
+},{passive:true});
 $("#toggle-avail").addEventListener("change",e=>{
   const on=e.target.checked;
   const gb=$("#btn-golive");
