@@ -23,8 +23,8 @@ main{padding:0 14px 110px;max-width:560px;margin:0 auto}
 .recenter-btn .ring{fill:none;stroke:currentColor;stroke-width:2}
 .recenter-btn .dot{fill:currentColor}
 .recenter-btn.in-view{color:#1a73e8!important}
-.recenter-btn.in-view .ring{fill:#1a73e8;stroke:#1a73e8}
-.recenter-btn.in-view .dot{fill:#fff}
+.recenter-btn.in-view .ring{fill:none;stroke:#1a73e8}
+.recenter-btn.in-view .dot{fill:#1a73e8}
 .u-badge{position:absolute;left:-7px;top:-7px;width:19px;height:19px;border-radius:50%;background:#000;color:#fff;border:2px solid #fff;font-size:11px;font-weight:900;display:grid;place-items:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1}
@@ -96,7 +96,8 @@ nav button.on{color:#000;background:#fff}
 .card{border-color:#222;box-shadow:0 8px 28px rgba(0,0,0,.35)}
 header{border-bottom:1px solid #1c1c1c}
 #map{transition:height .35s ease}
-body.is-live #map{height:calc(100dvh - 215px);min-height:430px}
+body.is-live #map{height:calc(100dvh - 148px);min-height:430px}
+body.is-live #demo-banner,body.is-live #view-home .card{display:none}
 .golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-72px;position:relative;z-index:6;pointer-events:none}
 .golive-wrap button{pointer-events:auto}
 .golive-wrap strong,.golive-wrap .small{background:rgba(0,0,0,.78);color:#fff;padding:5px 12px;border-radius:999px}
