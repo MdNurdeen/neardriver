@@ -102,6 +102,9 @@ header{border-bottom:1px solid #1c1c1c}
 body.is-live #map{height:calc(100dvh - 148px);min-height:430px}
 body.is-live #view-home .card{display:none}
 #view-home .golive-wrap + .card{margin-top:22px}
+#map{margin:14px 14px 0;border-radius:18px;overflow:hidden}
+body.map-full #map,body.is-live #map{margin:0;border-radius:0;height:calc(100dvh - 148px);min-height:430px}
+body.map-full #view-home .card{display:none}
 .golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-72px;position:relative;z-index:6;pointer-events:none}
 .golive-wrap button{pointer-events:auto}
 .golive-wrap strong,.golive-wrap .small{background:rgba(0,0,0,.78);color:#fff;padding:5px 12px;border-radius:999px}
@@ -177,7 +180,7 @@ body.is-live #view-home .card{display:none}
 <!-- NEED HELP SHEET -->
 <div id="sheet-help" class="sheet hidden">
   <h2>What do you need?</h2>
-  <p class="small">Nearby drivers who offer this help get your request and your offer. Exact locations are shared both ways only with the driver who accepts.</p>
+  <p class="small">No need to go live first. Nearby drivers who offer this help get your request and your offer. Exact locations are shared both ways only with the driver who accepts.</p>
   <div class="grid" id="help-types"></div>
   <label>Your offer to the helper ($)<input type="text" inputmode="decimal" id="help-offer" value="20"></label>
   <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
@@ -278,6 +281,13 @@ function initMap(){
   const Recenter=L.Control.extend({options:{position:"bottomright"},onAdd(){const b=L.DomUtil.create("button","recenter-btn");b.type="button";b.title="Bring map back to me";b.setAttribute("aria-label","Bring map back to me");b.id="btn-recenter";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg>';L.DomEvent.on(b,"click",e=>{L.DomEvent.stopPropagation(e);recenterOnMe();});return b;}});
   map.addControl(new Recenter());
   map.on("moveend zoomend",()=>{updateRecenterState();scheduleAutoRecenter();});
+  let downAt=null;
+  map.on("mousedown",e=>{downAt=e.containerPoint;});
+  map.on("click",e=>{
+    if(downAt && Math.abs(e.containerPoint.x-downAt.x)+Math.abs(e.containerPoint.y-downAt.y)>8) return;
+    document.body.classList.toggle("map-full");
+    setTimeout(()=>{if(map)map.invalidateSize();},380);
+  });
   map.on("dragstart zoomstart",()=>{if(autoRecenterTimer){clearTimeout(autoRecenterTimer);autoRecenterTimer=null;}});
   map.attributionControl.setPrefix(false);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,detectRetina:true,attribution:"© OpenStreetMap contributors"}).addTo(map);
