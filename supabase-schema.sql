@@ -11,6 +11,7 @@ create table public.profiles (
   first_name text not null,
   platform text not null check (platform in ('Uber','Lyft','DoorDash','Taxi','Other delivery')),
   vehicle text,
+  help_offered text[] not null default '{}',  -- e.g. {"Jump start","Tow strap"}
   verified boolean not null default false,        -- set true by admin after proof check
   rating numeric(2,1) default 5.0,
   helps_given int not null default 0,
@@ -33,6 +34,7 @@ create table public.help_requests (
   requester_id uuid not null references public.profiles(id),
   helper_id uuid references public.profiles(id),
   help_type text not null,
+  offer_amount numeric(8,2),                  -- cash offer from requester, e.g. 20.00
   note text,
   exact_lat double precision not null,
   exact_lng double precision not null,
@@ -108,7 +110,7 @@ create policy "participants update request" on public.help_requests
 
 -- Public-safe view of open requests: approximate area only, no exact coords.
 create view public.open_requests_approx as
-  select id, requester_id, help_type, note, status, created_at,
+  select id, requester_id, help_type, offer_amount, note, status, created_at,
          round(exact_lat::numeric, 2) as approx_lat,   -- ~1 km grid
          round(exact_lng::numeric, 2) as approx_lng
   from public.help_requests

@@ -69,6 +69,8 @@ nav button.on{color:var(--accent)}
       <select id="f-platform"><option>Uber</option><option>Lyft</option><option>DoorDash</option><option>Taxi</option><option>Other delivery</option></select>
     </label>
     <label>Your vehicle<input type="text" id="f-vehicle" placeholder="e.g. Grey Honda Civic"></label>
+    <label>Help I can offer (tap all that apply)</label>
+    <div class="grid" id="my-offers"></div>
     <div style="height:14px"></div>
     <button class="btn" id="btn-join">Create my driver profile</button>
     <p class="small">Demo build: profile is saved on this phone only. The live version adds phone verification and driver proof checked before approval.</p>
@@ -91,7 +93,10 @@ nav button.on{color:var(--accent)}
     <button class="btn" id="btn-need-help">🆘 &nbsp;I need help</button>
     <div class="card">
       <strong>Drivers near you</strong>
-      <div class="small" id="nearby-note">Approximate areas only. Exact location is shared only after a driver accepts your request.</div>
+      <div class="small" id="nearby-note">Drivers within 5 km, approximate areas only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
+      <label>Show drivers within
+        <select id="radius-sel"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="25">25 km</option></select>
+      </label>
       <div id="nearby-list"></div>
     </div>
     <div class="card">
@@ -118,8 +123,9 @@ nav button.on{color:var(--accent)}
 <!-- NEED HELP SHEET -->
 <div id="sheet-help" class="sheet hidden">
   <h2>What do you need?</h2>
-  <p class="small">Nearby available drivers get your request. Your exact location is shared only with the driver who accepts.</p>
+  <p class="small">Nearby drivers who offer this help get your request and your offer. Exact locations are shared both ways only with the driver who accepts.</p>
   <div class="grid" id="help-types"></div>
+  <label>Your offer to the helper ($)<input type="text" inputmode="decimal" id="help-offer" value="20"></label>
   <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
   <div style="height:14px"></div>
   <button class="btn" id="btn-send-help">Send to nearby drivers</button>
@@ -169,11 +175,12 @@ let selectedHelp = "Jump start";
 
 // Demo drivers (replaced by live Supabase data in production)
 const DEMO_DRIVERS = [
-  {name:"Ahmed", platform:"Uber", vehicle:"White Toyota Corolla", rating:4.9, helps:23, dLat:0.006, dLng:0.008},
-  {name:"Priya", platform:"DoorDash", vehicle:"Blue Hyundai Elantra", rating:5.0, helps:11, dLat:-0.009, dLng:0.005},
-  {name:"Marcus", platform:"Lyft", vehicle:"Black Honda CR-V", rating:4.8, helps:31, dLat:0.012, dLng:-0.010},
-  {name:"Simran", platform:"Uber", vehicle:"Silver Nissan Rogue", rating:4.9, helps:7, dLat:-0.014, dLng:-0.012}
+  {name:"Ahmed", platform:"Uber", vehicle:"White Toyota Corolla", rating:4.9, helps:23, dLat:0.006, dLng:0.008, offers:["Jump start","Booster cables"]},
+  {name:"Priya", platform:"DoorDash", vehicle:"Blue Hyundai Elantra", rating:5.0, helps:11, dLat:-0.009, dLng:0.005, offers:["Out of fuel","General help"]},
+  {name:"Marcus", platform:"Lyft", vehicle:"Black Honda CR-V", rating:4.8, helps:31, dLat:0.012, dLng:-0.010, offers:["Need a tow","Flat tire","Tow strap"]},
+  {name:"Simran", platform:"Uber", vehicle:"Silver Nissan Rogue", rating:4.9, helps:7, dLat:-0.014, dLng:-0.012, offers:["Jump start","Booster pack","Translation help"]}
 ];
+let radiusKm = 5;
 const HELP_TYPES = ["Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
 
 function toast(msg){
@@ -217,14 +224,16 @@ function renderDrivers(){
     const pos=[base[0]+d.dLat, base[1]+d.dLng];
     // Approximate area circle — never an exact pin for other drivers
     const c=L.circle(pos,{radius:450,color:"#ffb020",weight:1.5,fillColor:"#ffb020",fillOpacity:.18}).addTo(map);
-    c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>★ ${d.rating} · ${d.helps} helps<br><i>Approximate area</i>`);
+    c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>Can help with: ${(d.offers||[]).join(", ")}<br>★ ${d.rating} · ${d.helps} helps<br><i>Approximate area</i>`);
     driverLayers.push(c);
   });
   const list=$("#nearby-list"); list.innerHTML="";
-  DEMO_DRIVERS.map(d=>({...d,km:distKm(base,[base[0]+d.dLat,base[1]+d.dLng])}))
-    .sort((a,b)=>a.km-b.km).forEach(d=>{
+  const near=DEMO_DRIVERS.map(d=>({...d,km:distKm(base,[base[0]+d.dLat,base[1]+d.dLng])}))
+    .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
+  if(!near.length) list.innerHTML='<p class="small">No available drivers within '+radiusKm+' km right now. Try a bigger radius.</p>';
+  near.forEach(d=>{
       const el=document.createElement("div");el.className="driver";
-      el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
+      el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${(d.offers||[]).map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
       list.appendChild(el);
     });
 }
@@ -244,6 +253,12 @@ function startWatching(){
 }
 function stopWatching(){ if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
 
+$("#radius-sel").addEventListener("change",e=>{
+  radiusKm=Number(e.target.value);
+  $("#nearby-note").textContent=`Drivers within ${radiusKm} km, approximate areas only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.`;
+  renderDrivers();
+});
+
 // Availability toggle
 $("#toggle-avail").addEventListener("change",e=>{
   const on=e.target.checked;
@@ -255,11 +270,21 @@ $("#toggle-avail").addEventListener("change",e=>{
   else { stopWatching(); toast("You are hidden. Drivers can no longer see your area."); }
 });
 
+// Help I can offer picker
+const OFFER_TYPES=["Jump start","Booster pack","Booster cables","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help","General help"];
+let myOffers=new Set(["General help"]);
+const mo=$("#my-offers");
+OFFER_TYPES.forEach(o=>{
+  const b=document.createElement("button");b.type="button";b.className="chip"+(myOffers.has(o)?" sel":"");b.textContent=o;
+  b.addEventListener("click",()=>{ myOffers.has(o)?myOffers.delete(o):myOffers.add(o); b.classList.toggle("sel"); });
+  mo.appendChild(b);
+});
+
 // Setup
 $("#btn-join").addEventListener("click",()=>{
   const name=$("#f-name").value.trim();
   if(!name){ toast("Please enter your first name."); return; }
-  profile={name,platform:$("#f-platform").value,vehicle:$("#f-vehicle").value.trim()||"Vehicle not added",joined:new Date().toISOString()};
+  profile={name,platform:$("#f-platform").value,vehicle:$("#f-vehicle").value.trim()||"Vehicle not added",offers:[...myOffers],joined:new Date().toISOString()};
   localStorage.setItem("nd_profile",JSON.stringify(profile));
   show("home"); initMap(); startWatching();
   toast(`Welcome, ${name}. Turn on “Available to help” when you are out driving.`);
@@ -271,7 +296,7 @@ $("#btn-edit-profile").addEventListener("click",()=>{
 function renderProfile(){
   if(!profile) return;
   $("#profile-body").innerHTML=
-    `<div class="driver"><div class="avatar">${profile.name[0].toUpperCase()}</div><div class="grow"><strong>${profile.name}</strong><div class="small">${profile.platform} · ${profile.vehicle}</div><div class="small">Verification: pending in live version</div></div></div>
+    `<div class="driver"><div class="avatar">${profile.name[0].toUpperCase()}</div><div class="grow"><strong>${profile.name}</strong><div class="small">${profile.platform} · ${profile.vehicle}</div><div class="small">Can help with: ${(profile.offers||["General help"]).join(", ")}</div><div class="small">Verification: pending in live version</div></div></div>
      <p class="small">Privacy: approximate area only while available. Exact location is shared only with a driver who accepts your help request, and it expires when the request closes.</p>`;
 }
 $("#btn-install-help").addEventListener("click",()=>{
@@ -294,20 +319,46 @@ let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",()=>{
   openSheet("sheet-active");
   $("#active-title").textContent="Finding a nearby driver…";
-  $("#active-sub").textContent=`Request sent: ${selectedHelp}. Available drivers near you have been notified.`;
+  const offer=($("#help-offer").value||"20").replace(/[^0-9.]/g,"")||"20";
+  $("#active-sub").textContent=`Request sent: ${selectedHelp} — your offer $${offer}. Nearby drivers who offer this help have been notified.`;
   $("#active-body").innerHTML=""; $("#chat-box").classList.add("hidden"); $("#btn-resolved").classList.add("hidden");
   // Demo: nearest driver accepts after a few seconds
   acceptTimer=setTimeout(()=>{
     const base=basePos();
-    const d=DEMO_DRIVERS.map(x=>({...x,km:distKm(base,[base[0]+x.dLat,base[1]+x.dLng])})).sort((a,b)=>a.km-b.km)[0];
-    $("#active-title").textContent=`${d.name} is coming to help`;
-    $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away. Exact locations are now shared between you two only.`;
+    const offer=($("#help-offer").value||"20").replace(/[^0-9.]/g,"")||"20";
+    const pool=DEMO_DRIVERS.filter(x=>(x.offers||[]).some(o=>selectedHelp.toLowerCase().includes(o.toLowerCase().split(" ")[0])||o.toLowerCase().includes(selectedHelp.toLowerCase().split(" ")[0])));
+    const d=(pool.length?pool:DEMO_DRIVERS).map(x=>({...x,km:distKm(base,[base[0]+x.dLat,base[1]+x.dLng])})).sort((a,b)=>a.km-b.km)[0];
+    $("#active-title").textContent=`${d.name} accepted your $${offer} offer`;
+    $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away and driving toward you. You can now see each other's exact live location — only you two.`;
+    showExactPair(d);
     $("#active-body").innerHTML=`<div class="driver"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><span class="pill">Accepted</span></div>`;
     $("#chat-box").classList.remove("hidden"); $("#btn-resolved").classList.remove("hidden");
     addChat(`Hi, I accepted your ${selectedHelp.toLowerCase()} request. On my way — stay somewhere safe.`,false);
     toast(`${d.name} accepted your request.`);
   },3500);
 });
+let exactLayers=[], approachTimer=null;
+function showExactPair(d){
+  closeSheets(); setTimeout(()=>openSheet("sheet-active"),50);
+  if(!map) return;
+  const base=basePos(); let hp=[base[0]+d.dLat, base[1]+d.dLng];
+  exactLayers.forEach(l=>map.removeLayer(l)); exactLayers=[];
+  const helperPin=L.marker(hp).addTo(map).bindPopup(`${d.name} — exact location (shared with you only)`);
+  const line=L.polyline([hp,base],{color:"#2ecc71",weight:4,dashArray:"8 8"}).addTo(map);
+  exactLayers=[helperPin,line];
+  map.fitBounds([hp,base],{padding:[50,50]});
+  if(approachTimer) clearInterval(approachTimer);
+  approachTimer=setInterval(()=>{
+    hp=[hp[0]+(base[0]-hp[0])*0.08, hp[1]+(base[1]-hp[1])*0.08];
+    helperPin.setLatLng(hp); line.setLatLngs([hp,base]);
+    if(distKm(hp,base)<0.05){ clearInterval(approachTimer); toast(`${d.name} has arrived.`); }
+  },2000);
+}
+function clearExactPair(){
+  if(approachTimer) clearInterval(approachTimer);
+  if(map) exactLayers.forEach(l=>map.removeLayer(l));
+  exactLayers=[];
+}
 function addChat(text,me){
   const el=document.createElement("div");el.className="chatmsg"+(me?" me":"");el.textContent=text;
   $("#chat-list").appendChild(el);
@@ -319,6 +370,7 @@ $("#btn-chat-send").addEventListener("click",()=>{
 });
 function endRequest(msg){
   if(acceptTimer) clearTimeout(acceptTimer);
+  clearExactPair();
   closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
 }
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
@@ -326,7 +378,7 @@ $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exa
 
 // Incoming demo
 $("#btn-simulate").addEventListener("click",()=>{
-  $("#incoming-body").innerHTML="<strong>Ahmed</strong> (Uber, white Toyota Corolla) needs a <strong>jump start</strong>, about 1.2 km from you.<br><span class='small'>“Battery dead at the gas station, no cables.”</span>";
+  $("#incoming-body").innerHTML="<strong>Ahmed</strong> (Uber, white Toyota Corolla) needs a <strong>jump start</strong>, about 1.2 km from you. <strong>Offer: $20.</strong><br><span class='small'>“Battery dead at the gas station, no cables.”</span>";
   openSheet("sheet-incoming");
 });
 $("#btn-accept").addEventListener("click",()=>{

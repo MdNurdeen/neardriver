@@ -1,8 +1,11 @@
 # NearDriver — Driver Help Network
 
 A web app (PWA) where verified gig drivers (Uber, Lyft, DoorDash, taxi) can see
-nearby drivers who are **available to help**, and request help: jump start, flat
-tire, fuel, accident witness, unsafe passenger, tow, translation.
+nearby drivers within a chosen radius (default 5 km) who are **available to
+help**, see **what help each driver offers** (booster pack/cables, tow strap,
+fuel, translation, general help), and post a request **with a cash offer**
+(e.g. $20 for a boost). When a driver accepts, both drivers see each other's
+exact live location and the helper drives to them.
 
 ## Privacy design (the core rule)
 
@@ -21,7 +24,10 @@ tire, fuel, accident witness, unsafe passenger, tow, translation.
 - Driver profile setup (saved on the phone)
 - Map (Leaflet + OpenStreetMap, free) with approximate-area circles
 - Real phone GPS for your own position
-- Nearby driver list (demo drivers for now)
+- Nearby driver list within 2/5/10/25 km, each showing the help they offer
+- Profile: pick the help you can offer (booster, tow, fuel, translation…)
+- Cash offer on every request; exact locations shared both ways on accept,
+  helper marker moves toward you
 - Full help-request flow: choose type → request sent → a driver accepts →
   exact-location notice + chat → resolved/cancelled
 - Incoming-request simulation
