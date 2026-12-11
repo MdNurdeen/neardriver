@@ -91,10 +91,10 @@ nav button.on{color:#000;background:#fff}
 header{border-bottom:1px solid #1c1c1c}
 #map{transition:height .35s ease}
 body.is-live #map{height:calc(100dvh - 215px);min-height:430px}
-.golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-104px;position:relative;z-index:6;pointer-events:none}
+.golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-72px;position:relative;z-index:6;pointer-events:none}
 .golive-wrap button{pointer-events:auto}
 .golive-wrap strong,.golive-wrap .small{background:rgba(0,0,0,.78);color:#fff;padding:5px 12px;border-radius:999px}
-#btn-golive{width:92px;height:92px;border-radius:50%;background:#06c167;color:#fff;font-size:19px;font-weight:900;letter-spacing:.5px;line-height:1.15;border:5px solid #000;box-shadow:0 10px 30px rgba(6,193,103,.45);padding:0}
+#btn-golive{width:auto;height:auto;border-radius:999px;background:#06c167;color:#fff;font-size:16px;font-weight:800;letter-spacing:.3px;line-height:1;border:0;box-shadow:0 8px 24px rgba(6,193,103,.4);padding:15px 34px}
 #btn-golive.live{background:#e11900;box-shadow:0 10px 30px rgba(225,25,0,.45)}
 .golive-wrap strong{margin-top:12px;font-size:16px}
 .golive-wrap .small{margin-top:3px;line-height:1.45;max-width:340px}
@@ -131,7 +131,7 @@ body.is-live #map{height:calc(100dvh - 215px);min-height:430px}
   <section id="view-home" class="hidden">
     <div id="map"></div>
     <div class="golive-wrap">
-      <button id="btn-golive" type="button" aria-pressed="false">GO<br>LIVE</button>
+      <button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button>
       <strong id="avail-title">You are not visible</strong>
       <div class="small" id="avail-sub">Tap GO LIVE when you are out driving and willing to help nearby drivers.</div>
       <input type="checkbox" id="toggle-avail" class="hidden" aria-hidden="true" tabindex="-1">
@@ -337,7 +337,7 @@ $("#btn-golive").addEventListener("click",()=>{
 $("#toggle-avail").addEventListener("change",e=>{
   const on=e.target.checked;
   const gb=$("#btn-golive");
-  gb.innerHTML = on ? "GO<br>OFFLINE" : "GO<br>LIVE";
+  gb.textContent = on ? "GO OFFLINE" : "GO LIVE";
   gb.classList.toggle("live",on);
   gb.setAttribute("aria-pressed",on?"true":"false");
   document.body.classList.toggle("is-live",on);
