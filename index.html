@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>NearDriver — Driver Help Network</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#0b1220;--card:#131c2e;--card2:#1a2740;--text:#f2f5fa;--muted:#9fb0c7;--accent:#ffb020;--green:#2ecc71;--red:#ff4d4d;--line:#263453}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-size:22px}
+h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:13px}
+.badge{margin-left:auto;background:#3a2c07;color:var(--accent);border:1px solid #6b5310;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600}
+main{padding:0 14px 110px;max-width:560px;margin:0 auto}
+#map{height:46vh;min-height:320px;border-radius:18px;border:1px solid var(--line);z-index:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1}
+.switch{position:relative;width:58px;height:32px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.track{position:absolute;inset:0;background:#33415e;border-radius:999px;transition:.2s}
+.track:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.switch input:checked + .track{background:var(--green)}
+.switch input:checked + .track:after{left:29px}
+button{font:inherit;border:0;border-radius:14px;padding:14px 16px;font-weight:700;cursor:pointer}
+.btn{background:var(--accent);color:#1a1200;width:100%}
+.btn2{background:var(--card2);color:var(--text);border:1px solid var(--line);width:100%}
+.btn-red{background:var(--red);color:#fff;width:100%}
+.btn-green{background:var(--green);color:#04150a;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:13px 10px;font-weight:600}
+.chip.sel{outline:2px solid var(--accent);background:#2a2410}
+input[type=text],select,textarea{width:100%;background:#0e1626;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px;font:inherit;margin-top:6px}
+label{font-size:13px;color:var(--muted);display:block;margin-top:12px}
+.driver{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.driver:last-child{border-bottom:0}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;color:var(--accent);flex:none}
+.small{font-size:13px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;background:#12351f;color:#7be495;font-size:12px;font-weight:700}
+.hidden{display:none!important}
+.sheet{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));z-index:50;max-width:560px;margin:0 auto;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+.sheet h2{margin:0 0 6px;font-size:19px}
+.toast{position:fixed;left:16px;right:16px;bottom:96px;background:#1d2c47;border:1px solid var(--line);padding:13px 15px;border-radius:14px;z-index:60;text-align:center;font-weight:600;max-width:528px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(11,18,32,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:40}
+nav button{background:none;color:var(--muted);padding:6px 14px;font-size:13px}
+nav button.on{color:var(--accent)}
+.chatmsg{background:var(--card2);border-radius:14px;padding:10px 12px;margin:8px 0;max-width:85%}
+.chatmsg.me{margin-left:auto;background:#3a2c07}
+.leaflet-container{background:#0e1626}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🚕</div>
+  <div><h1>NearDriver</h1><div class="sub">Drivers helping drivers</div></div>
+  <span class="badge">DEMO</span>
+</header>
+
+<main>
+  <!-- SETUP -->
+  <section id="view-setup" class="card hidden">
+    <h2 style="margin:0">Join as a driver</h2>
+    <p class="small">Only verified drivers can see or answer help requests. Your exact location is never shown on the map — only an approximate area, and only while you are set to “Available to help.”</p>
+    <label>Your first name<input type="text" id="f-name" placeholder="e.g. Noor" autocomplete="given-name"></label>
+    <label>You drive for
+      <select id="f-platform"><option>Uber</option><option>Lyft</option><option>DoorDash</option><option>Taxi</option><option>Other delivery</option></select>
+    </label>
+    <label>Your vehicle<input type="text" id="f-vehicle" placeholder="e.g. Grey Honda Civic"></label>
+    <div style="height:14px"></div>
+    <button class="btn" id="btn-join">Create my driver profile</button>
+    <p class="small">Demo build: profile is saved on this phone only. The live version adds phone verification and driver proof checked before approval.</p>
+  </section>
+
+  <!-- MAP / HOME -->
+  <section id="view-home" class="hidden">
+    <div class="card" id="demo-banner" style="margin:0 0 14px;border-color:#6b5310"><strong>Demo mode</strong><div class="small">Map and nearby drivers are live in this preview. Tap “I need help” to try the full flow, or complete your driver profile from the Profile tab.</div></div>
+    <div id="map"></div>
+    <div class="card">
+      <div class="row">
+        <div class="grow">
+          <strong id="avail-title">You are not visible</strong>
+          <div class="small" id="avail-sub">Turn this on when you are out driving and willing to help nearby drivers.</div>
+        </div>
+        <label class="switch" aria-label="Available to help"><input type="checkbox" id="toggle-avail"><span class="track"></span></label>
+      </div>
+    </div>
+    <div style="height:14px"></div>
+    <button class="btn" id="btn-need-help">🆘 &nbsp;I need help</button>
+    <div class="card">
+      <strong>Drivers near you</strong>
+      <div class="small" id="nearby-note">Approximate areas only. Exact location is shared only after a driver accepts your request.</div>
+      <div id="nearby-list"></div>
+    </div>
+    <div class="card">
+      <strong>Safety first</strong>
+      <p class="small" style="margin:6px 0 12px">In a real emergency, call 911 first. NearDriver is for driver-to-driver help, not emergency services.</p>
+      <a href="tel:911"><button class="btn-red">Call 911</button></a>
+      <div style="height:10px"></div>
+      <button class="btn2" id="btn-simulate">Demo: simulate an incoming help request</button>
+    </div>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="view-profile" class="card hidden">
+    <h2 style="margin:0">My profile</h2>
+    <div id="profile-body" style="margin-top:10px"></div>
+    <div style="height:14px"></div>
+    <button class="btn2" id="btn-edit-profile">Edit profile</button>
+    <div style="height:10px"></div>
+    <button class="btn2" id="btn-install-help">Add NearDriver to Home Screen</button>
+    <p class="small" id="install-text"></p>
+  </section>
+</main>
+
+<!-- NEED HELP SHEET -->
+<div id="sheet-help" class="sheet hidden">
+  <h2>What do you need?</h2>
+  <p class="small">Nearby available drivers get your request. Your exact location is shared only with the driver who accepts.</p>
+  <div class="grid" id="help-types"></div>
+  <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
+  <div style="height:14px"></div>
+  <button class="btn" id="btn-send-help">Send to nearby drivers</button>
+  <div style="height:10px"></div>
+  <button class="btn2" data-close>Cancel</button>
+</div>
+
+<!-- ACTIVE REQUEST SHEET -->
+<div id="sheet-active" class="sheet hidden">
+  <h2 id="active-title">Finding a nearby driver…</h2>
+  <p class="small" id="active-sub">Your request is out to available drivers near you.</p>
+  <div id="active-body"></div>
+  <div id="chat-box" class="hidden">
+    <div id="chat-list"></div>
+    <div class="row"><input type="text" id="chat-input" placeholder="Message…" style="margin:0"><button class="btn" id="btn-chat-send" style="width:auto">Send</button></div>
+  </div>
+  <div style="height:14px"></div>
+  <button class="btn-green hidden" id="btn-resolved">✅ &nbsp;Resolved — thank you</button>
+  <div style="height:10px"></div>
+  <button class="btn2" id="btn-cancel-request">Cancel request</button>
+</div>
+
+<!-- INCOMING REQUEST SHEET -->
+<div id="sheet-incoming" class="sheet hidden">
+  <h2>🆘 A driver near you needs help</h2>
+  <p id="incoming-body"></p>
+  <p class="small">Exact location is shown only if you accept.</p>
+  <button class="btn-green" id="btn-accept">Accept — I can help</button>
+  <div style="height:10px"></div>
+  <button class="btn2" data-close>Not this time</button>
+</div>
+
+<nav id="bottomnav" class="hidden">
+  <button data-nav="home" class="on">🗺️ Map</button>
+  <button data-nav="profile">👤 Profile</button>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const HALIFAX = [44.6488, -63.5752];
+let profile = null;
+try { profile = JSON.parse(localStorage.getItem("nd_profile") || "null"); } catch(e){}
+let myPos = null, watchId = null, map = null, myMarker = null, driverLayers = [];
+let selectedHelp = "Jump start";
+
+// Demo drivers (replaced by live Supabase data in production)
+const DEMO_DRIVERS = [
+  {name:"Ahmed", platform:"Uber", vehicle:"White Toyota Corolla", rating:4.9, helps:23, dLat:0.006, dLng:0.008},
+  {name:"Priya", platform:"DoorDash", vehicle:"Blue Hyundai Elantra", rating:5.0, helps:11, dLat:-0.009, dLng:0.005},
+  {name:"Marcus", platform:"Lyft", vehicle:"Black Honda CR-V", rating:4.8, helps:31, dLat:0.012, dLng:-0.010},
+  {name:"Simran", platform:"Uber", vehicle:"Silver Nissan Rogue", rating:4.9, helps:7, dLat:-0.014, dLng:-0.012}
+];
+const HELP_TYPES = ["Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
+
+function toast(msg){
+  const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3400);
+}
+function distKm(a,b){
+  const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;
+  const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function show(view){
+  ["setup","home","profile"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
+  $("#bottomnav").classList.toggle("hidden",view==="setup");
+  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===view));
+  if(view==="home" && map) setTimeout(()=>map.invalidateSize(),60);
+  if(view==="profile") renderProfile();
+}
+function initMap(){
+  if(map) return;
+  if(typeof L === "undefined"){
+    const el=$("#map");
+    el.style.background="linear-gradient(0deg,transparent 24%,#1d2c47 25%,#1d2c47 26%,transparent 27%,transparent 49%,#1d2c47 50%,#1d2c47 51%,transparent 52%),linear-gradient(90deg,transparent 24%,#1d2c47 25%,#1d2c47 26%,transparent 27%,transparent 64%,#1d2c47 65%,#1d2c47 66%,transparent 67%),#0e1626";
+    el.style.position="relative";
+    el.innerHTML='<div style="position:absolute;left:46%;top:44%;font-size:30px">📍</div>'
+      + DEMO_DRIVERS.map((d,i)=>`<div title="${d.name}" style="position:absolute;left:${18+i*19}%;top:${22+(i%2)*34}%;width:74px;height:74px;border-radius:50%;background:rgba(255,176,32,.20);border:2px solid #ffb020;display:grid;place-items:center;font-weight:800;color:#ffb020">${d.name[0]}</div>`).join("")
+      + '<div style="position:absolute;left:12px;bottom:10px;background:rgba(11,18,32,.85);padding:6px 10px;border-radius:10px" class="small">Halifax demo area · approximate driver areas</div>';
+    renderDrivers(); return;
+  }
+  map = L.map("map").setView(HALIFAX,13);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  renderDrivers();
+}
+function basePos(){ return myPos || HALIFAX; }
+function renderDrivers(){
+  if(!map && typeof L !== "undefined") return;
+  driverLayers.forEach(l=>map.removeLayer(l)); driverLayers=[];
+  const base=basePos();
+  DEMO_DRIVERS.forEach(d=>{
+    if(!map) return;
+    const pos=[base[0]+d.dLat, base[1]+d.dLng];
+    // Approximate area circle — never an exact pin for other drivers
+    const c=L.circle(pos,{radius:450,color:"#ffb020",weight:1.5,fillColor:"#ffb020",fillOpacity:.18}).addTo(map);
+    c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>★ ${d.rating} · ${d.helps} helps<br><i>Approximate area</i>`);
+    driverLayers.push(c);
+  });
+  const list=$("#nearby-list"); list.innerHTML="";
+  DEMO_DRIVERS.map(d=>({...d,km:distKm(base,[base[0]+d.dLat,base[1]+d.dLng])}))
+    .sort((a,b)=>a.km-b.km).forEach(d=>{
+      const el=document.createElement("div");el.className="driver";
+      el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
+      list.appendChild(el);
+    });
+}
+function setMyMarker(){
+  if(!map||!myPos) return;
+  if(myMarker) myMarker.setLatLng(myPos);
+  else myMarker=L.marker(myPos).addTo(map).bindPopup("You");
+  map.panTo(myPos);
+}
+function startWatching(){
+  if(!navigator.geolocation){ myPos=HALIFAX; renderDrivers(); toast("Location not supported here — showing Halifax demo area."); return; }
+  watchId=navigator.geolocation.watchPosition(
+    p=>{ myPos=[p.coords.latitude,p.coords.longitude]; setMyMarker(); renderDrivers(); },
+    ()=>{ if(!myPos){ myPos=HALIFAX; renderDrivers(); toast("Location permission off — showing Halifax demo area. Allow location for real nearby drivers."); } },
+    {enableHighAccuracy:true,maximumAge:10000,timeout:15000}
+  );
+}
+function stopWatching(){ if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
+
+// Availability toggle
+$("#toggle-avail").addEventListener("change",e=>{
+  const on=e.target.checked;
+  $("#avail-title").textContent = on ? "You are visible to nearby drivers" : "You are not visible";
+  $("#avail-sub").textContent = on
+    ? "Other drivers see your approximate area only. Keep NearDriver open while you drive."
+    : "Turn this on when you are out driving and willing to help nearby drivers.";
+  if(on){ startWatching(); toast("You are now available to help nearby drivers."); }
+  else { stopWatching(); toast("You are hidden. Drivers can no longer see your area."); }
+});
+
+// Setup
+$("#btn-join").addEventListener("click",()=>{
+  const name=$("#f-name").value.trim();
+  if(!name){ toast("Please enter your first name."); return; }
+  profile={name,platform:$("#f-platform").value,vehicle:$("#f-vehicle").value.trim()||"Vehicle not added",joined:new Date().toISOString()};
+  localStorage.setItem("nd_profile",JSON.stringify(profile));
+  show("home"); initMap(); startWatching();
+  toast(`Welcome, ${name}. Turn on “Available to help” when you are out driving.`);
+});
+$("#btn-edit-profile").addEventListener("click",()=>{
+  if(profile){ $("#f-name").value=profile.name; $("#f-platform").value=profile.platform; $("#f-vehicle").value=profile.vehicle; }
+  show("setup");
+});
+function renderProfile(){
+  if(!profile) return;
+  $("#profile-body").innerHTML=
+    `<div class="driver"><div class="avatar">${profile.name[0].toUpperCase()}</div><div class="grow"><strong>${profile.name}</strong><div class="small">${profile.platform} · ${profile.vehicle}</div><div class="small">Verification: pending in live version</div></div></div>
+     <p class="small">Privacy: approximate area only while available. Exact location is shared only with a driver who accepts your help request, and it expires when the request closes.</p>`;
+}
+$("#btn-install-help").addEventListener("click",()=>{
+  $("#install-text").textContent="On iPhone: open this page in Safari → Share button → “Add to Home Screen.” On Android: browser menu → “Install app” or “Add to Home screen.” It then opens full-screen like a normal app.";
+});
+
+// Help request flow
+const ht=$("#help-types");
+HELP_TYPES.forEach(t=>{
+  const b=document.createElement("button");b.className="chip"+(t===selectedHelp?" sel":"");b.textContent=t;
+  b.addEventListener("click",()=>{selectedHelp=t;ht.querySelectorAll(".chip").forEach(c=>c.classList.toggle("sel",c===b));});
+  ht.appendChild(b);
+});
+function openSheet(id){ ["sheet-help","sheet-active","sheet-incoming"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); }
+function closeSheets(){ ["sheet-help","sheet-active","sheet-incoming"].forEach(s=>$("#"+s).classList.add("hidden")); }
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
+$("#btn-need-help").addEventListener("click",()=>openSheet("sheet-help"));
+
+let acceptTimer=null;
+$("#btn-send-help").addEventListener("click",()=>{
+  openSheet("sheet-active");
+  $("#active-title").textContent="Finding a nearby driver…";
+  $("#active-sub").textContent=`Request sent: ${selectedHelp}. Available drivers near you have been notified.`;
+  $("#active-body").innerHTML=""; $("#chat-box").classList.add("hidden"); $("#btn-resolved").classList.add("hidden");
+  // Demo: nearest driver accepts after a few seconds
+  acceptTimer=setTimeout(()=>{
+    const base=basePos();
+    const d=DEMO_DRIVERS.map(x=>({...x,km:distKm(base,[base[0]+x.dLat,base[1]+x.dLng])})).sort((a,b)=>a.km-b.km)[0];
+    $("#active-title").textContent=`${d.name} is coming to help`;
+    $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away. Exact locations are now shared between you two only.`;
+    $("#active-body").innerHTML=`<div class="driver"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><span class="pill">Accepted</span></div>`;
+    $("#chat-box").classList.remove("hidden"); $("#btn-resolved").classList.remove("hidden");
+    addChat(`Hi, I accepted your ${selectedHelp.toLowerCase()} request. On my way — stay somewhere safe.`,false);
+    toast(`${d.name} accepted your request.`);
+  },3500);
+});
+function addChat(text,me){
+  const el=document.createElement("div");el.className="chatmsg"+(me?" me":"");el.textContent=text;
+  $("#chat-list").appendChild(el);
+}
+$("#btn-chat-send").addEventListener("click",()=>{
+  const v=$("#chat-input").value.trim(); if(!v) return;
+  addChat(v,true); $("#chat-input").value="";
+  setTimeout(()=>addChat("Got it, see you in a few minutes.",false),1200);
+});
+function endRequest(msg){
+  if(acceptTimer) clearTimeout(acceptTimer);
+  closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
+}
+$("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
+$("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
+
+// Incoming demo
+$("#btn-simulate").addEventListener("click",()=>{
+  $("#incoming-body").innerHTML="<strong>Ahmed</strong> (Uber, white Toyota Corolla) needs a <strong>jump start</strong>, about 1.2 km from you.<br><span class='small'>“Battery dead at the gas station, no cables.”</span>";
+  openSheet("sheet-incoming");
+});
+$("#btn-accept").addEventListener("click",()=>{
+  closeSheets(); toast("Accepted. Ahmed’s exact location is now shared with you only. Drive safe.");
+});
+
+// Nav
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
+
+// Boot
+if(!profile){
+  profile={name:"Guest Driver",platform:"Uber",vehicle:"Demo vehicle",guest:true,joined:new Date().toISOString()};
+}
+show("home"); initMap(); startWatching();
+
+// PWA service worker (offline shell)
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
