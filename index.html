@@ -139,7 +139,7 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
   <button class="drawer-item" id="drawer-drivers" type="button">Drivers near you</button>
   <button class="drawer-item" id="drawer-profile" type="button">My profile</button>
   <button class="drawer-item" id="drawer-exit" type="button">Exit full map</button>
-  <div id="drawer-body">    <div class="card">
+  <div id="drawer-body" class="hidden">    <div class="card">
       <strong>Drivers near you</strong>
       <div class="small" id="nearby-note">Drivers within 5 km, nearby pins only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
       <label>Show drivers within
@@ -684,11 +684,7 @@ $("#btn-drawer-close").addEventListener("click",()=>$("#drawer").classList.add("
 $("#drawer-map").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");document.querySelector('[data-nav="home"]')?.click();setTimeout(()=>{if(map)map.invalidateSize();},380);});
 $("#drawer-exit").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");setTimeout(()=>{if(map)map.invalidateSize();},380);});
 $("#drawer-profile").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");document.querySelector('[data-nav="profile"]')?.click();});
-$("#drawer-drivers").addEventListener("click",()=>{
-  const card=document.querySelector("#view-home .golive-wrap + .card");
-  const body=$("#drawer-body");
-  if(card && card.parentElement!==body){ body.appendChild(card); card.style.display="block"; card.style.margin="14px 0 0"; }
-});
+$("#drawer-drivers").addEventListener("click",()=>{$("#drawer-body").classList.toggle("hidden");});
 </script>
 </body>
 </html>
