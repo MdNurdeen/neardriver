@@ -33,7 +33,7 @@ button{font:inherit;border:0;border-radius:14px;padding:14px 16px;font-weight:70
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .chip{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:13px 10px;font-weight:600}
 .chip.sel{outline:2px solid var(--accent);background:#2a2410}
-input[type=text],select,textarea{width:100%;background:#0e1626;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px;font:inherit;margin-top:6px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;background:#0e1626;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px;font:inherit;margin-top:6px}
 label{font-size:13px;color:var(--muted);display:block;margin-top:12px}
 .driver{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .driver:last-child{border-bottom:0}
@@ -115,7 +115,7 @@ nav button.on{color:var(--accent)}
     <h2 style="margin:0">My profile</h2>
     <div id="profile-body" style="margin-top:10px"></div>
     <div style="height:14px"></div>
-    <button class="btn2" id="btn-edit-profile">Edit profile</button>
+    <button class="btn2" id="btn-edit-profile">Join / Edit profile</button>
     <div style="height:10px"></div>
     <button class="btn2" id="btn-install-help">Add NearDriver to Home Screen</button>
     <p class="small" id="install-text"></p>
@@ -182,8 +182,8 @@ let selectedHelp = "Jump start";
 
 // Demo drivers (replaced by live Supabase data in production)
 const DEMO_DRIVERS = [
-  {name:"Ahmed", platform:"Uber", vehicle:"White Toyota Corolla", rating:4.9, helps:23, dLat:0.006, dLng:0.008, offers:["Jump start","Booster cables"]},
-  {name:"Priya", platform:"DoorDash", vehicle:"Blue Hyundai Elantra", rating:5.0, helps:11, dLat:-0.009, dLng:0.005, offers:["Out of fuel","General help"]},
+  {name:"Ahmed", platform:"Uber", vehicle:"White Toyota Corolla", rating:4.9, helps:23, dLat:0.006, dLng:-0.006, offers:["Jump start","Booster cables"]},
+  {name:"Priya", platform:"DoorDash", vehicle:"Blue Hyundai Elantra", rating:5.0, helps:11, dLat:-0.009, dLng:-0.004, offers:["Out of fuel","General help"]},
   {name:"Marcus", platform:"Lyft", vehicle:"Black Honda CR-V", rating:4.8, helps:31, dLat:0.012, dLng:-0.010, offers:["Need a tow","Flat tire","Tow strap"]},
   {name:"Simran", platform:"Uber", vehicle:"Silver Nissan Rogue", rating:4.9, helps:7, dLat:-0.014, dLng:-0.012, offers:["Jump start","Booster pack","Translation help"]}
 ];
@@ -218,7 +218,7 @@ function initMap(){
     renderDrivers(); return;
   }
   map = L.map("map").setView(HALIFAX,13);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:20,subdomains:"abcd",attribution:"© OpenStreetMap contributors © CARTO"}).addTo(map);
   renderDrivers();
 }
 function basePos(){ return myPos || HALIFAX; }
@@ -242,7 +242,7 @@ function renderDrivers(){
   if(!near.length) list.innerHTML='<p class="small">No available drivers within '+radiusKm+' km right now. Try a bigger radius.</p>';
   near.forEach(d=>{
       const el=document.createElement("div");el.className="driver";
-      el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${(d.offers||[]).map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
+      el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span> <span class="pill" style="background:#333;color:#ccc">Demo</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${(d.offers||[]).map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
       list.appendChild(el);
     });
 }
@@ -466,7 +466,7 @@ async function renderRealDrivers(){
   list.innerHTML = near.length ? "" : '<p class="small">No registered drivers available within '+radiusKm+' km yet. Share the NearDriver link with drivers near you — when they join and turn on Available, they appear here.</p>';
   near.forEach(d=>{
     const el=document.createElement("div");el.className="driver";
-    el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${d.offers.map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
+    el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span> <span class="pill" style="background:#333;color:#ccc">Demo</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${d.offers.map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
     list.appendChild(el);
   });
 }
