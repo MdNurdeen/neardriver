@@ -69,7 +69,7 @@ main{padding:0 0 110px;max-width:640px}
 .card{border-radius:20px;margin:12px 14px 0;padding:18px;background:#141414}
 #view-home .card:first-of-type{margin-top:-22px;position:relative;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 button{border-radius:10px;padding:16px}
-#btn-need-help{margin-left:auto;font-size:15px;background:#e11900;color:#fff;padding:11px 16px;border-radius:999px;box-shadow:0 4px 14px rgba(225,25,0,.4);white-space:nowrap}
+#btn-need-help{margin-left:auto;width:auto;font-size:13px;background:#e11900;color:#fff;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(225,25,0,.4);white-space:nowrap}
 .chip{border-radius:999px;background:#1f1f1f}
 .chip.sel{background:#fff;color:#000;outline:0}
 .sheet{background:#fff;color:#000;border-radius:24px 24px 0 0}
@@ -81,8 +81,14 @@ button{border-radius:10px;padding:16px}
 .driver{padding:14px 0}
 .avatar{background:#fff;color:#000}
 input[type=text],input[type=email],input[type=password],select,textarea{border-radius:10px;padding:15px}
-nav{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{font-size:14px;font-weight:700}
+nav{padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:rgba(10,10,10,.94);backdrop-filter:blur(14px);gap:12px}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:8px 0 6px;border-radius:14px;color:#8a8a8a;letter-spacing:.2px}
+nav button svg{width:23px;height:23px}
+nav button.on{color:#000;background:#fff}
+#demo-banner strong{font-size:16px;letter-spacing:-.2px}
+#demo-banner .small{margin-top:3px;line-height:1.45}
+.card{border-color:#222;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+header{border-bottom:1px solid #1c1c1c}
 #view-setup,#view-profile{margin:14px}
 </style>
 </head>
@@ -91,7 +97,6 @@ nav button{font-size:14px;font-weight:700}
   <div class="logo"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44S8 30.5 8 18a16 16 0 1 1 32 0C40 30.5 24 44 24 44z" fill="#000"/><circle cx="24" cy="18" r="8.5" fill="#fff"/><text x="24" y="23" text-anchor="middle" font-family="Arial" font-size="13" font-weight="900" fill="#000">R</text></svg></div>
   <div><h1>RoadMate</h1><div class="sub">Drivers helping drivers</div></div>
   <button class="btn" id="btn-need-help">🆘 I need help</button>
-  <span class="badge" id="mode-badge" title="Connected to real drivers" style="margin-left:0">●</span>
 </header>
 
 <main>
@@ -194,8 +199,8 @@ nav button{font-size:14px;font-weight:700}
 </div>
 
 <nav id="bottomnav" class="hidden">
-  <button data-nav="home" class="on">🗺️ Map</button>
-  <button data-nav="profile">👤 Profile</button>
+  <button data-nav="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
+  <button data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
