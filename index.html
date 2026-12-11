@@ -23,7 +23,8 @@ main{padding:0 14px 110px;max-width:560px;margin:0 auto}
 .recenter-btn .ring{fill:none;stroke:currentColor;stroke-width:2}
 .recenter-btn .dot{fill:currentColor}
 .recenter-btn.in-view{color:#1a73e8!important}
-.recenter-btn.in-view .ring{fill:rgba(26,115,232,.18)}
+.recenter-btn.in-view .ring{fill:#1a73e8;stroke:#1a73e8}
+.recenter-btn.in-view .dot{fill:#fff}
 .u-badge{position:absolute;left:-7px;top:-7px;width:19px;height:19px;border-radius:50%;background:#000;color:#fff;border:2px solid #fff;font-size:11px;font-weight:900;display:grid;place-items:center}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1}
@@ -270,7 +271,7 @@ function initMap(){
     renderDrivers(); return;
   }
   map = L.map("map",{zoomControl:false}).setView(HALIFAX,13);
-  const Recenter=L.Control.extend({options:{position:"bottomright"},onAdd(){const b=L.DomUtil.create("button","recenter-btn");b.type="button";b.title="Bring map back to me";b.setAttribute("aria-label","Bring map back to me");b.id="btn-recenter";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="8"/><circle class="ring" cx="12" cy="12" r="4.5"/><circle class="dot" cx="12" cy="12" r="1.8"/></svg>';L.DomEvent.on(b,"click",e=>{L.DomEvent.stopPropagation(e);recenterOnMe();});return b;}});
+  const Recenter=L.Control.extend({options:{position:"bottomright"},onAdd(){const b=L.DomUtil.create("button","recenter-btn");b.type="button";b.title="Bring map back to me";b.setAttribute("aria-label","Bring map back to me");b.id="btn-recenter";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg>';L.DomEvent.on(b,"click",e=>{L.DomEvent.stopPropagation(e);recenterOnMe();});return b;}});
   map.addControl(new Recenter());
   map.on("moveend zoomend",updateRecenterState);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,detectRetina:true,attribution:"© OpenStreetMap contributors"}).addTo(map);
