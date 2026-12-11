@@ -64,7 +64,7 @@ header{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.92);backdrop-filt
 h1{font-size:19px;letter-spacing:-.3px}
 main{padding:0 0 110px;max-width:640px}
 #view-home{padding:0}
-#demo-banner{margin:0!important;border:0;border-radius:0;background:#000;padding:10px 16px 12px}
+#demo-banner{margin:14px 14px 0!important;background:#141414;padding:16px 18px}
 #map{height:42vh;min-height:290px;border-radius:0;border:0}
 .card{border-radius:20px;margin:12px 14px 0;padding:18px;background:#141414}
 #view-home .card:first-of-type{margin-top:-22px;position:relative;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
@@ -129,7 +129,6 @@ body.is-live #map{height:calc(100dvh - 215px);min-height:430px}
 
   <!-- MAP / HOME -->
   <section id="view-home" class="hidden">
-    <div class="card" id="demo-banner" style="margin:0 0 14px;border-color:#2a2a2a"><strong id="banner-title">Live driver network</strong><div class="small" id="banner-sub">Join from the Profile tab, tap GO LIVE, and nearby registered drivers will see your nearby location and the help you offer.</div></div>
     <div id="map"></div>
     <div class="golive-wrap">
       <button id="btn-golive" type="button" aria-pressed="false">GO<br>LIVE</button>
@@ -137,6 +136,7 @@ body.is-live #map{height:calc(100dvh - 215px);min-height:430px}
       <div class="small" id="avail-sub">Tap GO LIVE when you are out driving and willing to help nearby drivers.</div>
       <input type="checkbox" id="toggle-avail" class="hidden" aria-hidden="true" tabindex="-1">
     </div>
+    <div class="card" id="demo-banner" style="margin:0 0 14px;border-color:#2a2a2a"><strong id="banner-title">Live driver network</strong><div class="small" id="banner-sub">Join from the Profile tab, tap GO LIVE, and nearby registered drivers will see your nearby location and the help you offer.</div></div>
     <div class="card">
       <strong>Drivers near you</strong>
       <div class="small" id="nearby-note">Drivers within 5 km, nearby pins only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
@@ -222,6 +222,7 @@ let sbUser = null, activeRequestId = null, pollTimer = null, heartbeatTimer = nu
 let profile = null;
 try { profile = JSON.parse(localStorage.getItem("nd_profile") || "null"); } catch(e){}
 let myPos = null, watchId = null, map = null, myMarker = null, driverLayers = [];
+try { const lp=JSON.parse(localStorage.getItem("nd_last_pos")||"null"); if(lp&&lp[0]) myPos=lp; } catch(e){}
 let selectedHelp = "Jump start";
 
 // Demo drivers (replaced by live Supabase data in production)
@@ -302,6 +303,7 @@ function setMyMarker(){
   if(myMarker) myMarker.setLatLng(myPos);
   else myMarker=L.marker(myPos,{icon:L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:#1a73e8;box-shadow:0 0 0 4px rgba(26,115,232,.35)">🚗</div><div class="driver-pin-label" style="background:#1a73e8">YOU</div></div>`})}).addTo(map).bindPopup("You are here");
   if(firstFix){ firstFix=false; map.setView(myPos,15); }
+  else if(document.body.classList.contains("is-live")) map.panTo(myPos,{animate:true,duration:.6});
 }
 function recenterOnMe(){
   if(!map) return;
@@ -312,9 +314,10 @@ function recenterOnMe(){
     {enableHighAccuracy:true,timeout:10000});
 }
 function startWatching(){
+  if(watchId!==null) return; // GPS stays on permanently while RoadMate is open
   if(!navigator.geolocation){ myPos=HALIFAX; renderDrivers(); toast("Location not supported here — showing Halifax demo area."); return; }
   watchId=navigator.geolocation.watchPosition(
-    p=>{ myPos=[p.coords.latitude,p.coords.longitude]; setMyMarker(); renderDrivers(); },
+    p=>{ myPos=[p.coords.latitude,p.coords.longitude]; try{localStorage.setItem("nd_last_pos",JSON.stringify(myPos));}catch(e){} setMyMarker(); renderDrivers(); },
     ()=>{ if(!myPos){ myPos=HALIFAX; renderDrivers(); toast("Location permission off — showing Halifax demo area. Allow location for real nearby drivers."); } },
     {enableHighAccuracy:true,maximumAge:10000,timeout:15000}
   );
@@ -379,7 +382,7 @@ $("#btn-join").addEventListener("click",async()=>{
     $("#banner-sub").textContent="Tap GO LIVE and nearby registered drivers will see your nearby location and the help you offer.";
   } else if(email || pass){ toast("Enter both email and password to join live, or leave both blank for guest demo."); return; }
   localStorage.setItem("nd_profile",JSON.stringify(profile));
-  show("home"); initMap(); startWatching();
+  show("home"); initMap(); setMyMarker(); startWatching();
 if(sb){ sb.auth.getSession().then(async({data})=>{
   if(data.session){ sbUser=data.session.user;
     const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
@@ -609,7 +612,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()
 if(!profile){
   profile={name:"Guest Driver",platform:"Uber",vehicle:"Demo vehicle",guest:true,joined:new Date().toISOString()};
 }
-show("home"); initMap(); startWatching();
+show("home"); initMap(); setMyMarker(); startWatching();
 if(sb){ sb.auth.getSession().then(async({data})=>{
   if(data.session){ sbUser=data.session.user;
     const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
