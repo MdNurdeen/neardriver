@@ -56,14 +56,14 @@ nav button.on{color:var(--accent)}
 <header>
   <div class="logo">🚕</div>
   <div><h1>NearDriver</h1><div class="sub">Drivers helping drivers</div></div>
-  <span class="badge">DEMO</span>
+  <span class="badge" id="mode-badge">LIVE</span>
 </header>
 
 <main>
   <!-- SETUP -->
   <section id="view-setup" class="card hidden">
     <h2 style="margin:0">Join as a driver</h2>
-    <p class="small">Only verified drivers can see or answer help requests. Your exact location is never shown on the map — only an approximate area, and only while you are set to “Available to help.”</p>
+    <p class="small">Registered drivers can see approximate areas and answer help requests. Your exact location is never shown on the map — only an approximate area, and only while you are set to “Available to help.”</p>
     <label>Your first name<input type="text" id="f-name" placeholder="e.g. Noor" autocomplete="given-name"></label>
     <label>You drive for
       <select id="f-platform"><option>Uber</option><option>Lyft</option><option>DoorDash</option><option>Taxi</option><option>Other delivery</option></select>
@@ -71,14 +71,16 @@ nav button.on{color:var(--accent)}
     <label>Your vehicle<input type="text" id="f-vehicle" placeholder="e.g. Grey Honda Civic"></label>
     <label>Help I can offer (tap all that apply)</label>
     <div class="grid" id="my-offers"></div>
+    <label>Email<input type="email" id="f-email" placeholder="you@example.com" autocomplete="email"></label>
+    <label>Password<input type="password" id="f-pass" placeholder="At least 6 characters" autocomplete="current-password"></label>
     <div style="height:14px"></div>
-    <button class="btn" id="btn-join">Create my driver profile</button>
-    <p class="small">Demo build: profile is saved on this phone only. The live version adds phone verification and driver proof checked before approval.</p>
+    <button class="btn" id="btn-join">Join NearDriver</button>
+    <p class="small">New here? Join creates your account instantly. Already joined? Same email + password signs you back in. Driver proof verification is checked by admin later for the verified badge.</p>
   </section>
 
   <!-- MAP / HOME -->
   <section id="view-home" class="hidden">
-    <div class="card" id="demo-banner" style="margin:0 0 14px;border-color:#6b5310"><strong>Demo mode</strong><div class="small">Map and nearby drivers are live in this preview. Tap “I need help” to try the full flow, or complete your driver profile from the Profile tab.</div></div>
+    <div class="card" id="demo-banner" style="margin:0 0 14px;border-color:#14532d"><strong id="banner-title">Live driver network</strong><div class="small" id="banner-sub">Join from the Profile tab, turn on “Available to help”, and nearby registered drivers will see your approximate area and the help you offer.</div></div>
     <div id="map"></div>
     <div class="card">
       <div class="row">
@@ -104,7 +106,7 @@ nav button.on{color:var(--accent)}
       <p class="small" style="margin:6px 0 12px">In a real emergency, call 911 first. NearDriver is for driver-to-driver help, not emergency services.</p>
       <a href="tel:911"><button class="btn-red">Call 911</button></a>
       <div style="height:10px"></div>
-      <button class="btn2" id="btn-simulate">Demo: simulate an incoming help request</button>
+      <div id="open-requests"></div>
     </div>
   </section>
 
@@ -164,10 +166,15 @@ nav button.on{color:var(--accent)}
 </nav>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
 const HALIFAX = [44.6488, -63.5752];
+const SB_URL = "https://wyljntcvemegfogokwbi.supabase.co";
+const SB_KEY = "sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
+const sb = (window.supabase) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+let sbUser = null, activeRequestId = null, pollTimer = null, heartbeatTimer = null, lastMsgId = 0, iAmHelper = false;
 let profile = null;
 try { profile = JSON.parse(localStorage.getItem("nd_profile") || "null"); } catch(e){}
 let myPos = null, watchId = null, map = null, myMarker = null, driverLayers = [];
@@ -215,7 +222,9 @@ function initMap(){
   renderDrivers();
 }
 function basePos(){ return myPos || HALIFAX; }
+let lastRealFetch=0;
 function renderDrivers(){
+  if(sbUser && sb){ const now=Date.now(); if(now-lastRealFetch>8000){ lastRealFetch=now; renderRealDrivers(); } return; }
   if(!map && typeof L !== "undefined") return;
   driverLayers.forEach(l=>map.removeLayer(l)); driverLayers=[];
   const base=basePos();
@@ -266,8 +275,8 @@ $("#toggle-avail").addEventListener("change",e=>{
   $("#avail-sub").textContent = on
     ? "Other drivers see your approximate area only. Keep NearDriver open while you drive."
     : "Turn this on when you are out driving and willing to help nearby drivers.";
-  if(on){ startWatching(); toast("You are now available to help nearby drivers."); }
-  else { stopWatching(); toast("You are hidden. Drivers can no longer see your area."); }
+  if(on){ startWatching(); pushPresence(true); heartbeatTimer=setInterval(()=>pushPresence(true),45000); pollOpenRequests(); toast(sbUser?"You are now visible to nearby registered drivers.":"Guest demo: join live from Profile so real drivers can see you."); }
+  else { clearInterval(heartbeatTimer); pushPresence(false); toast("You are hidden. Drivers can no longer see your area."); }
 });
 
 // Help I can offer picker
@@ -281,12 +290,39 @@ OFFER_TYPES.forEach(o=>{
 });
 
 // Setup
-$("#btn-join").addEventListener("click",()=>{
+$("#btn-join").addEventListener("click",async()=>{
   const name=$("#f-name").value.trim();
   if(!name){ toast("Please enter your first name."); return; }
+  const email=$("#f-email").value.trim(), pass=$("#f-pass").value;
   profile={name,platform:$("#f-platform").value,vehicle:$("#f-vehicle").value.trim()||"Vehicle not added",offers:[...myOffers],joined:new Date().toISOString()};
+  if(sb && email && pass){
+    toast("Joining NearDriver…");
+    let {data,error}=await sb.auth.signUp({email,password:pass});
+    if(error || !data.session){
+      const r=await sb.auth.signInWithPassword({email,password:pass});
+      data=r.data; error=r.error;
+    }
+    if(error){ toast("Could not join: "+error.message); return; }
+    sbUser=data.user;
+    const {error:pe}=await sb.from("profiles").upsert({id:sbUser.id,first_name:name,platform:profile.platform,vehicle:profile.vehicle,help_offered:profile.offers});
+    if(pe){ toast("Profile save failed: "+pe.message); return; }
+    profile.guest=false;
+    $("#banner-title").textContent="You are live, "+name;
+    $("#banner-sub").textContent="Turn on Available to help and nearby registered drivers will see your approximate area and the help you offer.";
+  } else if(email || pass){ toast("Enter both email and password to join live, or leave both blank for guest demo."); return; }
   localStorage.setItem("nd_profile",JSON.stringify(profile));
   show("home"); initMap(); startWatching();
+if(sb){ sb.auth.getSession().then(async({data})=>{
+  if(data.session){ sbUser=data.session.user;
+    const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
+    if(pr){ profile={name:pr.first_name,platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
+      localStorage.setItem("nd_profile",JSON.stringify(profile));
+      $("#banner-title").textContent="You are live, "+pr.first_name;
+      $("#banner-sub").textContent="Turn on Available to help and nearby registered drivers will see your approximate area and the help you offer.";
+    }
+    renderDrivers(); pollOpenRequests();
+  }
+}); } renderDrivers(); pollOpenRequests();
   toast(`Welcome, ${name}. Turn on “Available to help” when you are out driving.`);
 });
 $("#btn-edit-profile").addEventListener("click",()=>{
@@ -316,8 +352,9 @@ document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",
 $("#btn-need-help").addEventListener("click",()=>openSheet("sheet-help"));
 
 let acceptTimer=null;
-$("#btn-send-help").addEventListener("click",()=>{
+$("#btn-send-help").addEventListener("click",async()=>{
   openSheet("sheet-active");
+  if(sb && sbUser){ sendLiveRequest(); return; }
   $("#active-title").textContent="Finding a nearby driver…";
   const offer=($("#help-offer").value||"20").replace(/[^0-9.]/g,"")||"20";
   $("#active-sub").textContent=`Request sent: ${selectedHelp} — your offer $${offer}. Nearby drivers who offer this help have been notified.`;
@@ -366,24 +403,136 @@ function addChat(text,me){
 $("#btn-chat-send").addEventListener("click",()=>{
   const v=$("#chat-input").value.trim(); if(!v) return;
   addChat(v,true); $("#chat-input").value="";
-  setTimeout(()=>addChat("Got it, see you in a few minutes.",false),1200);
+  if(sb && sbUser && activeRequestId){ sb.from("messages").insert({request_id:activeRequestId,sender_id:sbUser.id,body:v}).then(()=>{}); }
+  else setTimeout(()=>addChat("Got it, see you in a few minutes.",false),1200);
 });
 function endRequest(msg){
   if(acceptTimer) clearTimeout(acceptTimer);
+  if(pollTimer) clearInterval(pollTimer);
+  if(sb && sbUser && activeRequestId){
+    const st=msg.startsWith("Marked")?"resolved":"cancelled";
+    sb.from("help_requests").update({status:st,closed_at:new Date().toISOString()}).eq("id",activeRequestId).then(()=>{});
+    activeRequestId=null;
+  }
   clearExactPair();
   closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
 }
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
 $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
 
-// Incoming demo
-$("#btn-simulate").addEventListener("click",()=>{
-  $("#incoming-body").innerHTML="<strong>Ahmed</strong> (Uber, white Toyota Corolla) needs a <strong>jump start</strong>, about 1.2 km from you. <strong>Offer: $20.</strong><br><span class='small'>“Battery dead at the gas station, no cables.”</span>";
-  openSheet("sheet-incoming");
+// Incoming live request
+let pendingIncoming=null;
+$("#btn-accept").addEventListener("click",async()=>{
+  if(!pendingIncoming || !sb || !sbUser){ closeSheets(); return; }
+  const req=pendingIncoming;
+  const {data,error}=await sb.from("help_requests").update({helper_id:sbUser.id,status:"accepted",accepted_at:new Date().toISOString()}).eq("id",req.id).eq("status","open").select().single();
+  if(error || !data){ toast("That request was already taken or closed."); closeSheets(); pollOpenRequests(); return; }
+  activeRequestId=req.id; iAmHelper=true;
+  const {data:rp}=await sb.from("profiles").select("*").eq("id",data.requester_id).single();
+  openSheet("sheet-active");
+  $("#active-title").textContent="You accepted — drive to "+(rp?rp.first_name:"the driver");
+  $("#active-sub").textContent=`${data.help_type} · offer $${data.offer_amount||0}. Exact locations are now shared between you two only.`;
+  $("#chat-box").classList.remove("hidden"); $("#btn-resolved").classList.remove("hidden");
+  showExactAt([data.exact_lat,data.exact_lng], rp?rp.first_name:"Driver");
+  startPolling(); sendLocMessage();
+  toast("Accepted. Exact location shared with you only. Drive safe.");
 });
-$("#btn-accept").addEventListener("click",()=>{
-  closeSheets(); toast("Accepted. Ahmed’s exact location is now shared with you only. Drive safe.");
-});
+
+
+// ---------- Live Supabase layer ----------
+function rounded(pos){ return [Math.round(pos[0]*200)/200, Math.round(pos[1]*200)/200]; } // ~500m grid
+async function pushPresence(on){
+  if(!sb || !sbUser) return;
+  const pos=rounded(basePos());
+  await sb.from("presence").upsert({driver_id:sbUser.id,available:on,approx_lat:pos[0],approx_lng:pos[1],updated_at:new Date().toISOString()});
+}
+async function renderRealDrivers(){
+  const base=basePos();
+  const {data:pres,error}=await sb.from("presence").select("*").eq("available",true).neq("driver_id",sbUser.id);
+  const list=$("#nearby-list");
+  if(error){ list.innerHTML='<p class="small">Could not load nearby drivers: '+error.message+'</p>'; return; }
+  const rows=(pres||[]).filter(r=>r.approx_lat!=null);
+  let profs={};
+  if(rows.length){
+    const {data:ps}=await sb.from("profiles").select("*").in("id",rows.map(r=>r.driver_id));
+    (ps||[]).forEach(x=>profs[x.id]=x);
+  }
+  const near=rows.map(r=>{const pr=profs[r.driver_id]||{};return{name:pr.first_name||"Driver",platform:pr.platform||"",vehicle:pr.vehicle||"",rating:pr.rating||5,helps:pr.helps_given||0,offers:pr.help_offered||[],pos:[r.approx_lat,r.approx_lng],km:distKm(base,[r.approx_lat,r.approx_lng])};})
+    .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
+  if(map){ driverLayers.forEach(l=>map.removeLayer(l)); driverLayers=[];
+    near.forEach(d=>{ const c=L.circle(d.pos,{radius:450,color:"#ffb020",weight:1.5,fillColor:"#ffb020",fillOpacity:.18}).addTo(map);
+      c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>Can help with: ${d.offers.join(", ")}<br><i>Approximate area</i>`); driverLayers.push(c); });
+  }
+  list.innerHTML = near.length ? "" : '<p class="small">No registered drivers available within '+radiusKm+' km yet. Share the NearDriver link with drivers near you — when they join and turn on Available, they appear here.</p>';
+  near.forEach(d=>{
+    const el=document.createElement("div");el.className="driver";
+    el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${d.offers.map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
+    list.appendChild(el);
+  });
+}
+async function sendLiveRequest(){
+  const offer=parseFloat(($("#help-offer").value||"20").replace(/[^0-9.]/g,""))||20;
+  const pos=basePos();
+  $("#active-title").textContent="Finding a nearby driver…";
+  $("#active-sub").textContent=`Request sent: ${selectedHelp} — your offer $${offer}. Nearby registered drivers can see it now.`;
+  $("#active-body").innerHTML=""; $("#chat-box").classList.add("hidden"); $("#btn-resolved").classList.add("hidden"); $("#chat-list").innerHTML="";
+  const {data,error}=await sb.from("help_requests").insert({requester_id:sbUser.id,help_type:selectedHelp,offer_amount:offer,note:$("#help-note").value.trim()||null,exact_lat:pos[0],exact_lng:pos[1]}).select().single();
+  if(error){ $("#active-sub").textContent="Could not send: "+error.message; return; }
+  activeRequestId=data.id; iAmHelper=false; startPolling();
+}
+function showExactAt(pos,name){
+  if(!map) return;
+  exactLayers.forEach(l=>map.removeLayer(l)); exactLayers=[];
+  const pin=L.marker(pos).addTo(map).bindPopup(name+" — exact location (shared with you only)");
+  const line=L.polyline([pos,basePos()],{color:"#2ecc71",weight:4,dashArray:"8 8"}).addTo(map);
+  exactLayers=[pin,line]; map.fitBounds([pos,basePos()],{padding:[50,50]});
+}
+async function sendLocMessage(){
+  if(!sb||!sbUser||!activeRequestId) return;
+  const pos=basePos();
+  await sb.from("messages").insert({request_id:activeRequestId,sender_id:sbUser.id,body:"LOC:"+pos[0]+","+pos[1]});
+}
+function startPolling(){
+  if(pollTimer) clearInterval(pollTimer);
+  pollTimer=setInterval(pollActive,5000); pollActive();
+}
+async function pollActive(){
+  if(!sb||!sbUser||!activeRequestId) return;
+  const {data:req}=await sb.from("help_requests").select("*").eq("id",activeRequestId).single();
+  if(req && !iAmHelper && req.status==="accepted" && req.helper_id){
+    const {data:hp}=await sb.from("profiles").select("*").eq("id",req.helper_id).single();
+    $("#active-title").textContent=(hp?hp.first_name:"A driver")+" accepted your $"+(req.offer_amount||0)+" offer";
+    $("#active-sub").textContent=`${hp?hp.platform:""} · ${hp?hp.vehicle:""} · driving toward you. Exact locations are shared between you two only.`;
+    $("#chat-box").classList.remove("hidden"); $("#btn-resolved").classList.remove("hidden");
+  }
+  if(req && (req.status==="resolved"||req.status==="cancelled")){ clearInterval(pollTimer); }
+  const {data:msgs}=await sb.from("messages").select("*").eq("request_id",activeRequestId).order("created_at",{ascending:true});
+  (msgs||[]).forEach(m=>{
+    if(m.id===lastMsgId) return;
+    if(m.body.startsWith("LOC:")){
+      if(m.sender_id!==sbUser.id){ const [la,lo]=m.body.slice(4).split(",").map(Number); if(la&&lo) showExactAt([la,lo],"Helper"); }
+    } else if(m.sender_id!==sbUser.id && !m._shown){ addChat(m.body,false); }
+    lastMsgId=m.id;
+  });
+  if(iAmHelper) sendLocMessage();
+}
+async function pollOpenRequests(){
+  const box=$("#open-requests"); if(!box) return;
+  if(!sb||!sbUser){ box.innerHTML='<p class="small">Join live from the Profile tab to see real help requests near you.</p>'; return; }
+  const {data,error}=await sb.from("open_requests_approx").select("*").neq("requester_id",sbUser.id);
+  if(error){ box.innerHTML=""; return; }
+  const base=basePos();
+  const near=(data||[]).map(r=>({...r,km:distKm(base,[r.approx_lat,r.approx_lng])})).filter(r=>r.km<=Math.max(radiusKm,10)).sort((a,b)=>a.km-b.km);
+  box.innerHTML = near.length ? "<strong>Help requests near you</strong>" : '<p class="small">No open help requests near you right now.</p>';
+  near.forEach(r=>{
+    const el=document.createElement("div");el.className="driver";
+    el.innerHTML=`<div class="avatar">🆘</div><div class="grow"><strong>${r.help_type}</strong> · offer $${r.offer_amount||0}<div class="small">~${r.km.toFixed(1)} km away${r.note?" · “"+r.note+"”":""}</div></div>`;
+    const b=document.createElement("button");b.className="btn-green";b.style.width="auto";b.textContent="Accept";
+    b.addEventListener("click",()=>{ pendingIncoming=r; $("#incoming-body").innerHTML=`A driver needs <strong>${r.help_type}</strong>, about ${r.km.toFixed(1)} km from you. <strong>Offer: $${r.offer_amount||0}.</strong>`; openSheet("sheet-incoming"); });
+    el.appendChild(b); box.appendChild(el);
+  });
+}
+setInterval(()=>{ if(sbUser){ renderDrivers(); if(!activeRequestId) pollOpenRequests(); } },30000);
 
 // Nav
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
@@ -393,6 +542,17 @@ if(!profile){
   profile={name:"Guest Driver",platform:"Uber",vehicle:"Demo vehicle",guest:true,joined:new Date().toISOString()};
 }
 show("home"); initMap(); startWatching();
+if(sb){ sb.auth.getSession().then(async({data})=>{
+  if(data.session){ sbUser=data.session.user;
+    const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
+    if(pr){ profile={name:pr.first_name,platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
+      localStorage.setItem("nd_profile",JSON.stringify(profile));
+      $("#banner-title").textContent="You are live, "+pr.first_name;
+      $("#banner-sub").textContent="Turn on Available to help and nearby registered drivers will see your approximate area and the help you offer.";
+    }
+    renderDrivers(); pollOpenRequests();
+  }
+}); }
 
 // PWA service worker (offline shell)
 if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }

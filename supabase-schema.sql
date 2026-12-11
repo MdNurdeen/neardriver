@@ -60,9 +60,12 @@ alter table public.presence enable row level security;
 alter table public.help_requests enable row level security;
 alter table public.messages enable row level security;
 
+-- Pilot rule: any registered driver (has a profile) can see approximate
+-- areas and post requests. The verified flag is a trust badge set by admin
+-- after proof check; it does not block joining during the pilot.
 create or replace function public.is_verified()
 returns boolean language sql stable security definer as $$
-  select coalesce((select verified from public.profiles where id = auth.uid()), false);
+  select exists (select 1 from public.profiles where id = auth.uid());
 $$;
 
 -- Profiles: verified drivers can read basic profile info; you can edit only your own
@@ -91,7 +94,7 @@ create policy "read fresh available presence" on public.presence
   for select using (
     public.is_verified()
     and available = true
-    and updated_at > now() - interval '2 minutes'
+    and updated_at > now() - interval '15 minutes'
   );
 create policy "write own presence" on public.presence
   for all using (driver_id = auth.uid()) with check (driver_id = auth.uid());
@@ -128,5 +131,15 @@ create policy "participants send messages" on public.messages
     where r.id = request_id
       and (r.requester_id = auth.uid() or r.helper_id = auth.uid())));
 
--- Realtime: enable in Supabase dashboard for presence + help_requests,
--- or run: alter publication supabase_realtime add table public.presence, public.help_requests;
+-- Open-requests view: approximate only. Authenticated drivers only, never anon.
+revoke all on public.open_requests_approx from anon;
+grant select on public.open_requests_approx to authenticated;
+
+-- Realtime updates for presence, requests, and chat.
+alter publication supabase_realtime add table public.presence, public.help_requests, public.messages;
+
+-- Table privileges for signed-in drivers (RLS above still controls rows).
+grant select, insert, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.presence to authenticated;
+grant select, insert, update on public.help_requests to authenticated;
+grant select, insert on public.messages to authenticated;

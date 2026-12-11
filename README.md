@@ -81,3 +81,7 @@ What the schema enforces:
    driver groups). Verify each one manually at first.
 2. Run it free for a month. Measure: requests made, accept rate, time to help.
 3. Only then decide on charging (tow/mechanic partnerships, not drivers).
+
+## Live backend
+
+Supabase project `neardriver` (Canada Central, free plan), connected in `index.html` with the publishable key. Drivers join with email + password (no email confirmation step), turn on Available, and appear to nearby registered drivers at approximate locations with the help they offer. Requests carry a cash offer; on accept, exact locations and chat are shared only between the two drivers. Guest mode still shows demo drivers until a driver joins live.
