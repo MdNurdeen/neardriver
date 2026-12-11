@@ -1,1 +1,18 @@
-{"background_color": "#000000", "description": "Drivers helping drivers nearby: jump starts, flat tires, fuel, witnesses and more.", "display": "standalone", "icons": [{"purpose": "any", "sizes": "any", "src": "icon.svg", "type": "image/svg+xml"}], "name": "RoadMate \u2014 Drivers Helping Drivers", "scope": ".", "short_name": "RoadMate", "start_url": ".", "theme_color": "#000000"}
+{
+  "background_color": "#000000",
+  "description": "Drivers helping drivers nearby: jump starts, flat tires, fuel, witnesses and more.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "name": "RoadMate \u2014 Drivers Helping Drivers",
+  "scope": ".",
+  "short_name": "RoadMate",
+  "start_url": ".",
+  "theme_color": "#06c167"
+}
