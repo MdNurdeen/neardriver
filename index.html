@@ -16,7 +16,10 @@ header{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
 h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:13px}
 .badge{margin-left:auto;background:#3a2c07;color:var(--accent);border:1px solid #6b5310;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600}
 main{padding:0 14px 110px;max-width:560px;margin:0 auto}
-#map{height:46vh;min-height:320px;border-radius:18px;border:1px solid var(--line);z-index:1}
+#map{height:46vh;min-height:320px;border-radius:18px;border:1px solid var(--line);z-index:1;background:#0b1220}
+.leaflet-tile-pane{filter:invert(90%) hue-rotate(180deg) brightness(.92) contrast(.92) saturate(.65)}
+.driver-pin{width:34px;height:34px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:#ffb020;border:2px solid #0b1220;display:grid;place-items:center;box-shadow:0 3px 10px rgba(0,0,0,.55)}
+.driver-pin span{transform:rotate(45deg);font-weight:900;color:#0b1220;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .row{display:flex;align-items:center;gap:12px}.grow{flex:1}
 .switch{position:relative;width:58px;height:32px;flex:none}
@@ -95,7 +98,7 @@ nav button.on{color:var(--accent)}
     <button class="btn" id="btn-need-help">🆘 &nbsp;I need help</button>
     <div class="card">
       <strong>Drivers near you</strong>
-      <div class="small" id="nearby-note">Drivers within 5 km, approximate areas only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
+      <div class="small" id="nearby-note">Drivers within 5 km, approximate locations only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
       <label>Show drivers within
         <select id="radius-sel"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="25">25 km</option></select>
       </label>
@@ -206,6 +209,7 @@ function show(view){
   if(view==="home" && map) setTimeout(()=>map.invalidateSize(),60);
   if(view==="profile") renderProfile();
 }
+function driverIcon(name){ return L.divIcon({className:"",html:`<div class="driver-pin"><span>${(name||"D")[0].toUpperCase()}</span></div>`,iconSize:[34,34],iconAnchor:[17,32]}); }
 function initMap(){
   if(map) return;
   if(typeof L === "undefined"){
@@ -214,11 +218,11 @@ function initMap(){
     el.style.position="relative";
     el.innerHTML='<div style="position:absolute;left:46%;top:44%;font-size:30px">📍</div>'
       + DEMO_DRIVERS.map((d,i)=>`<div title="${d.name}" style="position:absolute;left:${18+i*19}%;top:${22+(i%2)*34}%;width:74px;height:74px;border-radius:50%;background:rgba(255,176,32,.20);border:2px solid #ffb020;display:grid;place-items:center;font-weight:800;color:#ffb020">${d.name[0]}</div>`).join("")
-      + '<div style="position:absolute;left:12px;bottom:10px;background:rgba(11,18,32,.85);padding:6px 10px;border-radius:10px" class="small">Halifax demo area · approximate driver areas</div>';
+      + '<div style="position:absolute;left:12px;bottom:10px;background:rgba(11,18,32,.85);padding:6px 10px;border-radius:10px" class="small">Halifax demo area · approximate driver locations</div>';
     renderDrivers(); return;
   }
   map = L.map("map").setView(HALIFAX,13);
-  L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{maxZoom:20,subdomains:"abcd",attribution:"© OpenStreetMap contributors © CARTO"}).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
   renderDrivers();
 }
 function basePos(){ return myPos || HALIFAX; }
@@ -231,8 +235,9 @@ function renderDrivers(){
   DEMO_DRIVERS.forEach(d=>{
     if(!map) return;
     const pos=[base[0]+d.dLat, base[1]+d.dLng];
-    // Approximate area circle — never an exact pin for other drivers
-    const c=L.circle(pos,{radius:450,color:"#ffb020",weight:1.5,fillColor:"#ffb020",fillOpacity:.18}).addTo(map);
+    // Pin sits on the approximate area (rounded), never the exact spot
+    L.circle(pos,{radius:160,color:"#ffb020",weight:1,fillColor:"#ffb020",fillOpacity:.14}).addTo(map);
+    const c=L.marker(pos,{icon:driverIcon(d.name)}).addTo(map);
     c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>Can help with: ${(d.offers||[]).join(", ")}<br>★ ${d.rating} · ${d.helps} helps<br><i>Approximate area</i>`);
     driverLayers.push(c);
   });
@@ -264,7 +269,7 @@ function stopWatching(){ if(watchId!==null){ navigator.geolocation.clearWatch(wa
 
 $("#radius-sel").addEventListener("change",e=>{
   radiusKm=Number(e.target.value);
-  $("#nearby-note").textContent=`Drivers within ${radiusKm} km, approximate areas only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.`;
+  $("#nearby-note").textContent=`Drivers within ${radiusKm} km, approximate locations only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.`;
   renderDrivers();
 });
 
@@ -460,7 +465,7 @@ async function renderRealDrivers(){
   const near=rows.map(r=>{const pr=profs[r.driver_id]||{};return{name:pr.first_name||"Driver",platform:pr.platform||"",vehicle:pr.vehicle||"",rating:pr.rating||5,helps:pr.helps_given||0,offers:pr.help_offered||[],pos:[r.approx_lat,r.approx_lng],km:distKm(base,[r.approx_lat,r.approx_lng])};})
     .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
   if(map){ driverLayers.forEach(l=>map.removeLayer(l)); driverLayers=[];
-    near.forEach(d=>{ const c=L.circle(d.pos,{radius:450,color:"#ffb020",weight:1.5,fillColor:"#ffb020",fillOpacity:.18}).addTo(map);
+    near.forEach(d=>{ L.circle(d.pos,{radius:160,color:"#ffb020",weight:1,fillColor:"#ffb020",fillOpacity:.14}).addTo(map); const c=L.marker(d.pos,{icon:driverIcon(d.name)}).addTo(map);
       c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>Can help with: ${d.offers.join(", ")}<br><i>Approximate area</i>`); driverLayers.push(c); });
   }
   list.innerHTML = near.length ? "" : '<p class="small">No registered drivers available within '+radiusKm+' km yet. Share the NearDriver link with drivers near you — when they join and turn on Available, they appear here.</p>';
