@@ -137,8 +137,6 @@ body.is-live #map{height:calc(100dvh - 215px);min-height:430px}
     <div id="map"></div>
     <div class="golive-wrap">
       <button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button>
-      <strong id="avail-title">You are not visible</strong>
-      <div class="small" id="avail-sub">Tap GO LIVE when you are out driving and willing to help nearby drivers.</div>
       <input type="checkbox" id="toggle-avail" class="hidden" aria-hidden="true" tabindex="-1">
     </div>
     <div class="card" id="demo-banner" style="margin:0 0 14px;border-color:#2a2a2a"><strong id="banner-title">Live driver network</strong><div class="small" id="banner-sub">Join from the Profile tab, tap GO LIVE, and nearby registered drivers will see your nearby location and the help you offer.</div></div>
@@ -354,10 +352,6 @@ $("#toggle-avail").addEventListener("change",e=>{
   gb.setAttribute("aria-pressed",on?"true":"false");
   document.body.classList.toggle("is-live",on);
   setTimeout(()=>{ if(map) map.invalidateSize(); },380);
-  $("#avail-title").textContent = on ? "You are live — visible to nearby drivers" : "You are not visible";
-  $("#avail-sub").textContent = on
-    ? "Other drivers see your nearby location only. Keep RoadMate open while you drive. Tap GO OFFLINE to hide."
-    : "Tap GO LIVE when you are out driving and willing to help nearby drivers.";
   if(on){ startWatching(); pushPresence(true); heartbeatTimer=setInterval(()=>pushPresence(true),45000); pollOpenRequests(); toast(sbUser?"You are now visible to nearby registered drivers.":"Guest demo: join live from Profile so real drivers can see you."); }
   else { clearInterval(heartbeatTimer); pushPresence(false); toast("You are hidden. Drivers can no longer see your area."); }
 });
