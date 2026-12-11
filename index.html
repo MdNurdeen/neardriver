@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>NearDriver — Driver Help Network</title>
+<title>RoadMate — Drivers Helping Drivers</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -14,7 +14,7 @@
 header{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
 .logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-size:22px}
 h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:13px}
-.badge{margin-left:auto;background:#ffffff;color:#000000;border:1px solid #ffffff;padding:4px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.badge{margin-left:auto;background:none;color:#06c167;border:0;padding:4px 6px;font-size:18px;border-radius:999px;font-size:12px;font-weight:600}
 main{padding:0 14px 110px;max-width:560px;margin:0 auto}
 #map{height:52vh;min-height:340px;border-radius:18px;border:1px solid var(--line);z-index:1}
 .leaflet-tile-pane{filter:saturate(.82) brightness(1.04) contrast(.94)}
@@ -88,9 +88,9 @@ nav button{font-size:14px;font-weight:700}
 </head>
 <body>
 <header>
-  <div class="logo">🚕</div>
-  <div><h1>NearDriver</h1><div class="sub">Drivers helping drivers</div></div>
-  <span class="badge" id="mode-badge">LIVE</span>
+  <div class="logo"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44S8 30.5 8 18a16 16 0 1 1 32 0C40 30.5 24 44 24 44z" fill="#000"/><circle cx="24" cy="18" r="8.5" fill="#fff"/><text x="24" y="23" text-anchor="middle" font-family="Arial" font-size="13" font-weight="900" fill="#000">R</text></svg></div>
+  <div><h1>RoadMate</h1><div class="sub">Drivers helping drivers</div></div>
+  <span class="badge" id="mode-badge" title="Connected to real drivers">●</span>
 </header>
 
 <main>
@@ -108,7 +108,7 @@ nav button{font-size:14px;font-weight:700}
     <label>Email<input type="email" id="f-email" placeholder="you@example.com" autocomplete="email"></label>
     <label>Password<input type="password" id="f-pass" placeholder="At least 6 characters" autocomplete="current-password"></label>
     <div style="height:14px"></div>
-    <button class="btn" id="btn-join">Join NearDriver</button>
+    <button class="btn" id="btn-join">Join RoadMate</button>
     <p class="small">New here? Join creates your account instantly. Already joined? Same email + password signs you back in. Driver proof verification is checked by admin later for the verified badge.</p>
   </section>
 
@@ -137,7 +137,7 @@ nav button{font-size:14px;font-weight:700}
     </div>
     <div class="card">
       <strong>Safety first</strong>
-      <p class="small" style="margin:6px 0 12px">In a real emergency, call 911 first. NearDriver is for driver-to-driver help, not emergency services.</p>
+      <p class="small" style="margin:6px 0 12px">In a real emergency, call 911 first. RoadMate is for driver-to-driver help, not emergency services.</p>
       <a href="tel:911"><button class="btn-red">Call 911</button></a>
       <div style="height:10px"></div>
       <div id="open-requests"></div>
@@ -151,7 +151,7 @@ nav button{font-size:14px;font-weight:700}
     <div style="height:14px"></div>
     <button class="btn2" id="btn-edit-profile">Join / Edit profile</button>
     <div style="height:10px"></div>
-    <button class="btn2" id="btn-install-help">Add NearDriver to Home Screen</button>
+    <button class="btn2" id="btn-install-help">Add RoadMate to Home Screen</button>
     <p class="small" id="install-text"></p>
   </section>
 </main>
@@ -242,7 +242,7 @@ function show(view){
 }
 function driverPin(d){
   return L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],
-    html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin">🚗<span class="u-badge">U</span></div><div class="driver-pin-label">${d.name}</div></div>`});
+    html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin">🚗</div><div class="driver-pin-label">${d.name}</div></div>`});
 }
 function initMap(){
   if(map) return;
@@ -290,7 +290,7 @@ let firstFix=true;
 function setMyMarker(){
   if(!map||!myPos) return;
   if(myMarker) myMarker.setLatLng(myPos);
-  else myMarker=L.circleMarker(myPos,{radius:9,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(map).bindPopup("You");
+  else myMarker=L.marker(myPos,{icon:L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:#1a73e8;box-shadow:0 0 0 4px rgba(26,115,232,.35)">🚗</div><div class="driver-pin-label" style="background:#1a73e8">YOU</div></div>`})}).addTo(map).bindPopup("You are here");
   if(firstFix){ firstFix=false; map.setView(myPos,15); }
 }
 function recenterOnMe(){
@@ -322,7 +322,7 @@ $("#toggle-avail").addEventListener("change",e=>{
   const on=e.target.checked;
   $("#avail-title").textContent = on ? "You are visible to nearby drivers" : "You are not visible";
   $("#avail-sub").textContent = on
-    ? "Other drivers see your nearby location only. Keep NearDriver open while you drive."
+    ? "Other drivers see your nearby location only. Keep RoadMate open while you drive."
     : "Turn this on when you are out driving and willing to help nearby drivers.";
   if(on){ startWatching(); pushPresence(true); heartbeatTimer=setInterval(()=>pushPresence(true),45000); pollOpenRequests(); toast(sbUser?"You are now visible to nearby registered drivers.":"Guest demo: join live from Profile so real drivers can see you."); }
   else { clearInterval(heartbeatTimer); pushPresence(false); toast("You are hidden. Drivers can no longer see your area."); }
@@ -512,7 +512,7 @@ async function renderRealDrivers(){
     near.forEach(d=>{ const c=L.marker(d.pos,{icon:driverPin(d)}).addTo(map);
       c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>Can help with: ${d.offers.join(", ")}<br><i>Nearby location — exact shared after they accept</i>`); driverLayers.push(c); });
   }
-  list.innerHTML = near.length ? "" : '<p class="small">No registered drivers available within '+radiusKm+' km yet. Share the NearDriver link with drivers near you — when they join and turn on Available, they appear here.</p>';
+  list.innerHTML = near.length ? "" : '<p class="small">No registered drivers available within '+radiusKm+' km yet. Share the RoadMate link with drivers near you — when they join and turn on Available, they appear here.</p>';
   near.forEach(d=>{
     const el=document.createElement("div");el.className="driver";
     el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span> <span class="pill" style="background:#333;color:#ccc">Demo</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${d.offers.map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
