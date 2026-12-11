@@ -115,6 +115,8 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
 #drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:#111;color:#fff;z-index:1000;padding:18px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.4)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:14px}
 .drawer-head button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.help-pulse{width:70px;height:70px;border-radius:50%;border:3px solid #e11900;background:rgba(225,25,0,.15);animation:helpPulse 1.2s ease-out infinite}
+@keyframes helpPulse{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.25);opacity:0}}
 .drawer-item{display:block;width:100%;text-align:left;background:#1c1c1c;color:#fff;border:0;border-radius:12px;padding:14px;margin-bottom:10px;font-size:15px;cursor:pointer}
 .golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-72px;position:relative;z-index:6;pointer-events:none}
 .golive-wrap button{pointer-events:auto}
@@ -252,7 +254,7 @@ const sb = (window.supabase) ? window.supabase.createClient(SB_URL, SB_KEY) : nu
 let sbUser = null, activeRequestId = null, pollTimer = null, heartbeatTimer = null, lastMsgId = 0, iAmHelper = false;
 let profile = null;
 try { profile = JSON.parse(localStorage.getItem("nd_profile") || "null"); } catch(e){}
-let myPos = null, watchId = null, map = null, myMarker = null, driverLayers = [];
+let myPos = null, watchId = null, map = null, myMarker = null, driverLayers = [], helpPulse = null;
 try { const lp=JSON.parse(localStorage.getItem("nd_last_pos")||"null"); if(lp&&lp[0]) myPos=lp; } catch(e){}
 let selectedHelp = "Jump start";
 
@@ -478,6 +480,7 @@ $("#btn-need-help").addEventListener("click",()=>openSheet("sheet-help"));
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
   const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
+  if(map && myPos && !helpPulse) helpPulse=L.marker(myPos,{interactive:false,icon:L.divIcon({className:"",iconSize:[70,70],iconAnchor:[35,35],html:'<div class="help-pulse"></div>'})}).addTo(map);
   openSheet("sheet-active");
   if(sb && sbUser){ sendLiveRequest(); return; }
   $("#active-title").textContent="Finding a nearby driver…";
