@@ -100,7 +100,7 @@ nav button.on{color:#000;background:#fff}
 header{border-bottom:1px solid #1c1c1c}
 #map{transition:height .35s ease}
 body.is-live #map{height:calc(100dvh - 148px);min-height:430px}
-body.is-live #demo-banner,body.is-live #view-home .card{display:none}
+body.is-live #view-home .card{display:none}
 .golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-72px;position:relative;z-index:6;pointer-events:none}
 .golive-wrap button{pointer-events:auto}
 .golive-wrap strong,.golive-wrap .small{background:rgba(0,0,0,.78);color:#fff;padding:5px 12px;border-radius:999px}
@@ -144,7 +144,6 @@ body.is-live #demo-banner,body.is-live #view-home .card{display:none}
       <button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button>
       <input type="checkbox" id="toggle-avail" class="hidden" aria-hidden="true" tabindex="-1">
     </div>
-    <div class="card" id="demo-banner" style="margin:0 0 14px;border-color:#2a2a2a"><strong id="banner-title">Live driver network</strong><div class="small" id="banner-sub">Join from the Profile tab, tap GO LIVE, and nearby registered drivers will see your nearby location and the help you offer.</div></div>
     <div class="card">
       <strong>Drivers near you</strong>
       <div class="small" id="nearby-note">Drivers within 5 km, nearby pins only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
@@ -405,8 +404,6 @@ $("#btn-join").addEventListener("click",async()=>{
     const {error:pe}=await sb.from("profiles").upsert({id:sbUser.id,first_name:name,platform:profile.platform,vehicle:profile.vehicle,help_offered:profile.offers});
     if(pe){ toast("Profile save failed: "+pe.message); return; }
     profile.guest=false;
-    $("#banner-title").textContent="You are live, "+name;
-    $("#banner-sub").textContent="Tap GO LIVE and nearby registered drivers will see your nearby location and the help you offer.";
   } else if(email || pass){ toast("Enter both email and password to join live, or leave both blank for guest demo."); return; }
   localStorage.setItem("nd_profile",JSON.stringify(profile));
   show("home"); initMap(); setMyMarker(); startWatching();
@@ -415,8 +412,6 @@ if(sb){ sb.auth.getSession().then(async({data})=>{
     const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
     if(pr){ profile={name:pr.first_name,platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
       localStorage.setItem("nd_profile",JSON.stringify(profile));
-      $("#banner-title").textContent="You are live, "+pr.first_name;
-      $("#banner-sub").textContent="Tap GO LIVE and nearby registered drivers will see your nearby location and the help you offer.";
     }
     renderDrivers(); pollOpenRequests();
   }
@@ -645,8 +640,6 @@ if(sb){ sb.auth.getSession().then(async({data})=>{
     const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
     if(pr){ profile={name:pr.first_name,platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
       localStorage.setItem("nd_profile",JSON.stringify(profile));
-      $("#banner-title").textContent="You are live, "+pr.first_name;
-      $("#banner-sub").textContent="Tap GO LIVE and nearby registered drivers will see your nearby location and the help you offer.";
     }
     renderDrivers(); pollOpenRequests();
   }
