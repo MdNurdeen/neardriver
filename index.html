@@ -254,15 +254,13 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
     <div id="chat-list"></div>
     <div class="row" style="gap:8px;margin-top:12px"><input type="text" id="chat-input" placeholder="Message…" style="margin:0"><button class="btn" id="btn-chat-send" style="width:auto">Send</button></div>
   </div>
-  <button class="btn2" id="btn-show-update" style="margin-top:12px">Update offer</button>
+  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn2" id="btn-show-update" style="flex:1">Update offer</button><button class="btn-green hidden" id="btn-resolved" style="flex:1;width:auto">Resolved — thank you</button></div>
   <div id="update-offer-card" class="hidden" style="background:#141414;border:1px solid #2a2a2a;border-radius:18px;padding:14px;margin-top:10px;text-align:center;color:#fff">
     <div style="font-weight:800">Agreed offer</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:26px;font-weight:800">$</span><input type="text" inputmode="decimal" id="update-offer" value="20" style="width:90px;font-size:26px;font-weight:800;text-align:center;color:#000;background:#fff;margin:0"></div>
     <button class="btn" id="btn-update-offer" style="background:#000;color:#fff;margin-top:10px">Update offer</button>
     <div class="small" style="margin-top:6px">No one accepting, or the helper asked for more? Raise it here.</div>
   </div>
-  <div style="height:14px"></div>
-  <button class="btn-green hidden" id="btn-resolved">✅ &nbsp;Resolved — thank you</button>
   <div style="height:10px"></div>
   <button class="btn2" id="btn-cancel-request">Cancel request</button>
 </div>
@@ -533,7 +531,7 @@ $("#btn-back-step1").addEventListener("click",()=>{ $("#help-step2").classList.a
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
   const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
-  helpActive=true; $("#btn-need-help").textContent="Help requested"; $("#btn-need-help").classList.add("searching"); $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
+  helpActive=true; $("#btn-need-help").textContent="Finding helper"; $("#btn-need-help").classList.add("searching"); $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
   if(map && myPos && !helpPulse) helpPulse=L.marker(myPos,{interactive:false,icon:L.divIcon({className:"",iconSize:[70,70],iconAnchor:[35,57],html:'<div class="help-pulse"></div>'})}).addTo(map);
   openSheet("sheet-active");
   if(sb && sbUser){ sendLiveRequest(); return; }
@@ -547,7 +545,7 @@ $("#btn-send-help").addEventListener("click",async()=>{
     const offer=($("#help-offer").value||"20").replace(/[^0-9.]/g,"")||"20";
     const pool=DEMO_DRIVERS.filter(x=>(x.offers||[]).some(o=>selectedHelp.toLowerCase().includes(o.toLowerCase().split(" ")[0])||o.toLowerCase().includes(selectedHelp.toLowerCase().split(" ")[0])));
     const d=(pool.length?pool:DEMO_DRIVERS).map(x=>({...x,km:distKm(base,[base[0]+x.dLat,base[1]+x.dLng])})).sort((a,b)=>a.km-b.km)[0];
-    $("#btn-need-help").classList.remove("searching"); $("#btn-need-help").style.background="#06c167"; $("#btn-need-help").style.color="#000"; $("#active-title").textContent=`${d.name} accepted your $${offer} offer`;
+    $("#btn-need-help").classList.remove("searching"); $("#btn-need-help").style.background="#06c167"; $("#btn-need-help").style.color="#000"; $("#btn-need-help").textContent="Help is on the way"; $("#active-title").textContent=`${d.name} accepted your $${offer} offer`;
     $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away and driving toward you. You can now see each other's exact live location — only you two.`;
     showExactPair(d);
     $("#active-body").innerHTML=`<div class="driver" id="helper-row" style="cursor:pointer"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Accepted</span><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><button class="btn" id="btn-open-chat" style="width:auto;background:#06c167;color:#000;border-radius:999px;padding:11px 18px;font-weight:800" aria-label="Chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button></div>`;
