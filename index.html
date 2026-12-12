@@ -220,6 +220,7 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
     <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#9a9a9a;font-weight:700">You will pay the helper</div>
     <div style="display:flex;align-items:center;justify-content:center;margin-top:10px"><span style="font-size:40px;font-weight:800;color:#06c167">$</span><input type="text" inputmode="decimal" id="help-offer" value="20" placeholder="0" style="width:110px;font-size:40px;font-weight:800;text-align:left;color:#fff;background:transparent;border:0;margin:0;padding:0"></div>
     <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
+      <button type="button" class="offer-chip" data-amt="0" style="background:#1f1f1f;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 18px">$0</button>
       <button type="button" class="offer-chip" data-amt="10" style="background:#1f1f1f;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 18px">$10</button>
       <button type="button" class="offer-chip" data-amt="20" style="background:#06c167;color:#000;border:1px solid #06c167;border-radius:999px;padding:9px 18px">$20</button>
       <button type="button" class="offer-chip" data-amt="30" style="background:#1f1f1f;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 18px">$30</button>
@@ -242,11 +243,12 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
     <div id="chat-list"></div>
     <div class="row"><input type="text" id="chat-input" placeholder="Message…" style="margin:0"><button class="btn" id="btn-chat-send" style="width:auto">Send</button></div>
   </div>
-  <div style="background:#06c167;border-radius:18px;padding:14px;margin-top:14px;text-align:center;color:#000">
+  <button class="btn2" id="btn-show-update" style="margin-top:12px">Update offer</button>
+  <div id="update-offer-card" class="hidden" style="background:#141414;border:1px solid #2a2a2a;border-radius:18px;padding:14px;margin-top:10px;text-align:center;color:#fff">
     <div style="font-weight:800">Agreed offer</div>
     <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:26px;font-weight:800">$</span><input type="text" inputmode="decimal" id="update-offer" value="20" style="width:100px;font-size:26px;font-weight:800;text-align:center;color:#000;background:#fff;margin:0"></div>
     <button class="btn" id="btn-update-offer" style="background:#000;color:#fff;margin-top:10px">Update offer</button>
-    <div class="small" style="color:#063d22;margin-top:6px">If the helper asks for a different amount, update it here to agree.</div>
+    <div class="small" style="margin-top:6px">No one accepting, or the helper asked for more? Raise it here.</div>
   </div>
   <div style="height:14px"></div>
   <button class="btn-green hidden" id="btn-resolved">✅ &nbsp;Resolved — thank you</button>
@@ -590,6 +592,7 @@ $("#btn-close-active").addEventListener("click",closeSheets);
 ["click","touchend"].forEach(ev=>document.addEventListener(ev,e=>{ ["sheet-active","sheet-help"].forEach(id=>{ const sh=$("#"+id); if(!sh.classList.contains("hidden") && !sh.contains(e.target) && e.target.id!=="btn-send-help" && e.target.id!=="btn-need-help") closeSheets(); }); },true));
 document.querySelectorAll(".offer-chip").forEach(b=>b.addEventListener("click",()=>{ $("#help-offer").value=b.dataset.amt; document.querySelectorAll(".offer-chip").forEach(x=>{x.style.background="#1f1f1f";x.style.color="#fff";x.style.borderColor="#333";}); b.style.background="#06c167"; b.style.color="#000"; b.style.borderColor="#06c167"; }));
 $("#btn-driver-help").addEventListener("click",()=>openSheet(helpActive?"sheet-active":"sheet-help"));
+$("#btn-show-update").addEventListener("click",()=>{ $("#update-offer-card").classList.toggle("hidden"); });
 $("#btn-update-offer").addEventListener("click",async()=>{ const v=$("#update-offer").value.trim(); if(!v) return; $("#help-offer").value=v; if(sb && sbUser && activeRequestId){ await sb.from("help_requests").update({offer:Number(v)}).eq("id",activeRequestId); } addChat("Offer updated to $"+v+" — agreed.",true); toast("Offer updated to $"+v); });
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
 $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
