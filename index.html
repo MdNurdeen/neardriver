@@ -829,6 +829,9 @@ document.addEventListener("click",e=>{if(e.target.textContent.trim()==="Ignore"|
 
 // Login first gate
 (function(){if(sb)sb.auth.getSession().then(({data})=>{if(!data.session)show("setup");});})();
+
+// Show password eye
+(function(){const p=document.getElementById("f-pass");if(!p)return;const b=document.createElement("button");b.type="button";b.textContent="👁 Show password";b.style.cssText="background:none;border:0;color:#4d6b00;font-weight:700;margin:6px 0";p.after(b);b.onclick=()=>{p.type=p.type==="password"?"text":"password";b.textContent=p.type==="password"?"👁 Show password":"🙈 Hide password";};})();
 </script>
 </body>
 </html>
