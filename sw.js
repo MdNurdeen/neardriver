@@ -1,6 +1,6 @@
-// NearDriver service worker — caches the app shell so it opens fast from the Home Screen.
+// RoadMate service worker — caches the app shell so it opens fast from the Home Screen.
 // Live location / requests always come from the network, never from cache.
-const CACHE = "neardriver-v4";
+const CACHE = "roadmate-v5";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -30,7 +30,7 @@ self.addEventListener("fetch", (e) => {
 
 // Push notifications (help requests) — wired up when the backend sends them.
 self.addEventListener("push", (e) => {
-  let data = { title: "NearDriver", body: "A driver near you needs help." };
+  let data = { title: "RoadMate", body: "A driver near you needs help." };
   try { data = { ...data, ...e.data.json() }; } catch (_) {}
   e.waitUntil(self.registration.showNotification(data.title, {
     body: data.body,

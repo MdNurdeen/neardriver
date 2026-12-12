@@ -3,866 +3,841 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1e2524">
+<meta name="theme-color" content="#f6f7f5">
 <title>RoadMate — Drivers Helping Drivers</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#f6f7f5;--card:#ffffff;--card2:#f1fadb;--text:#1d2624;--muted:#5d6966;--accent:#b6e62e;--green:#b6e62e;--red:#e11900;--line:#dbe0dd}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
-header{padding:14px 16px 10px;display:flex;align-items:center;gap:10px}
-.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;font-size:22px}
-h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:13px}
-.badge{margin-left:auto;background:none;color:#b6e62e;border:0;padding:4px 6px;font-size:18px;border-radius:999px;font-size:12px;font-weight:600}
-main{padding:0 14px 18px;max-width:560px;margin:0 auto}
-#map{height:52vh;min-height:340px;border-radius:18px;border:1px solid var(--line);z-index:1}
-.leaflet-tile-pane{filter:saturate(.82) brightness(1.04) contrast(.94)}
-.recenter-btn{width:34px;height:34px;border-radius:50%!important;background:#fff!important;color:#80868b!important;box-shadow:0 1px 5px rgba(0,0,0,.2);display:grid;place-items:center;padding:0!important;border:0!important;outline:0!important}
-.recenter-btn svg{width:20px;height:20px}
-.recenter-btn .ring{fill:none;stroke:currentColor;stroke-width:1.5}
-.recenter-btn .dot{fill:currentColor}
-.recenter-btn.in-view{color:#1a73e8!important}
-.recenter-btn.in-view .ring{fill:none;stroke:#1a73e8}
-.recenter-btn.in-view .dot{fill:#1a73e8}
-.u-badge{position:absolute;left:-7px;top:-7px;width:19px;height:19px;border-radius:50%;background:#000;color:#fff;border:2px solid #fff;font-size:11px;font-weight:900;display:grid;place-items:center}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
-.row{display:flex;align-items:center;gap:12px}.grow{flex:1}
-.switch{position:relative;width:58px;height:32px;flex:none}
-.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
-.track{position:absolute;inset:0;background:#3a3a3a;border-radius:999px;transition:.2s}
-.track:after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
-.switch input:checked + .track{background:var(--green)}
-.switch input:checked + .track:after{left:29px}
-button{font:inherit;border:0;border-radius:14px;padding:14px 16px;font-weight:700;cursor:pointer}
-.btn{background:#ffffff;color:#000000;width:100%}
-.btn2{background:var(--card2);color:var(--text);border:1px solid var(--line);width:100%}
-.btn-red{background:var(--red);color:#fff;width:100%}
-.btn-green{background:var(--green);color:#000;width:100%;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chip{background:var(--card2);border:1px solid var(--line);color:var(--text);padding:13px 10px;font-weight:600}
-.chip.sel{outline:2px solid #ffffff;background:#2a2a2a}
-input[type=text],input[type=email],input[type=password],select,textarea{width:100%;background:#1f1f1f;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:13px;font:inherit;margin-top:6px}
-label{font-size:13px;color:var(--muted);display:block;margin-top:12px}
-.driver{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.driver:last-child{border-bottom:0}
-.avatar{width:44px;height:44px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-weight:800;color:var(--accent);flex:none}
-.small{font-size:13px;color:var(--muted)}
-.pill{display:inline-flex;align-items:center;justify-content:center;padding:3px 8px;border-radius:999px;background:rgba(6,193,103,.15);color:#3ddc84;font-size:11px;font-weight:600;line-height:1;vertical-align:middle}
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2624;--muted:#5d6966;--lemon:#b6e62e;--lemon-soft:#eef8d8;--red:#e11900;--amber:#f5a623;--line:#dbe0dd;--slate:#26302e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;overflow-x:hidden;max-width:100vw}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;border:0;cursor:pointer;font-weight:700}
 .hidden{display:none!important}
-.sheet{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));z-index:50;max-width:560px;margin:0 auto;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
-.sheet h2{margin:0 0 6px;font-size:19px}
-.toast{position:fixed;left:16px;right:16px;bottom:96px;background:#ffffff;color:#000000;border:1px solid var(--line);padding:13px 15px;border-radius:14px;z-index:60;text-align:center;font-weight:600;max-width:528px;margin:0 auto}
-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));z-index:40}
-nav button{background:none;color:var(--muted);padding:6px 14px;font-size:13px}
-nav button.on{color:#ffffff}
-#chat-box{position:fixed;inset:0;z-index:3000;background:#000;padding:18px;display:flex;flex-direction:column}
-#chat-box.hidden{display:none!important}
-#chat-list{flex:1;max-height:none!important}
-#chat-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding:2px}
-.chatmsg{background:#262626;color:#ffffff;font-size:16px;line-height:1.45;border-radius:18px 18px 18px 6px;padding:11px 14px;max-width:82%;align-self:flex-start;word-wrap:break-word}
-.chatmsg.me{align-self:flex-end;background:#b6e62e;color:#000000;font-weight:600;border-radius:18px 18px 6px 18px}
-#chat-input{flex:1;background:#1a1a1a;color:#fff;border:1px solid #333;border-radius:999px;padding:13px 16px;font-size:16px}
-#chat-input::placeholder{color:#8a8a8a}
-#btn-chat-send{background:#b6e62e;color:#000;border-radius:999px;padding:13px 20px;font-weight:800}
-.leaflet-container{background:#f2f2f2;font-family:inherit}
+.small{font-size:13px;color:var(--muted);line-height:1.5}
+header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(246,247,245,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{width:40px;height:40px;flex:none}
+h1{font-size:20px;margin:0;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:13px}
+#btn-profile-icon{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--slate);color:var(--lemon);font-size:17px;font-weight:900;display:grid;place-items:center}
+main{max-width:640px;margin:0 auto;padding:0 16px 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
+label{display:block;font-size:13px;color:var(--muted);margin-top:14px}
+input,select,textarea{width:100%;margin-top:6px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
+.pass-wrap{position:relative}
+.pass-wrap button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;color:var(--muted);padding:8px;font-size:13px}
+.btn{width:100%;padding:16px;border-radius:14px;background:var(--lemon);color:#000;font-size:16px}
+.btn2{width:100%;padding:15px;border-radius:14px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-red{width:100%;padding:16px;border-radius:14px;background:var(--red);color:#fff;font-size:16px}
+.link{background:none;color:var(--ink);text-decoration:underline;padding:10px;width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.chip{padding:13px 10px;border-radius:999px;background:#f2f2f2;color:var(--ink);border:1px solid var(--line);font-weight:600}
+.chip.sel{background:var(--ink);color:#fff}
+#view-home{display:flex;flex-direction:column;gap:14px;padding-top:14px}
+.plain{padding:2px 2px 0}
+.plain strong{font-size:16px}
+#map{height:46vh;min-height:300px;border-radius:20px;border:1px solid var(--line);z-index:1;overflow:hidden}
+body.map-full header{display:none}
+body.map-full main{padding:0;max-width:none}
+body.map-full #view-home{padding:0;gap:0;height:100dvh}
+body.map-full #view-home .plain{display:none}
+body.map-full #map{height:100dvh;min-height:0;border:0;border-radius:0}
+.leaflet-tile-pane{filter:saturate(.82) brightness(1.04) contrast(.94)}
 .leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.65)!important;color:#777!important;padding:1px 5px!important}
 .leaflet-control-attribution a{color:#777!important}
-.leaflet-bar{border:0!important;box-shadow:none!important}
-.driver-pin{background:#000;border:2px solid #fff;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;font-size:19px;box-shadow:0 2px 8px rgba(0,0,0,.35);position:relative}
-.driver-pin:after{content:'';position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
-.driver-pin-label{background:#000;color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;text-align:center;margin-top:2px;white-space:nowrap}
-
-/* Uber-style full redesign */
-body{background:#000}
-header{position:sticky;top:0;z-index:30;background:rgba(0,0,0,.92);backdrop-filter:blur(10px);padding:12px 16px}
-.logo{background:#fff;color:#000;border-radius:50%;width:38px;height:38px;font-size:19px}
-h1{font-size:19px;letter-spacing:-.3px}
-main{padding:0 0 18px;max-width:640px}
-#view-home{padding:0}
-#demo-banner{margin:14px 14px 0!important;background:#141414;padding:16px 18px}
-#map{height:42vh;min-height:290px;border-radius:0;border:0}
-.card{border-radius:20px;margin:12px 14px 0;padding:18px;background:#141414}
-#view-home .card:first-of-type{margin-top:12px}
-button{border-radius:10px;padding:16px}
-@keyframes searchspin{to{--a:360deg}}
-@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
-#btn-need-help.searching{background:linear-gradient(#f5a623,#f5a623) padding-box,conic-gradient(from var(--a),#fff,#f5a623,#fff) border-box;border:2px solid transparent;color:#000;animation:searchspin 1.2s linear infinite}
-#btn-need-help{margin-left:auto;width:auto;font-size:13px;background:#e11900;color:#fff;padding:8px 12px;border-radius:999px;box-shadow:none;white-space:nowrap}
-.chip{border-radius:999px;background:#1f1f1f}
-.sheet .chip{background:#f2f2f2;color:#000}.sheet .chip.sel{background:#000;color:#fff;outline:0}
-.sheet{background:#fff;color:#000;border-radius:24px 24px 0 0;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:80}
-.sheet .small{color:#555}
-.sheet input[type=text],.sheet textarea,.sheet select{background:#f2f2f2;border-color:#e2e2e2;color:#000}
-.sheet .btn{background:#000;color:#fff}
-.sheet .btn2{background:#f2f2f2;color:#000;border:0}
-.sheet label{color:#555}
-.driver{padding:14px 0}
-.avatar{background:#fff;color:#000}
-input[type=text],input[type=email],input[type=password],select,textarea{border-radius:10px;padding:15px}
-nav{padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:rgba(10,10,10,.94);backdrop-filter:blur(14px);gap:12px}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:700;padding:8px 0 6px;border-radius:14px;color:#8a8a8a;letter-spacing:.2px}
-nav button svg{width:23px;height:23px}
-nav button.on{color:#000;background:#fff}
-#demo-banner strong{font-size:16px;letter-spacing:-.2px}
-#demo-banner .small{margin-top:3px;line-height:1.45}
-.card{border-color:#222;box-shadow:0 8px 28px rgba(0,0,0,.35)}
-header{border-bottom:1px solid #1c1c1c}
-#map{transition:height .35s ease}
-body.is-live #map{height:calc(100dvh - 148px);min-height:430px}
-body.is-live #view-home .card{display:none}
-#view-home .golive-wrap + .card{margin-top:44px}
-#map{margin:14px 14px 0;border-radius:18px;overflow:hidden}
-body.map-full #map,body.is-live #map{margin:0;border-radius:0;height:calc(100dvh - 148px);min-height:430px}
-body.map-full #view-home .card{display:none}
-#btn-menu{display:none}
-#bottomnav{display:none!important}
-#btn-need-help{position:fixed;top:14px;right:14px;z-index:900}
-body.map-full header,body.is-live header{display:none}
-body.map-full #map,body.is-live #map{height:100dvh}
-body.map-full #btn-menu,body.is-live #btn-menu{display:flex;align-items:center;justify-content:center;padding:0;line-height:0;position:fixed;top:14px;left:14px;z-index:900;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#111;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}
-body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px;right:14px;z-index:900}
-#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:#111;color:#fff;z-index:1000;padding:18px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.4)}
+#btn-menu,#btn-offers-map,#btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-top));z-index:900;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+#btn-menu{display:none;left:14px;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;align-items:center;justify-content:center;padding:0}
+body.map-full #btn-menu{display:flex}
+#btn-offers-map{display:none;left:64px;height:42px;border-radius:999px;background:#fff;color:var(--ink);padding:0 16px;font-size:14px}
+body.map-full #btn-offers-map{display:block}
+.count{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:5px}
+#btn-need-help{right:14px;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 16px;font-size:14px;white-space:nowrap}
+#btn-need-help.searching{background:var(--amber);color:#000}
+#btn-need-help.matched{background:var(--lemon);color:#000}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+#golive-wrap{display:none;position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;justify-content:center;pointer-events:none}
+body.map-full #golive-wrap{display:flex}
+#btn-golive{pointer-events:auto;border-radius:999px;background:var(--lemon);color:#000;font-size:16px;font-weight:900;letter-spacing:.4px;padding:16px 40px;box-shadow:0 4px 16px rgba(0,0,0,.28)}
+#btn-golive.live{background:var(--red);color:#fff}
+#btn-recenter{display:none;position:fixed;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.22);align-items:center;justify-content:center;padding:0;color:#80868b}
+body.map-full #btn-recenter{display:flex}
+#btn-recenter svg{width:24px;height:24px}
+#btn-recenter .ring{fill:none;stroke:currentColor;stroke-width:1.6}
+#btn-recenter .dot{fill:currentColor}
+#btn-recenter.in-view{color:#1a73e8}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:#fff;color:var(--ink);z-index:1200;padding:18px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.25)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:14px}
-.drawer-head button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
-.help-pulse{width:70px;height:70px;border-radius:50%;border:3px solid #e11900;background:rgba(225,25,0,.15);animation:helpPulse 1.2s ease-out infinite}
-@keyframes helpPulse{0%{transform:scale(.45);opacity:1}100%{transform:scale(1.25);opacity:0}}
-.drawer-item{display:block;width:100%;text-align:left;background:#1c1c1c;color:#fff;border:0;border-radius:12px;padding:14px;margin-bottom:10px;font-size:15px;cursor:pointer}
-.golive-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px 4px;margin-top:-72px;position:relative;z-index:6;pointer-events:none}
-.golive-wrap button{pointer-events:auto}
-.golive-wrap strong,.golive-wrap .small{background:rgba(0,0,0,.78);color:#fff;padding:5px 12px;border-radius:999px}
-#btn-golive{width:auto;height:auto;border-radius:999px;background:#b6e62e;color:#fff;font-size:16px;font-weight:800;letter-spacing:.3px;line-height:1;border:0;box-shadow:none;padding:15px 34px}
-#btn-golive.live{background:#e11900;box-shadow:none}
-.golive-wrap strong{margin-top:12px;font-size:16px}
-.golive-wrap .small{margin-top:3px;line-height:1.45;max-width:340px}
-#view-setup,#view-profile{margin:14px}
-#view-home:not(.hidden){display:flex;flex-direction:column;height:calc(100dvh - 74px)}
-#view-home #map{flex:1 1 auto;height:auto!important;min-height:220px}
-#view-home .card{flex:0 0 auto}
-body.map-full #view-home,body.is-live #view-home{height:100dvh}
-body.map-full #view-home #map,body.is-live #view-home #map{flex:1;height:auto!important;min-height:0}
-#btn-menu{z-index:40!important}.sheet{z-index:2000!important}
-.golive-wrap{margin-top:-110px!important;padding-bottom:calc(34px + env(safe-area-inset-bottom))!important}
-#view-home{gap:12px;padding:0 0 12px}#view-home .card{margin:0 14px}#view-home #map{margin:0 14px}
-body{background:#1e2524}.card{background:#26302e!important}header{background:rgba(30,37,36,.94)!important}
-body{background:#151a19}.card{background:#1e2524!important}header{background:rgba(21,26,25,.94)!important}
-body.map-full #view-home,body.is-live #view-home{gap:0;padding:0}
-body.map-full #view-home #map,body.is-live #view-home #map{margin:0!important;border:0!important;border-radius:0!important}
-.leaflet-bottom.leaflet-right{bottom:calc(88px + env(safe-area-inset-bottom))!important;right:14px!important}
-#sheet-active .btn{flex:1 1 0!important;min-width:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body{background:#f6f7f5!important;color:#1d2624}.card{background:#fff!important;border-color:#dbe0dd!important}header{background:rgba(246,247,245,.94)!important;color:#1d2624}
-.sheet{background:#fff!important;color:#1d2624}input,select,textarea{background:#fff!important;color:#1d2624!important;border-color:#dbe0dd!important}
-#chat-box{background:#f6f7f5!important}.chatmsg{background:#fff;color:#1d2624;border:1px solid #dbe0dd}#chat-input{background:#fff!important;color:#1d2624!important}
-html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box;min-width:0}main,header,.card,.sheet{max-width:100vw}img,button,input,select,textarea{max-width:100%}
-.chip{background:#f2f2f2!important;color:#1d2624!important;border:1px solid #dbe0dd!important}.chip.sel{background:#1d2624!important;color:#fff!important}
-#view-home .card{background:transparent!important;border:0!important;box-shadow:none!important}
-input,select,textarea{font-size:16px!important}
+.drawer-head button{background:none;font-size:18px;color:var(--ink)}
+.drawer-item{display:block;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;font-size:15px}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1100}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#fff;color:var(--ink);border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));z-index:2000;max-width:560px;margin:0 auto;box-shadow:0 -12px 40px rgba(0,0,0,.3);max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+.sheet h2{margin:0 40px 6px 0;font-size:19px}
+.sheet .x{float:right;width:36px;height:36px;border-radius:50%;background:#f2f2f2;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;font-size:16px}
+.eyebrow{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.offer-card{background:var(--slate);border-radius:20px;padding:18px;margin:14px 0;text-align:center;color:#fff}
+.offer-card .amt{display:flex;align-items:center;justify-content:center;margin-top:8px}
+.offer-card .amt span{font-size:40px;font-weight:900;color:var(--lemon)}
+.offer-card input{width:110px;font-size:40px;font-weight:900;text-align:center;color:#fff;background:transparent;border:0;margin:0;padding:0}
+.amt-chips{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.amt-chips button{background:#fff;color:var(--ink);border-radius:999px;padding:9px 18px}
+.amt-chips button.sel{background:var(--lemon)}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.driver{display:flex;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.driver:last-child{border-bottom:0}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--lemon-soft);color:var(--ink);display:grid;place-items:center;font-weight:900;flex:none}
+.grow{flex:1;min-width:0}
+.pill{display:inline-flex;padding:3px 8px;border-radius:999px;background:var(--lemon-soft);color:#4a6b00;font-size:11px;font-weight:700;vertical-align:middle}
+.accept-btn{width:auto;background:var(--lemon);color:#000;border-radius:12px;padding:13px 20px;flex:none}
+.ignore-btn{width:auto;background:#f2f2f2;color:var(--ink);border-radius:12px;padding:13px 14px;flex:none}
+.toast{position:fixed;left:16px;right:16px;bottom:96px;background:var(--ink);color:#fff;padding:13px 15px;border-radius:14px;z-index:4000;text-align:center;font-weight:600;max-width:528px;margin:0 auto}
+.driver-pin{background:#fff;border:2px solid var(--ink);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);position:relative}
+.driver-pin:after{content:'';position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.driver-pin svg{width:22px;height:22px}
+.driver-pin-label{background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;text-align:center;margin-top:2px;white-space:nowrap}
+.me-pin{width:46px;height:46px;border-radius:50%;background:var(--lemon);border:3px solid #1a73e8;display:grid;place-items:center;font-weight:900;font-size:11px;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.me-pin.need{border-color:var(--red);animation:pulse 1.1s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(225,25,0,.55)}100%{box-shadow:0 0 0 26px rgba(225,25,0,0)}}
+#chat-box{position:fixed;inset:0;z-index:3000;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+#chat-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#chat-list{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:2px}
+.chatmsg{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:16px;line-height:1.45;border-radius:18px 18px 18px 6px;padding:11px 14px;max-width:82%;align-self:flex-start;word-wrap:break-word}
+.chatmsg.me{align-self:flex-end;background:var(--lemon);color:#000;font-weight:600;border:0;border-radius:18px 18px 6px 18px}
+#chat-input{flex:1;border-radius:999px;margin:0}
+#btn-chat-send{width:auto;background:var(--lemon);color:#000;border-radius:999px;padding:13px 20px;font-weight:900;flex:none}
+.badge-dot{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo"><svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44S8 30.5 8 18a16 16 0 1 1 32 0C40 30.5 24 44 24 44z" fill="#000"/><circle cx="24" cy="18" r="8.5" fill="#fff"/><text x="24" y="23" text-anchor="middle" font-family="Arial" font-size="13" font-weight="900" fill="#000">R</text></svg></div>
+  <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#26302e"/><path d="M256 452S104 322 104 196a152 152 0 1 1 304 0C408 322 256 452 256 452z" fill="#b6e62e"/><circle cx="256" cy="196" r="86" fill="#26302e"/><path d="M196 252l28-62c3-7 10-12 18-12h28c8 0 15 5 18 12l28 62h14v34h-28v-16H212v16h-28v-34h12zm34-14h52l-18-42h-16l-18 42z" fill="#fff"/><circle cx="222" cy="262" r="11" fill="#b6e62e"/><circle cx="290" cy="262" r="11" fill="#b6e62e"/></svg>
   <div><h1>RoadMate</h1><div class="sub">Drivers helping drivers</div></div>
+  <button id="btn-profile-icon" class="hidden" type="button" aria-label="My profile">?</button>
 </header>
-<button class="btn" id="btn-need-help">I need help</button>
-<button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
+<button id="btn-need-help" class="hidden" type="button">I need help</button>
+<div id="golive-wrap"><button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button></div>
+<button id="btn-recenter" type="button" aria-label="Bring map back to me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button>
+<div id="scrim" class="hidden"></div>
 <div id="drawer" class="hidden">
-  <div class="drawer-head"><strong>RoadMate</strong><button id="btn-drawer-close" type="button">✕</button></div>
-  <button class="drawer-item" id="drawer-map" type="button">Home</button>
+  <div class="drawer-head"><strong>RoadMate</strong><button id="btn-drawer-close" type="button" aria-label="Close menu">✕</button></div>
+  <button class="drawer-item" id="drawer-home" type="button">Home</button>
   <button class="drawer-item" id="drawer-drivers" type="button">Drivers near you</button>
-  <button class="drawer-item" id="drawer-offers" type="button">Offers</button>
-  
-  
-  <div id="drawer-body" class="hidden">    <div class="card">
-      <strong>Drivers near you</strong>
-      <div class="small" id="nearby-note">Drivers within 5 km, nearby pins only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
-      <label>Show drivers within
-        <select id="radius-sel"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="25">25 km</option></select>
-      </label>
-      <div id="nearby-list"></div>
-    </div>
+  <button class="drawer-item" id="drawer-offers" type="button">Offers<span class="count hidden" id="offers-count-drawer">0</span></button>
+  <button class="drawer-item" id="drawer-logout" type="button">Log out / Switch account</button>
+  <div id="drawer-body"></div>
 </div>
-</div>
-
 <main>
-  <!-- SETUP -->
-  <section id="view-setup" class="card hidden">
-    <h2 style="margin:0">Login</h2>
-    <p class="small">Registered drivers can see nearby locations and answer help requests. Your exact location is never shown on the map — only a nearby location, and only while you are set to “Available to help.”</p>
-    <label>Your first name<input type="text" id="f-name" placeholder="e.g. Noor" autocomplete="given-name"></label>
-    <label>You drive for
-      <select id="f-platform"><option>Uber</option><option>Lyft</option><option>DoorDash</option><option>Taxi</option><option>Other delivery</option></select>
-    </label>
-    <label>Your vehicle<input type="text" id="f-vehicle" placeholder="e.g. Grey Honda Civic"></label>
-    <label>Help I can offer (tap all that apply)</label>
-    <div class="grid" id="my-offers"></div>
-    <label>Email<input type="email" id="f-email" placeholder="you@example.com" autocomplete="email"></label>
-    <label>Password<input type="password" id="f-pass" placeholder="At least 6 characters" autocomplete="current-password"></label>
-    <div style="height:14px"></div>
-    <button class="btn" id="btn-join" style="background:#b6e62e;color:#000;font-weight:800">Register / Login</button>
-    <p class="small">New here? Join creates your account instantly. Already joined? Same email + password signs you back in. Driver proof verification is checked by admin later for the verified badge.</p>
+  <section id="view-auth" class="card">
+    <div id="auth-login">
+      <h2 style="margin:0">Login</h2>
+      <p class="small">Registered drivers can see nearby drivers and answer help requests. Only your nearby area is shown, and only while you are live.</p>
+      <label>Email<input type="email" id="login-email" autocomplete="email" placeholder="you@example.com"></label>
+      <label>Password</label>
+      <div class="pass-wrap"><input type="password" id="login-pass" autocomplete="current-password" placeholder="Your password"><button type="button" data-show-pass="login-pass">Show</button></div>
+      <div style="height:16px"></div>
+      <button class="btn" id="btn-login" type="button">Login</button>
+      <button class="link" id="btn-goto-register" type="button">New here? Register</button>
+    </div>
+    <div id="auth-register" class="hidden">
+      <div class="eyebrow" id="reg-step-label">Step 1 of 2</div>
+      <h2 style="margin:4px 0 0">Join RoadMate</h2>
+      <div id="reg-step1">
+        <label>Your first name<input type="text" id="reg-name" autocomplete="given-name" placeholder="e.g. Noor"></label>
+        <label>You drive for<select id="reg-platform"><option>Uber</option><option>Lyft</option><option>DoorDash</option><option>Taxi</option><option>Other delivery</option></select></label>
+        <label>Your vehicle<input type="text" id="reg-vehicle" placeholder="e.g. Grey Honda Civic"></label>
+        <label>Help I can offer (tap all that apply)</label>
+        <div class="grid" id="reg-offers"></div>
+        <div style="height:16px"></div>
+        <button class="btn" id="btn-reg-next" type="button">Next</button>
+      </div>
+      <div id="reg-step2" class="hidden">
+        <label>Email<input type="email" id="reg-email" autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password</label>
+        <div class="pass-wrap"><input type="password" id="reg-pass" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" data-show-pass="reg-pass">Show</button></div>
+        <div style="height:16px"></div>
+        <button class="btn" id="btn-register" type="button">Join RoadMate</button>
+        <div style="height:10px"></div>
+        <button class="btn2" id="btn-reg-back" type="button">Back</button>
+      </div>
+      <button class="link" id="btn-goto-login" type="button">Already registered? Login</button>
+    </div>
   </section>
-
-  <!-- MAP / HOME -->
   <section id="view-home" class="hidden">
-    <div class="card" style="margin-bottom:12px">
+    <div class="plain">
       <strong>How RoadMate works</strong>
-      <p class="small" style="margin:8px 0 0;line-height:1.55">1. Tap <b>GO LIVE</b> to show nearby drivers you can help.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat, and live locations connect until resolved.</p>
+      <p class="small" style="margin:6px 0 0">1. Tap the map, then <b>GO LIVE</b> so nearby drivers can see you can help.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat, and live locations connect until resolved.</p>
     </div>
     <div id="map"></div>
-    <div class="golive-wrap">
-      <button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button>
-      <input type="checkbox" id="toggle-avail" class="hidden" aria-hidden="true" tabindex="-1">
-    </div>
-    <div class="card">
+    <div class="plain">
       <strong>Safety first</strong>
       <p class="small" style="margin:6px 0 12px">In a real emergency, call 911 first. RoadMate is for driver-to-driver help, not emergency services.</p>
-      <a href="tel:911"><button class="btn-red">Call 911</button></a>
-      <div style="height:10px"></div>
-      <div id="open-requests"></div>
+      <a href="tel:911"><button class="btn-red" type="button">Call 911</button></a>
     </div>
   </section>
-
-  <!-- PROFILE -->
   <section id="view-profile" class="card hidden">
-    <button class="btn2" id="btn-back-home" style="width:auto;padding:10px 18px;margin-bottom:12px">← Back</button>
-    <h2 style="margin:0">My profile</h2>
+    <button class="btn2" id="btn-back-home" type="button" style="width:auto;padding:10px 18px;margin-bottom:12px">← Back</button>
+    <div style="display:flex;align-items:center;gap:10px">
+      <h2 style="margin:0" id="profile-name">My profile</h2>
+      <button id="btn-edit-pencil" type="button" aria-label="Edit profile" style="background:none;padding:6px;color:var(--muted)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
+    </div>
     <div id="profile-body" style="margin-top:10px"></div>
+    <div id="profile-edit" class="hidden">
+      <label>Your first name<input type="text" id="edit-name"></label>
+      <label>You drive for<select id="edit-platform"><option>Uber</option><option>Lyft</option><option>DoorDash</option><option>Taxi</option><option>Other delivery</option></select></label>
+      <label>Your vehicle<input type="text" id="edit-vehicle"></label>
+      <label>Help I can offer</label>
+      <div class="grid" id="edit-offers"></div>
+      <div style="height:16px"></div>
+      <button class="btn" id="btn-save-profile" type="button">Save profile</button>
+    </div>
     <div style="height:14px"></div>
-    <button class="btn2" id="btn-edit-profile">Register / Login</button>
-    <div style="height:10px"></div>
-    <button class="btn2" id="btn-install-help">Add RoadMate to Home Screen</button>
+    <button class="btn2" id="btn-install-help" type="button">Add RoadMate to Home Screen</button>
     <p class="small" id="install-text"></p>
+    <button class="btn2" id="btn-logout" type="button">Log out / Switch account</button>
   </section>
 </main>
-
-<!-- NEED HELP SHEET -->
 <div id="sheet-help" class="sheet hidden">
-  <button type="button" data-close aria-label="Close" style="float:right;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;border-radius:50%;border:0;background:#2a2a2a;color:#fff;font-size:18px;cursor:pointer">✕</button>
+  <button class="x" type="button" data-close aria-label="Close">✕</button>
   <div id="help-step1">
-  <div class="small" style="letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Step 1 of 2</div>
-  <h2>What do you need?</h2>
-  <div class="grid" id="help-types"></div>
-  <label id="other-wrap" class="hidden">Be specific<input type="text" id="help-other" placeholder="What do you need help with?"></label>
-  <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
-  <div style="height:14px"></div>
-  <button class="btn" id="btn-make-offer" style="background:#b6e62e;color:#000">Make an offer</button>
-  <div style="height:10px"></div>
-  <button class="btn2" data-close>Cancel</button>
+    <div class="eyebrow">Step 1 of 2</div>
+    <h2>What do you need?</h2>
+    <div class="grid" id="help-types"></div>
+    <label id="other-wrap" class="hidden">Be specific<input type="text" id="help-other" placeholder="What do you need help with?"></label>
+    <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
+    <div style="height:14px"></div>
+    <button class="btn" id="btn-make-offer" type="button">Make an offer</button>
+    <div style="height:10px"></div>
+    <button class="btn2" type="button" data-close>Cancel</button>
   </div>
   <div id="help-step2" class="hidden">
-  <div class="small" style="letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Step 2 of 2</div>
-  <h2>Make an offer for the helper</h2>
-  <div style="background:#141414;border:1px solid #2a2a2a;border-radius:20px;padding:18px;margin:14px 0;text-align:center">
-    <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#9a9a9a;font-weight:700">You will pay the helper</div>
-    <div style="display:flex;align-items:center;justify-content:center;margin-top:10px"><span style="font-size:40px;font-weight:800;color:#b6e62e">$</span><input type="text" inputmode="decimal" id="help-offer" value="20" placeholder="0" style="width:90px;font-size:40px;font-weight:800;text-align:center;color:#fff;background:transparent;border:0;margin:0;padding:0"></div>
-    <div style="display:flex;gap:8px;justify-content:center;margin-top:12px">
-      <button type="button" class="offer-chip" data-amt="10" style="background:#1f1f1f;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 18px">$10</button>
-      <button type="button" class="offer-chip" data-amt="20" style="background:#b6e62e;color:#000;border:1px solid #b6e62e;border-radius:999px;padding:9px 18px">$20</button>
-      <button type="button" class="offer-chip" data-amt="30" style="background:#1f1f1f;color:#fff;border:1px solid #333;border-radius:999px;padding:9px 18px">$30</button>
+    <div class="eyebrow">Step 2 of 2</div>
+    <h2>Make an offer for the helper</h2>
+    <div class="offer-card">
+      <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#c9d4d0;font-weight:700">You will pay the helper</div>
+      <div class="amt"><span>$</span><input type="text" inputmode="decimal" id="help-offer" value="20" placeholder="0"></div>
+      <div class="amt-chips">
+        <button type="button" data-amt="10">$10</button>
+        <button type="button" data-amt="20" class="sel">$20</button>
+        <button type="button" data-amt="30">$30</button>
+      </div>
+      <div class="small" style="color:#c9d4d0;margin-top:10px">Tap an amount or type your own.</div>
     </div>
-    <div class="small" style="margin-top:10px">Tap an amount or type your own.</div>
-  </div>
-  <button class="btn" id="btn-send-help" style="background:#e11900;color:#fff">Request help</button>
-  <div style="height:10px"></div>
-  <button class="btn2" id="btn-back-step1">Back</button>
+    <button class="btn" id="btn-send-help" type="button" style="background:var(--red);color:#fff">Request help</button>
+    <div style="height:10px"></div>
+    <button class="btn2" id="btn-back-step1" type="button">Back</button>
   </div>
 </div>
-
-<!-- ACTIVE REQUEST SHEET -->
 <div id="sheet-active" class="sheet hidden">
-  <button type="button" id="btn-close-active" aria-label="Close" style="float:right;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;border-radius:50%;border:0;background:#2a2a2a;color:#fff;font-size:18px;cursor:pointer">✕</button>
-  <h2 id="active-title">Finding a nearby driver…</h2>
-  <p class="small" id="active-sub">Your request is out to available drivers near you.</p>
+  <button class="x" type="button" id="btn-close-active" aria-label="Close">✕</button>
+  <h2 id="active-title">Finding helper…</h2>
+  <p class="small" id="active-sub">Your request is out to live drivers near you.</p>
   <div id="active-body"></div>
-  <div id="chat-box" class="hidden">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><div id="chat-header-profile" style="display:flex;align-items:center;gap:12px;min-width:0"><strong style="font-size:18px">Messages</strong></div><button type="button" id="btn-close-chat" aria-label="Close chat" style="width:38px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;border-radius:50%;border:0;background:#262626;color:#fff;font-size:18px;cursor:pointer">✕</button></div>
-    <div id="chat-list"></div>
-    <div class="row" style="gap:8px;margin-top:12px"><input type="text" id="chat-input" placeholder="Message…" style="margin:0"><button class="btn" id="btn-chat-send" style="width:auto">Send</button></div>
+  <div class="row" style="margin-top:12px">
+    <button class="btn2" id="btn-show-update" type="button" style="flex:2">Update offer</button>
+    <button class="btn hidden" id="btn-resolved" type="button" style="flex:3">Resolved — thank you</button>
   </div>
-  <div style="display:flex;gap:10px;margin-top:12px"><button class="btn2" id="btn-show-update" style="flex:2;white-space:nowrap">Update offer</button><button class="btn-green hidden" id="btn-resolved" style="flex:3;width:auto;white-space:nowrap">Resolved — thank you</button></div>
-  <div id="update-offer-card" class="hidden" style="background:#141414;border:1px solid #2a2a2a;border-radius:18px;padding:14px;margin-top:10px;text-align:center;color:#fff">
+  <div id="update-offer-card" class="hidden" style="background:var(--slate);border-radius:18px;padding:14px;margin-top:10px;text-align:center;color:#fff">
     <div style="font-weight:800">Agreed offer</div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:26px;font-weight:800">$</span><input type="text" inputmode="decimal" id="update-offer" value="20" style="width:90px;font-size:26px;font-weight:800;text-align:center;color:#000;background:#fff;margin:0"></div>
-    <button class="btn" id="btn-update-offer" style="background:#000;color:#fff;margin-top:10px">Update offer</button>
-    <div class="small" style="margin-top:6px">No one accepting, or the helper asked for more? Raise it here.</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:26px;font-weight:900;color:var(--lemon)">$</span><input type="text" inputmode="decimal" id="update-offer" value="20" style="width:100px;font-size:26px;font-weight:900;text-align:center;margin:0"></div>
+    <button class="btn" id="btn-update-offer" type="button" style="margin-top:10px">Update offer</button>
+    <div class="small" style="color:#c9d4d0;margin-top:6px">No one accepting, or the helper asked for more? Raise it here.</div>
   </div>
   <div style="height:10px"></div>
-  <button class="btn2" id="btn-cancel-request" style="background:rgba(225,25,0,.14);color:#ff6b5e;border:1px solid rgba(225,25,0,.35)">Cancel request</button>
+  <button class="btn2" id="btn-cancel-request" type="button" style="background:rgba(225,25,0,.1);color:var(--red);border-color:rgba(225,25,0,.3)">Cancel request</button>
 </div>
-
+<div id="sheet-offers" class="sheet hidden">
+  <button class="x" type="button" data-close aria-label="Close">✕</button>
+  <h2>Offers near you</h2>
+  <p class="small">Live help requests from nearby drivers. Ignored offers stay here, they will not pop up again.</p>
+  <div id="offers-list"></div>
+</div>
 <div id="sheet-driver" class="sheet hidden">
-  <button type="button" data-close aria-label="Close" style="float:right;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;border-radius:50%;border:0;background:#2a2a2a;color:#fff;font-size:18px;cursor:pointer">✕</button>
+  <button class="x" type="button" data-close aria-label="Close">✕</button>
   <div id="driver-card-body"></div>
-  <div style="height:12px"></div>
-  <button class="btn" id="btn-driver-help" style="background:#e11900;color:#fff">I need help</button>
 </div>
-
-<!-- INCOMING REQUEST SHEET -->
 <div id="sheet-incoming" class="sheet hidden">
-  <h2>🆘 A driver near you needs help</h2>
+  <h2>A driver near you needs help</h2>
   <p id="incoming-body"></p>
   <p class="small">Exact location is shown only if you accept.</p>
-  <button class="btn-green" id="btn-accept">Accept — I can help</button>
+  <button class="btn" id="btn-accept" type="button">Accept — I can help</button>
   <div style="height:10px"></div>
-  <button class="btn2" data-close>Not this time</button>
+  <button class="btn2" id="btn-ignore" type="button">Ignore</button>
 </div>
-
-<nav id="bottomnav" class="hidden">
-  <button data-nav="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>Map</button>
-  <button data-nav="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Profile</button>
-</nav>
-
+<div id="chat-box" class="hidden">
+  <div id="chat-head">
+    <div id="chat-header-profile" style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;cursor:pointer"><strong style="font-size:18px">Messages</strong></div>
+    <button type="button" id="btn-close-chat" aria-label="Close chat" style="width:38px;height:38px;border-radius:50%;background:#f2f2f2;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0">✕</button>
+  </div>
+  <div id="chat-list"></div>
+  <div style="display:flex;gap:8px;margin-top:12px"><input type="text" id="chat-input" placeholder="Message…"><button id="btn-chat-send" type="button">Send</button></div>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-const $ = s => document.querySelector(s);
-const HALIFAX = [44.6488, -63.5752];
-const SB_URL = "https://wyljntcvemegfogokwbi.supabase.co";
-const SB_KEY = "sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
-const sb = (window.supabase) ? window.supabase.createClient(SB_URL, SB_KEY) : null;
-let sbUser = null, activeRequestId = null, pollTimer = null, heartbeatTimer = null, lastMsgId = 0, iAmHelper = false;
-let profile = null;
-try { profile = JSON.parse(localStorage.getItem("nd_profile") || "null"); } catch(e){}
-let myPos = null, watchId = null, map = null, myMarker = null, driverLayers = [], helpPulse = null;
-try { const lp=JSON.parse(localStorage.getItem("nd_last_pos")||"null"); if(lp&&lp[0]) myPos=lp; } catch(e){}
-let selectedHelp = "Jump start";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const HALIFAX=[44.6488,-63.5752];
+const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
+const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
+const OFFER_TYPES=["General help","Jump start","Booster cables","Booster pack","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help"];
+let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=null;
+let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterTimer=null;
+let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
+let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
+let ignored=new Set(); try{ignored=new Set(JSON.parse(localStorage.getItem("rm_ignored")||"[]"));}catch(e){}
+try{const p=JSON.parse(localStorage.getItem("rm_last_pos")||"null"); if(p&&p[0])myPos=p;}catch(e){}
 
-// Demo drivers (replaced by live Supabase data in production)
-const DEMO_DRIVERS = [
-  {name:"Ahmed", platform:"Uber", vehicle:"White Toyota Corolla", rating:4.9, helps:23, dLat:0.006, dLng:-0.006, offers:["Jump start","Booster cables"]},
-  {name:"Priya", platform:"DoorDash", vehicle:"Blue Hyundai Elantra", rating:5.0, helps:11, dLat:-0.009, dLng:-0.004, offers:["Out of fuel","General help"]},
-  {name:"Marcus", platform:"Lyft", vehicle:"Black Honda CR-V", rating:4.8, helps:31, dLat:0.012, dLng:-0.010, offers:["Need a tow","Flat tire","Tow strap"]},
-  {name:"Simran", platform:"Uber", vehicle:"Silver Nissan Rogue", rating:4.9, helps:7, dLat:-0.014, dLng:-0.012, offers:["Jump start","Booster pack","Translation help"]}
-];
-let radiusKm = 5;
-const HELP_TYPES = ["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
-
-function toast(msg){
-  const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);
-  setTimeout(()=>t.remove(),3400);
-}
-function distKm(a,b){
-  const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;
-  const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;
-  return 2*R*Math.asin(Math.sqrt(x));
-}
+function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),3600);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function distKm(a,b){if(!a||!b)return 999;const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function approx(pos){return [Math.round(pos[0]/0.005)*0.005,Math.round(pos[1]/0.005)*0.005];}
 function show(view){
-  ["setup","home","profile"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
-  $("#bottomnav").classList.toggle("hidden",view==="setup");
-  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===view));
-  if(view==="home" && map) setTimeout(()=>map.invalidateSize(),60);
-  $("#btn-need-help").style.visibility = view==="home" ? "visible" : "hidden"; if(view==="profile") renderProfile();
+  ["auth","home","profile"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
+  $("#btn-need-help").classList.toggle("hidden",view!=="home");
+  $("#btn-profile-icon").classList.toggle("hidden",view==="auth");
+  if(view!=="home")document.body.classList.remove("map-full");
+  if(view==="home"&&map)setTimeout(()=>map.invalidateSize(),80);
+  if(view==="profile")renderProfile();
 }
-function driverPin(d){
-  return L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],
-    html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin">🚗</div><div class="driver-pin-label">${d.name}</div></div>`});
+function openSheet(id){$("#"+id).classList.remove("hidden");}
+function closeSheets(){$$(".sheet").forEach(s=>s.classList.add("hidden"));}
+$$("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
+document.addEventListener("click",e=>{
+  const open=$$(".sheet:not(.hidden)");
+  if(!open.length)return;
+  if(e.target.closest(".sheet")||e.target.closest("#btn-need-help")||e.target.closest("#btn-offers-map")||e.target.closest("#drawer"))return;
+  if(e.target.closest("#map"))return;
+  closeSheets();
+});
+$$("[data-show-pass]").forEach(b=>b.addEventListener("click",()=>{
+  const i=document.getElementById(b.dataset.showPass);
+  i.type=i.type==="password"?"text":"password"; b.textContent=i.type==="password"?"Show":"Hide";
+}));
+function chipGrid(el,items,selected){
+  el.innerHTML="";
+  items.forEach(o=>{
+    const b=document.createElement("button");b.type="button";b.className="chip"+(selected.has(o)?" sel":"");b.textContent=o;
+    b.addEventListener("click",()=>{selected.has(o)?selected.delete(o):selected.add(o);b.classList.toggle("sel");});
+    el.appendChild(b);
+  });
 }
-function initMap(){
-  if(map) return;
-  if(typeof L === "undefined"){
-    const el=$("#map");
-    el.style.background="linear-gradient(0deg,transparent 24%,#1d2c47 25%,#1d2c47 26%,transparent 27%,transparent 49%,#1d2c47 50%,#1d2c47 51%,transparent 52%),linear-gradient(90deg,transparent 24%,#1d2c47 25%,#1d2c47 26%,transparent 27%,transparent 64%,#1d2c47 65%,#1d2c47 66%,transparent 67%),#0e1626";
-    el.style.position="relative";
-    el.innerHTML='<div style="position:absolute;left:46%;top:44%;font-size:30px">📍</div>'
-      + DEMO_DRIVERS.map((d,i)=>`<div title="${d.name}" style="position:absolute;left:${18+i*19}%;top:${22+(i%2)*34}%;width:42px;height:42px;border-radius:50%;background:#fff;border:2px solid #111827;display:grid;place-items:center;font-size:20px">🚗<span style="display:none">${d.name[0]}</div>`).join("")
-      + '<div style="position:absolute;left:12px;bottom:10px;background:rgba(11,18,32,.85);padding:6px 10px;border-radius:10px" class="small">Halifax demo area · nearby drivers</div>';
-    renderDrivers(); return;
+const regOffers=new Set(["General help"]),editOffers=new Set(["General help"]);
+chipGrid($("#reg-offers"),OFFER_TYPES,regOffers);
+
+/* ---------- Auth ---------- */
+$("#btn-goto-register").addEventListener("click",()=>{$("#auth-login").classList.add("hidden");$("#auth-register").classList.remove("hidden");});
+$("#btn-goto-login").addEventListener("click",()=>{$("#auth-register").classList.add("hidden");$("#auth-login").classList.remove("hidden");});
+$("#btn-reg-next").addEventListener("click",()=>{
+  if(!$("#reg-name").value.trim()){toast("Please enter your first name.");return;}
+  $("#reg-step1").classList.add("hidden");$("#reg-step2").classList.remove("hidden");$("#reg-step-label").textContent="Step 2 of 2";
+});
+$("#btn-reg-back").addEventListener("click",()=>{
+  $("#reg-step2").classList.add("hidden");$("#reg-step1").classList.remove("hidden");$("#reg-step-label").textContent="Step 1 of 2";
+});
+async function loadProfile(){
+  if(!sb||!user)return null;
+  const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(data){profile=data;}
+  else{
+    const nm=(localStorage.getItem("rm_pending_name")||(user.email||"Driver").split("@")[0]).trim();
+    const row={id:user.id,first_name:nm,platform:localStorage.getItem("rm_pending_platform")||"Uber",vehicle:localStorage.getItem("rm_pending_vehicle")||"",help_offered:JSON.parse(localStorage.getItem("rm_pending_offers")||'["General help"]')};
+    const {data:ins,error}=await sb.from("profiles").insert(row).select().single();
+    profile=error?row:ins;
   }
-  map = L.map("map",{zoomControl:false,attributionControl:true}).setView(HALIFAX,13);
-  const Recenter=L.Control.extend({options:{position:"bottomright"},onAdd(){const b=L.DomUtil.create("button","recenter-btn");b.type="button";b.title="Bring map back to me";b.setAttribute("aria-label","Bring map back to me");b.id="btn-recenter";b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg>';L.DomEvent.on(b,"click",e=>{L.DomEvent.stopPropagation(e);recenterOnMe();});return b;}});
-  map.addControl(new Recenter());
-  map.on("moveend zoomend",()=>{updateRecenterState();scheduleAutoRecenter();});
+  $("#btn-profile-icon").textContent=(profile.first_name||"?")[0].toUpperCase();
+  return profile;
+}
+async function enterApp(){
+  await loadProfile();
+  show("home"); initMap(); startWatching();
+  await restoreActiveRequest();
+  if(localStorage.getItem("rm_live")==="1")await setLive(true,true);
+  startPolling();
+}
+$("#btn-login").addEventListener("click",async()=>{
+  const email=$("#login-email").value.trim(),pass=$("#login-pass").value;
+  if(!email||!pass){toast("Enter your email and password.");return;}
+  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  if(error){toast("Login failed: "+error.message);return;}
+  user=data.user; toast("Welcome back."); await enterApp();
+});
+$("#btn-register").addEventListener("click",async()=>{
+  const email=$("#reg-email").value.trim(),pass=$("#reg-pass").value;
+  if(!email||pass.length<6){toast("Enter your email and a password of at least 6 characters.");return;}
+  localStorage.setItem("rm_pending_name",$("#reg-name").value.trim());
+  localStorage.setItem("rm_pending_platform",$("#reg-platform").value);
+  localStorage.setItem("rm_pending_vehicle",$("#reg-vehicle").value.trim());
+  localStorage.setItem("rm_pending_offers",JSON.stringify([...regOffers]));
+  const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
+  if(error){toast("Registration failed: "+error.message);return;}
+  if(data.session){user=data.user;await enterApp();}
+  else toast("Check your email and tap the verification link, then login.");
+});
+async function logout(){
+  if(activeRequest){toast("Finish or cancel your active request before logging out.");return;}
+  await setLive(false,true);
+  if(sb)await sb.auth.signOut();
+  user=null;profile=null;localStorage.removeItem("rm_live");
+  closeDrawer();show("auth");
+}
+$("#btn-logout").addEventListener("click",logout);
+$("#drawer-logout").addEventListener("click",logout);
+
+/* ---------- Profile ---------- */
+$("#btn-profile-icon").addEventListener("click",()=>show("profile"));
+$("#btn-back-home").addEventListener("click",()=>show("home"));
+function renderProfile(){
+  if(!profile)return;
+  $("#profile-name").textContent=profile.first_name||"My profile";
+  $("#profile-body").innerHTML=
+    `<div class="driver"><div class="avatar">${esc((profile.first_name||"?")[0].toUpperCase())}</div><div class="grow"><strong>${esc(profile.first_name)}</strong><div class="small">${esc(profile.platform||"")} · ${esc(profile.vehicle||"Vehicle not added")}</div><div class="small">★ ${profile.rating||"New"} · ${profile.helps_given||0} helps given</div><div class="small">Can help with: ${esc((profile.help_offered||["General help"]).join(", "))}</div></div></div>
+     <p class="small">Privacy: only your nearby area is shown, and only while you are live. Exact location is shared only with the driver on an accepted request.</p>`;
+}
+$("#btn-edit-pencil").addEventListener("click",()=>{
+  if(!profile)return;
+  $("#edit-name").value=profile.first_name||"";
+  $("#edit-platform").value=profile.platform||"Uber";
+  $("#edit-vehicle").value=profile.vehicle||"";
+  editOffers.clear();(profile.help_offered||["General help"]).forEach(o=>editOffers.add(o));
+  chipGrid($("#edit-offers"),OFFER_TYPES,editOffers);
+  $("#profile-edit").classList.toggle("hidden");
+});
+$("#btn-save-profile").addEventListener("click",async()=>{
+  const row={first_name:$("#edit-name").value.trim(),platform:$("#edit-platform").value,vehicle:$("#edit-vehicle").value.trim(),help_offered:[...editOffers]};
+  if(!row.first_name){toast("Please enter your first name.");return;}
+  const {data,error}=await sb.from("profiles").update(row).eq("id",user.id).select().single();
+  if(error){toast("Could not save: "+error.message);return;}
+  profile=data;$("#btn-profile-icon").textContent=profile.first_name[0].toUpperCase();
+  $("#profile-edit").classList.add("hidden");renderProfile();toast("Profile saved.");
+});
+$("#btn-install-help").addEventListener("click",()=>{
+  $("#install-text").textContent="On iPhone: tap Share, then Add to Home Screen. On Android: tap the browser menu, then Install app / Add to Home Screen.";
+});
+
+/* ---------- Map ---------- */
+function carSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="#1d2624" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v4h-2.5v-1.5h-11V20H4z"/><circle cx="7.5" cy="16.5" r=".6" fill="#1d2624"/><circle cx="16.5" cy="16.5" r=".6" fill="#1d2624"/></svg>';}
+function initMap(){
+  if(map||typeof L==="undefined")return;
+  map=L.map("map",{zoomControl:false,attributionControl:true}).setView(myPos||HALIFAX,13);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
   let downAt=null;
-  map.on("mousedown",e=>{downAt=e.containerPoint;});
+  map.on("mousedown touchstart",e=>{downAt=e.containerPoint||null;});
   map.on("click",e=>{
-    if(downAt && Math.abs(e.containerPoint.x-downAt.x)+Math.abs(e.containerPoint.y-downAt.y)>8) return;
-    document.body.classList.toggle("map-full");
-    setTimeout(()=>{if(map)map.invalidateSize();},380);
+    if(downAt&&e.containerPoint&&Math.abs(e.containerPoint.x-downAt.x)+Math.abs(e.containerPoint.y-downAt.y)>10)return;
+    if(!document.body.classList.contains("map-full")){
+      document.body.classList.add("map-full");
+      setTimeout(()=>{map.invalidateSize();if(myPos)map.setView(myPos,Math.max(map.getZoom(),14));},60);
+    }
   });
-  map.on("dragstart zoomstart",()=>{if(autoRecenterTimer){clearTimeout(autoRecenterTimer);autoRecenterTimer=null;}});
-  map.attributionControl.setPrefix(false);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,detectRetina:true,attribution:"© OpenStreetMap contributors"}).addTo(map);
-  renderDrivers();
+  map.on("moveend zoomend",()=>{updateRecenter();scheduleAutoCenter();});
+  setMyMarker();
 }
-function basePos(){ return myPos || HALIFAX; }
-let lastRealFetch=0;
-function renderDrivers(){
-  if(sbUser && sb){ const now=Date.now(); if(now-lastRealFetch>8000){ lastRealFetch=now; renderRealDrivers(); } return; }
-  if(!map && typeof L !== "undefined") return;
-  driverLayers.forEach(l=>map.removeLayer(l)); driverLayers=[];
-  const base=basePos();
-  DEMO_DRIVERS.forEach(d=>{
-    if(!map) return;
-    const pos=[base[0]+d.dLat, base[1]+d.dLng];
-    // Pin at the driver's approximate (rounded) position — exact only after accept
-    const c=L.marker(pos,{icon:driverPin(d)}).addTo(map);
-    c.on("click",()=>openDriverCard(d));
-    driverLayers.push(c);
-  });
-  const list=$("#nearby-list"); list.innerHTML="";
-  const near=DEMO_DRIVERS.map(d=>({...d,km:distKm(base,[base[0]+d.dLat,base[1]+d.dLng])}))
-    .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
-  if(!near.length) list.innerHTML='<p class="small">No available drivers within '+radiusKm+' km right now. Try a bigger radius.</p>';
-  near.forEach(d=>{
-      const el=document.createElement("div");el.className="driver";
-      el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span> <span class="pill" style="background:#333;color:#ccc">Demo</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${(d.offers||[]).map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
-      list.appendChild(el);
-    });
-}
-let firstFix=true;
-function myIcon(color){ return L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:${color};box-shadow:0 0 0 4px ${color}59">🚗</div><div class="driver-pin-label" style="background:${color}">YOU</div></div>`}); }
 function setMyMarker(){
-  if(!map||!myPos) return;
-  if(myMarker) myMarker.setLatLng(myPos);
-  else myMarker=L.marker(myPos,{icon:myIcon("#1a73e8")}).addTo(map).bindPopup("You are here");
-  if(firstFix){ firstFix=false; map.setView(myPos,15); }
-  else if(document.body.classList.contains("is-live")) map.panTo(myPos,{animate:true,duration:.6});
-  updateRecenterState();
+  if(!map||!myPos)return;
+  const need=!!activeRequest;
+  const icon=L.divIcon({className:"",iconSize:[46,46],iconAnchor:[23,23],html:`<div class="me-pin${need?" need":""}">YOU</div>`});
+  if(myMarker){myMarker.setLatLng(myPos);myMarker.setIcon(icon);}
+  else myMarker=L.marker(myPos,{icon}).addTo(map);
+  updateRecenter();
 }
-let autoRecenterTimer=null;
-function scheduleAutoRecenter(){
-  if(autoRecenterTimer) clearTimeout(autoRecenterTimer);
-  if(!map||!myPos||map.getBounds().contains(myPos)) return;
-  autoRecenterTimer=setTimeout(()=>{ if(myPos&&map&&!map.getBounds().contains(myPos)) map.flyTo(myPos,Math.max(map.getZoom(),15),{duration:.8}); },4000);
+function updateRecenter(){
+  const b=$("#btn-recenter");
+  if(!map||!myPos){b.classList.remove("in-view");return;}
+  b.classList.toggle("in-view",map.getBounds().contains(myPos));
 }
-function updateRecenterState(){
-  const b=document.getElementById("btn-recenter"); if(!b||!map) return;
-  const inView = !!(myPos && map.getBounds().contains(myPos));
-  b.classList.toggle("in-view",inView);
-}
-function recenterOnMe(){
-  if(!map) return;
-  if(myPos){ map.flyTo(myPos,16,{duration:.8}); return; }
-  if(navigator.geolocation) navigator.geolocation.getCurrentPosition(
-    p=>{ myPos=[p.coords.latitude,p.coords.longitude]; setMyMarker(); map.flyTo(myPos,16,{duration:.8}); renderDrivers(); },
-    ()=>toast("Allow location so the map can bring you back to your spot."),
-    {enableHighAccuracy:true,timeout:10000});
+function recenter(){if(map&&myPos)map.setView(myPos,Math.max(map.getZoom(),15));}
+$("#btn-recenter").addEventListener("click",recenter);
+function scheduleAutoCenter(){
+  clearTimeout(autoCenterTimer);
+  if(!live)return;
+  autoCenterTimer=setTimeout(()=>{if(live&&myPos&&map&&!map.getBounds().contains(myPos))recenter();},4000);
 }
 function startWatching(){
-  if(watchId!==null) return; // GPS stays on permanently while RoadMate is open
-  if(!navigator.geolocation){ myPos=HALIFAX; renderDrivers(); toast("Location not supported here — showing Halifax demo area."); return; }
-  watchId=navigator.geolocation.watchPosition(
-    p=>{ myPos=[p.coords.latitude,p.coords.longitude]; try{localStorage.setItem("nd_last_pos",JSON.stringify(myPos));}catch(e){} setMyMarker(); renderDrivers(); },
-    ()=>{ if(!myPos){ myPos=HALIFAX; renderDrivers(); toast("Location permission off — showing Halifax demo area. Allow location for real nearby drivers."); } },
-    {enableHighAccuracy:true,maximumAge:10000,timeout:15000}
-  );
+  if(watchId!==null||!navigator.geolocation)return;
+  watchId=navigator.geolocation.watchPosition(p=>{
+    myPos=[p.coords.latitude,p.coords.longitude];
+    try{localStorage.setItem("rm_last_pos",JSON.stringify(myPos));}catch(e){}
+    setMyMarker();
+    if(live)pushPresence(true);
+  },()=>{},{enableHighAccuracy:true,maximumAge:10000});
 }
-function stopWatching(){ if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; } }
-
-$("#radius-sel").addEventListener("change",e=>{
-  radiusKm=Number(e.target.value);
-  $("#nearby-note").textContent=`Drivers within ${radiusKm} km, nearby pins only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.`;
-  renderDrivers();
-});
-
-// Availability — Uber-style GO LIVE button
-$("#btn-golive").addEventListener("click",()=>{
-  const t=$("#toggle-avail");
-  if(t.checked && typeof helpActive!=="undefined" && helpActive){ toast("Finish or cancel your request before going offline."); return; }
-  t.checked=!t.checked; t.dispatchEvent(new Event("change"));
-});
-let swipeY=null;
-$("#btn-golive").addEventListener("touchstart",e=>{swipeY=e.touches[0].clientY;},{passive:true});
-$("#btn-golive").addEventListener("touchend",e=>{
-  if(swipeY===null) return;
-  const dy=swipeY-e.changedTouches[0].clientY; swipeY=null;
-  const t=$("#toggle-avail");
-  if(dy>40 && t.checked){ if(typeof helpActive!=="undefined" && helpActive){ toast("Finish or cancel your request before going offline."); return; } t.checked=false; t.dispatchEvent(new Event("change")); }
-},{passive:true});
-$("#toggle-avail").addEventListener("change",e=>{
-  const on=e.target.checked; if(on && !sbUser){ e.target.checked=false; toast("Sign in to go live."); show("setup"); setTimeout(()=>{const b=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Already registered")); if(b&&b.dataset.login!=="1")b.click();},50); return; }
-  const gb=$("#btn-golive");
-  gb.textContent = on ? "GO OFFLINE" : "GO LIVE";
-  gb.classList.toggle("live",on);
-  gb.setAttribute("aria-pressed",on?"true":"false");
-  document.body.classList.toggle("is-live",on);
-  setTimeout(()=>{ if(map) map.invalidateSize(); },380);
-  if(on){ startWatching(); pushPresence(true); heartbeatTimer=setInterval(()=>pushPresence(true),45000); pollOpenRequests(); }
-  else { clearInterval(heartbeatTimer); pushPresence(false); }
-});
-
-// Help I can offer picker
-const OFFER_TYPES=["Jump start","Booster pack","Booster cables","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help","General help"];
-let myOffers=new Set(["General help"]);
-const mo=$("#my-offers");
-OFFER_TYPES.forEach(o=>{
-  const b=document.createElement("button");b.type="button";b.className="chip"+(myOffers.has(o)?" sel":"");b.textContent=o;
-  b.addEventListener("click",()=>{ myOffers.has(o)?myOffers.delete(o):myOffers.add(o); b.classList.toggle("sel"); });
-  mo.appendChild(b);
-});
-
-// Setup
-$("#btn-join").addEventListener("click",async()=>{
-  const name=$("#f-name").value.trim();
-  if(!name){ toast("Please enter your first name."); return; }
-  const email=$("#f-email").value.trim(), pass=$("#f-pass").value;
-  profile={name,platform:$("#f-platform").value,vehicle:$("#f-vehicle").value.trim()||"Vehicle not added",offers:[...myOffers],joined:new Date().toISOString()};
-  if(!email||!pass){ toast("Email and password are required to join RoadMate."); return; } if(sb){
-    toast("Joining NearDriver…");
-    let {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.href}}); if(!error && !data.session){ const r=await sb.auth.signInWithPassword({email,password:pass}); if(r.error){ toast("Check your email and tap the verification link, then sign in to join RoadMate."); return; } data=r.data; error=null; }
-    if(error || !data.session){
-      const r=await sb.auth.signInWithPassword({email,password:pass});
-      data=r.data; error=r.error;
-    }
-    if(error){ toast("Could not join: "+error.message); return; }
-    sbUser=data.user;
-    const {error:pe}=await sb.from("profiles").upsert({id:sbUser.id,first_name:name,platform:profile.platform,vehicle:profile.vehicle,help_offered:profile.offers});
-    if(pe){ toast("Profile save failed: "+pe.message); return; }
-    profile.guest=false;
-  }
-  localStorage.setItem("nd_profile",JSON.stringify(profile));
-  show("home"); initMap(); setMyMarker(); startWatching();
-if(sb){ sb.auth.getSession().then(async({data})=>{
-  if(data.session){ sbUser=data.session.user;
-    const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
-    if(pr){ profile={name:(pr.first_name&&pr.first_name!=="Guest Driver"?pr.first_name:(sbUser.email||"Driver").split("@")[0]),platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
-      localStorage.setItem("nd_profile",JSON.stringify(profile));
-    }
-    renderDrivers(); pollOpenRequests();
-  }
-}); } renderDrivers(); pollOpenRequests();
-  toast(`Welcome, ${name}. Tap GO LIVE when you are out driving.`);
-});
-$("#btn-back-home").addEventListener("click",()=>show("home"));
-$("#btn-edit-profile").addEventListener("click",()=>{
-  if(profile){ $("#f-name").value=profile.name; $("#f-platform").value=profile.platform; $("#f-vehicle").value=profile.vehicle; }
-  show("setup"); window.scrollTo(0,0); setTimeout(()=>$("#f-email").focus(),100);
-});
-function renderProfile(){
-  if(!profile) return;
-  $("#profile-body").innerHTML=
-    `<div class="driver"><div class="avatar">${profile.name[0].toUpperCase()}</div><div class="grow"><strong>${profile.name}</strong><div class="small">${profile.platform} · ${profile.vehicle}</div><div class="small">Can help with: ${(profile.offers||["General help"]).join(", ")}</div><div class="small">Verification: pending in live version</div></div></div>
-     <p class="small">Privacy: nearby location only while available. Exact location is shared only with a driver who accepts your help request, and it expires when the request closes.</p>`;
-}
-$("#btn-install-help").addEventListener("click",()=>{
-  $("#install-text").textContent="On iPhone: open this page in Safari → Share button → “Add to Home Screen.” On Android: browser menu → “Install app” or “Add to Home screen.” It then opens full-screen like a normal app.";
-});
-
-// Help request flow
-const ht=$("#help-types");
-HELP_TYPES.forEach(t=>{
-  const b=document.createElement("button");b.className="chip"+(t===selectedHelp?" sel":"");b.textContent=t;
-  b.addEventListener("click",()=>{selectedHelp=t;ht.querySelectorAll(".chip").forEach(c=>c.classList.toggle("sel",c===b));$("#other-wrap").classList.toggle("hidden",t!=="Other");});
-  ht.appendChild(b);
-});
-function openDriverCard(d){ $("#driver-card-body").innerHTML=`<div style="text-align:center"><div class="driver-pin" style="width:72px;height:72px;font-size:36px;margin:0 auto;background:#fff;border-color:#b6e62e">🚗</div><h2 style="margin:10px 0 4px">${d.name}</h2><p class="small">${d.platform||""} · ${d.vehicle||""}</p><p>★ ${d.rating||"New"} · ${d.helps||0} helps</p><p><b>Can help with</b><br>${(d.offers||[]).join(", ")||"General help"}</p><p class="small">Nearby location — exact shared after they accept your request.</p></div>`; openSheet("sheet-driver"); }
-function openSheet(id){ ["sheet-help","sheet-active","sheet-incoming","sheet-driver"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); }
-function closeSheets(){ ["sheet-help","sheet-active","sheet-incoming","sheet-driver"].forEach(s=>$("#"+s).classList.add("hidden")); }
-document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
-let helpActive=false;
-$("#btn-need-help").addEventListener("click",()=>{ if(!helpActive && !$("#toggle-avail").checked){ toast("Go live first, then request help."); $("#btn-golive").scrollIntoView({behavior:"smooth",block:"center"}); return; } if(!helpActive){ $("#help-step1").classList.remove("hidden"); $("#help-step2").classList.add("hidden"); } openSheet(helpActive?"sheet-active":"sheet-help"); });
-$("#btn-make-offer").addEventListener("click",()=>{ $("#help-step1").classList.add("hidden"); $("#help-step2").classList.remove("hidden"); });
-$("#btn-back-step1").addEventListener("click",()=>{ $("#help-step2").classList.add("hidden"); $("#help-step1").classList.remove("hidden"); });
-
-let acceptTimer=null;
-$("#btn-send-help").addEventListener("click",async()=>{
-  const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
-  helpActive=true; $("#btn-need-help").textContent="Finding helper"; $("#btn-need-help").classList.add("searching"); $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
-  if(map && myPos && !helpPulse) helpPulse=L.marker(myPos,{interactive:false,icon:L.divIcon({className:"",iconSize:[70,70],iconAnchor:[35,57],html:'<div class="help-pulse"></div>'})}).addTo(map);
-  openSheet("sheet-active");
-  if(sb && sbUser){ sendLiveRequest(); return; }
-  $("#active-title").textContent="Finding a nearby driver…";
-  const offer=($("#help-offer").value||"20").replace(/[^0-9.]/g,"")||"20";
-  $("#active-sub").textContent=`Request sent: ${selectedHelp} — your offer $${offer}. Nearby drivers who offer this help have been notified.`;
-  $("#active-body").innerHTML=""; $("#chat-box").classList.add("hidden"); $("#btn-resolved").classList.add("hidden");
-  // Demo: nearest driver accepts after a few seconds
-  acceptTimer=setTimeout(()=>{
-    const base=basePos();
-    const offer=($("#help-offer").value||"20").replace(/[^0-9.]/g,"")||"20";
-    const pool=DEMO_DRIVERS.filter(x=>(x.offers||[]).some(o=>selectedHelp.toLowerCase().includes(o.toLowerCase().split(" ")[0])||o.toLowerCase().includes(selectedHelp.toLowerCase().split(" ")[0])));
-    const d=(pool.length?pool:DEMO_DRIVERS).map(x=>({...x,km:distKm(base,[base[0]+x.dLat,base[1]+x.dLng])})).sort((a,b)=>a.km-b.km)[0];
-    $("#btn-need-help").classList.remove("searching"); $("#btn-need-help").style.background="#b6e62e"; $("#btn-need-help").style.color="#000"; $("#btn-need-help").textContent="Help is on the way"; $("#active-title").textContent=`${d.name} accepted your $${offer} offer`;
-    $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away and driving toward you. You can now see each other's exact live location — only you two.`;
-    showExactPair(d);
-    $("#active-body").innerHTML=`<div class="driver" id="helper-row" style="cursor:pointer"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Accepted</span><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><button class="btn" id="btn-open-chat" style="width:auto;background:#b6e62e;color:#000;border-radius:999px;padding:11px 14px;font-weight:800;position:relative" aria-label="Chat"><span id="chat-badge" class="hidden" style="position:absolute;top:-6px;right:-6px;background:#e11900;color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px">1</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button></div>`;
-    $("#btn-resolved").classList.remove("hidden"); const hr=$("#helper-row"); if(hr) hr.addEventListener("click",e=>{ if(e.target.closest("#btn-open-chat")) return; e.stopPropagation(); openDriverCard(d); }); const ch=$("#chat-header-profile"); if(ch){ ch.style.cursor="pointer"; ch.onclick=()=>openDriverCard(d); ch.innerHTML=`<div style="width:46px;height:46px;border-radius:50%;background:#b6e62e;color:#000;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:0 0 auto">${d.name[0]}</div><div style="min-width:0"><div style="font-weight:800;font-size:17px">${d.name}</div><div style="color:#aaa;font-size:13px">★ ${d.rating} · ${d.helps} helps</div></div>`; }
-    const oc=$("#btn-open-chat"); if(oc) oc.addEventListener("click",e=>{ e.stopPropagation(); unread=0; const b=$("#chat-badge"); if(b) b.classList.add("hidden"); $("#chat-box").classList.remove("hidden"); $("#btn-need-help").style.visibility="hidden"; });
-    addChat(`Hi, I accepted your ${selectedHelp.toLowerCase()} request. On my way — stay somewhere safe.`,false);
-    toast(`${d.name} accepted your request.`);
-  },3500);
-});
-let exactLayers=[], approachTimer=null;
-function showExactPair(d){
-  closeSheets(); setTimeout(()=>openSheet("sheet-active"),50);
-  if(!map) return;
-  const base=basePos(); let hp=[base[0]+d.dLat, base[1]+d.dLng];
-  exactLayers.forEach(l=>map.removeLayer(l)); exactLayers=[];
-  const helperPin=L.marker(hp,{icon:L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:#b6e62e;box-shadow:0 0 0 4px rgba(6,193,103,.35)">🚗</div><div class="driver-pin-label" style="background:#b6e62e">${d.name}</div></div>`})}).addTo(map).bindPopup(`${d.name} — exact location (shared with you only)`);
-  const line=L.polyline([hp,base],{color:"#2ecc71",weight:4,dashArray:"8 8"}).addTo(map);
-  exactLayers=[helperPin,line];
-  map.fitBounds([hp,base],{padding:[50,50]});
-  if(approachTimer) clearInterval(approachTimer);
-  approachTimer=setInterval(()=>{
-    hp=[hp[0]+(base[0]-hp[0])*0.08, hp[1]+(base[1]-hp[1])*0.08];
-    helperPin.setLatLng(hp); line.setLatLngs([hp,base]);
-    if(distKm(hp,base)<0.05){ clearInterval(approachTimer); toast(`${d.name} has arrived.`); }
-  },2000);
-}
-function clearExactPair(){
-  if(approachTimer) clearInterval(approachTimer);
-  if(map) exactLayers.forEach(l=>map.removeLayer(l));
-  exactLayers=[];
-}
-let unread=0;
-function addChat(text,me){
-  if(!me && $("#chat-box").classList.contains("hidden")){ unread++; const b=$("#chat-badge"); if(b){ b.textContent=unread; b.classList.remove("hidden"); } }
-  const el=document.createElement("div");el.className="chatmsg"+(me?" me":"");el.textContent=text;
-  $("#chat-list").appendChild(el); $("#chat-list").scrollTop=$("#chat-list").scrollHeight;
-}
-$("#btn-close-chat").addEventListener("click",()=>{ $("#chat-box").classList.add("hidden"); $("#btn-need-help").style.visibility="visible"; });
-document.addEventListener("click",e=>{ if(e.target.closest && e.target.closest("#btn-open-chat")){ unread=0; const b=$("#chat-badge"); if(b) b.classList.add("hidden"); $("#chat-box").classList.remove("hidden"); $("#btn-need-help").style.visibility="hidden"; } });
-$("#btn-chat-send").addEventListener("click",()=>{
-  const v=$("#chat-input").value.trim(); if(!v) return;
-  addChat(v,true); $("#chat-input").value="";
-  if(sb && sbUser && activeRequestId){ sb.from("messages").insert({request_id:activeRequestId,sender_id:sbUser.id,body:v}).then(()=>{}); }
-  else setTimeout(()=>addChat("Got it, see you in a few minutes.",false),1200);
-});
-function endRequest(msg){
-  if(acceptTimer) clearTimeout(acceptTimer);
-  if(pollTimer) clearInterval(pollTimer);
-  if(sb && sbUser && activeRequestId){
-    const st=msg.startsWith("Marked")?"resolved":"cancelled";
-    sb.from("help_requests").update({status:st,closed_at:new Date().toISOString()}).eq("id",activeRequestId).then(()=>{});
-    activeRequestId=null;
-  }
-  if(helpPulse && map){ map.removeLayer(helpPulse); helpPulse=null; } helpActive=false; $("#btn-need-help").classList.remove("searching"); $("#btn-need-help").textContent="I need help"; $("#btn-need-help").style.background="#e11900"; $("#btn-need-help").style.color="#fff"; if(myMarker) myMarker.setIcon(myIcon("#1a73e8"));
-  clearExactPair();
-  closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
-}
-$("#btn-close-active").addEventListener("click",closeSheets);
-["click","touchend"].forEach(ev=>document.addEventListener(ev,e=>{ ["sheet-active","sheet-help"].forEach(id=>{ const sh=$("#"+id); if(!sh.classList.contains("hidden") && !sh.contains(e.target) && e.target.id!=="btn-send-help" && e.target.id!=="btn-need-help") closeSheets(); }); },true));
-document.querySelectorAll(".offer-chip").forEach(b=>b.addEventListener("click",()=>{ $("#help-offer").value=b.dataset.amt; document.querySelectorAll(".offer-chip").forEach(x=>{x.style.background="#1f1f1f";x.style.color="#fff";x.style.borderColor="#333";}); b.style.background="#b6e62e"; b.style.color="#000"; b.style.borderColor="#b6e62e"; }));
-$("#btn-driver-help").addEventListener("click",()=>openSheet(helpActive?"sheet-active":"sheet-help"));
-$("#btn-show-update").addEventListener("click",()=>{ $("#update-offer-card").classList.toggle("hidden"); });
-$("#btn-update-offer").addEventListener("click",async()=>{ const v=$("#update-offer").value.replace(/[^0-9.]/g,""); if(!v) return; $("#help-offer").value=v; if(sb && sbUser && activeRequestId){ await sb.from("help_requests").update({offer:Number(v)}).eq("id",activeRequestId); } addChat("Offer updated to $"+v+" — agreed.",true); toast("Offer updated to $"+v);
-  const t=$("#active-title"); t.textContent=t.textContent.replace(/\$[0-9]+(\.[0-9]+)?/,"$"+v);
-  $("#btn-update-offer").textContent="Update offer again"; $("#btn-show-update").textContent="Offer updated — $"+v; });
-$("#btn-cancel-request").addEventListener("click",()=>{ if(!confirm("Cancel this request?")) return; endRequest("Request cancelled. Your exact location is no longer shared."); });
-$("#btn-resolved").addEventListener("click",()=>{ if(!confirm("Resolved? This ends the request and stops live location sharing.")) return; endRequest("Marked resolved. Exact location sharing has ended. Thank you!"); });
-
-// Incoming live request
-let pendingIncoming=null;
-$("#btn-accept").addEventListener("click",async()=>{
-  if(!pendingIncoming || !sb || !sbUser){ closeSheets(); return; }
-  const req=pendingIncoming;
-  const {data,error}=await sb.from("help_requests").update({helper_id:sbUser.id,status:"accepted",accepted_at:new Date().toISOString()}).eq("id",req.id).eq("status","open").select().single();
-  if(error || !data){ toast("That request was already taken or closed."); closeSheets(); pollOpenRequests(); return; }
-  activeRequestId=req.id; iAmHelper=true;
-  const {data:rp}=await sb.from("profiles").select("*").eq("id",data.requester_id).single();
-  openSheet("sheet-active");
-  $("#active-title").textContent="You accepted — drive to "+(rp?rp.first_name:"the driver");
-  $("#active-sub").textContent=`${data.help_type} · offer $${data.offer_amount||0}. Exact locations are now shared between you two only.`;
-  $("#chat-box").classList.remove("hidden"); $("#btn-resolved").classList.remove("hidden");
-  showExactAt([data.exact_lat,data.exact_lng], rp?rp.first_name:"Driver");
-  startPolling(); sendLocMessage();
-  toast("Accepted. Exact location shared with you only. Drive safe.");
-});
-
-
-// ---------- Live Supabase layer ----------
-function rounded(pos){ return [Math.round(pos[0]*200)/200, Math.round(pos[1]*200)/200]; } // ~500m grid
 async function pushPresence(on){
-  if(!sb || !sbUser) return;
-  const pos=rounded(basePos());
-  await sb.from("presence").upsert({driver_id:sbUser.id,available:on,approx_lat:pos[0],approx_lng:pos[1],updated_at:new Date().toISOString()});
+  if(!sb||!user||!myPos)return;
+  const a=approx(myPos);
+  await sb.from("presence").upsert({driver_id:user.id,available:on,approx_lat:a[0],approx_lng:a[1],updated_at:new Date().toISOString()});
 }
-async function renderRealDrivers(){
-  const base=basePos();
-  const {data:pres,error}=await sb.from("presence").select("*").eq("available",true).neq("driver_id",sbUser.id);
-  const list=$("#nearby-list");
-  if(error){ list.innerHTML='<p class="small">Could not load nearby drivers: '+error.message+'</p>'; return; }
-  const rows=(pres||[]).filter(r=>r.approx_lat!=null&&Date.now()-new Date(r.updated_at)<120000);
-  let profs={};
-  if(rows.length){
-    const {data:ps}=await sb.from("profiles").select("*").in("id",rows.map(r=>r.driver_id));
-    (ps||[]).forEach(x=>profs[x.id]=x);
-  }
-  const near=rows.map(r=>{const pr=profs[r.driver_id]||{};return{name:pr.first_name||"Driver",platform:pr.platform||"",vehicle:pr.vehicle||"",rating:pr.rating||5,helps:pr.helps_given||0,offers:pr.help_offered||[],pos:[r.approx_lat,r.approx_lng],km:distKm(base,[r.approx_lat,r.approx_lng])};})
+async function setLive(on,silent){
+  if(on&&!user){show("auth");toast("Login or register first to go live.");return;}
+  if(!on&&activeRequest){if(!silent)toast("You cannot go offline while a request is in process.");return;}
+  live=on;
+  localStorage.setItem("rm_live",on?"1":"0");
+  const b=$("#btn-golive");
+  b.textContent=on?"GO OFFLINE":"GO LIVE";b.classList.toggle("live",on);b.setAttribute("aria-pressed",on);
+  clearInterval(heartbeat);
+  if(on){startWatching();await pushPresence(true);heartbeat=setInterval(()=>pushPresence(true),30000);pollAll();if(myPos&&map)recenter();}
+  else{await pushPresence(false);stopSound();}
+}
+$("#btn-golive").addEventListener("click",()=>setLive(!live));
+let touchY=null;
+$("#btn-golive").addEventListener("touchstart",e=>{touchY=e.touches[0].clientY;},{passive:true});
+$("#btn-golive").addEventListener("touchend",e=>{
+  if(touchY!==null&&live&&touchY-e.changedTouches[0].clientY>50)setLive(false);
+  touchY=null;
+});
+</script>
+<script>
+"use strict";
+/* ---------- Drawer ---------- */
+function openDrawer(){$("#drawer").classList.remove("hidden");$("#scrim").classList.remove("hidden");}
+function closeDrawer(){$("#drawer").classList.add("hidden");$("#scrim").classList.add("hidden");}
+$("#btn-menu").addEventListener("click",openDrawer);
+$("#btn-drawer-close").addEventListener("click",closeDrawer);
+$("#scrim").addEventListener("click",closeDrawer);
+$("#drawer-home").addEventListener("click",()=>{closeDrawer();document.body.classList.remove("map-full");show("home");setTimeout(()=>map&&map.invalidateSize(),60);});
+$("#drawer-drivers").addEventListener("click",async()=>{
+  const body=$("#drawer-body");
+  body.innerHTML=`<label>Show drivers within<select id="radius-sel"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="999">All drivers</option></select></label><div id="nearby-list"><p class="small">Loading…</p></div>`;
+  $("#radius-sel").addEventListener("change",e=>renderNearby(Number(e.target.value)));
+  if(map)map.setZoom(11);
+  renderNearby(5);
+});
+$("#drawer-offers").addEventListener("click",()=>{closeDrawer();renderOffers();openSheet("sheet-offers");});
+$("#btn-offers-map").addEventListener("click",()=>{renderOffers();openSheet("sheet-offers");});
+
+/* ---------- Nearby drivers ---------- */
+async function fetchNearby(radiusKm){
+  if(!sb||!user)return[];
+  const {data:pres}=await sb.from("presence").select("*").eq("available",true).neq("driver_id",user.id)
+    .gt("updated_at",new Date(Date.now()-15*60*1000).toISOString());
+  if(!pres||!pres.length)return[];
+  const ids=pres.map(p=>p.driver_id);
+  const {data:profs}=await sb.from("profiles").select("*").in("id",ids);
+  const byId={};(profs||[]).forEach(p=>byId[p.id]=p);
+  return pres.map(p=>({profile:byId[p.driver_id]||{first_name:"Driver"},pos:[p.approx_lat,p.approx_lng],km:distKm(myPos,[p.approx_lat,p.approx_lng])}))
     .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
-  if(map){ driverLayers.forEach(l=>map.removeLayer(l)); driverLayers=[];
-    near.forEach(d=>{ const c=L.marker(d.pos,{icon:driverPin(d)}).addTo(map);
-      c.on("click",()=>openDriverCard(d)); driverLayers.push(c); });
-  }
-  list.innerHTML = near.length ? "" : '<p class="small">No registered drivers available within '+radiusKm+' km yet. Share the RoadMate link with drivers near you — when they join and tap GO LIVE, they appear here.</p>';
-  near.forEach(d=>{
-    const el=document.createElement("div");el.className="driver";
-    el.innerHTML=`<div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Available</span> <span class="pill" style="background:#333;color:#ccc">Demo</span><div class="small">${d.platform} · ${d.vehicle}</div><div class="small">★ ${d.rating} · ${d.helps} helps given</div><div style="margin-top:5px">${d.offers.map(o=>`<span class="pill" style="background:#2a2410;color:#ffb020;margin:0 4px 4px 0">${o}</span>`).join("")}</div></div><strong>~${d.km.toFixed(1)} km</strong>`;
-    list.appendChild(el);
+}
+async function renderNearby(radiusKm){
+  const el=$("#nearby-list");if(!el)return;
+  const rows=await fetchNearby(radiusKm);
+  el.innerHTML=rows.length?rows.map((d,i)=>
+    `<div class="driver" data-near="${i}" style="cursor:pointer"><div class="avatar">${esc((d.profile.first_name||"?")[0].toUpperCase())}</div><div class="grow"><strong>${esc(d.profile.first_name)}</strong> <span class="pill">Live</span><div class="small">${esc(d.profile.platform||"")} · ${esc(d.profile.vehicle||"")}</div><div class="small">★ ${d.profile.rating||"New"} · ${d.profile.helps_given||0} helps · Can help: ${esc((d.profile.help_offered||[]).join(", ")||"General help")}</div></div><strong>~${d.km.toFixed(1)} km</strong></div>`).join("")
+    :`<p class="small">No live drivers within ${radiusKm===999?"any distance":radiusKm+" km"} right now.</p>`;
+  el.querySelectorAll("[data-near]").forEach((node,i)=>node.addEventListener("click",()=>openDriverCard(rows[i].profile)));
+  drawDriverPins(rows);
+}
+function drawDriverPins(rows){
+  if(!map)return;
+  driverLayers.forEach(l=>map.removeLayer(l));driverLayers=[];
+  rows.forEach(d=>{
+    const icon=L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],
+      html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin">${carSvg()}</div><div class="driver-pin-label">${esc(d.profile.first_name)}</div></div>`});
+    const m=L.marker(d.pos,{icon}).addTo(map);
+    m.on("click",()=>openDriverCard(d.profile));
+    driverLayers.push(m);
   });
 }
-async function sendLiveRequest(){
-  const offer=parseFloat(($("#help-offer").value||"20").replace(/[^0-9.]/g,""))||20;
-  const pos=basePos();
-  $("#active-title").textContent="Finding a nearby driver…";
-  $("#active-sub").textContent=`Request sent: ${selectedHelp} — your offer $${offer}. Nearby registered drivers can see it now.`;
-  $("#active-body").innerHTML=""; $("#chat-box").classList.add("hidden"); $("#btn-resolved").classList.add("hidden"); $("#chat-list").innerHTML="";
-  const {data,error}=await sb.from("help_requests").insert({requester_id:sbUser.id,help_type:selectedHelp,offer_amount:offer,note:((selectedHelp==="Other"&&$("#help-other").value.trim())?$("#help-other").value.trim()+" — ":"")+($("#help-note").value.trim()||"")||null,exact_lat:pos[0],exact_lng:pos[1]}).select().single();
-  if(error){ $("#active-sub").textContent="Could not send: "+error.message; return; }
-  activeRequestId=data.id; iAmHelper=false; startPolling();
+function openDriverCard(p){
+  if(!p)return;
+  $("#driver-card-body").innerHTML=
+    `<div style="text-align:center"><div class="avatar" style="width:72px;height:72px;font-size:32px;margin:0 auto">${esc((p.first_name||"?")[0].toUpperCase())}</div>
+     <h2 style="margin:10px 0 4px">${esc(p.first_name)}</h2>
+     <p class="small">${esc(p.platform||"")} · ${esc(p.vehicle||"")}</p>
+     <p>★ ${p.rating||"New"} · ${p.helps_given||0} helps given</p>
+     <p><b>Can help with</b><br>${esc((p.help_offered||[]).join(", ")||"General help")}</p>
+     <p class="small">Nearby area only — exact location is shared after an accepted request.</p></div>`;
+  openSheet("sheet-driver");
 }
-function showExactAt(pos,name){
-  if(!map) return;
-  exactLayers.forEach(l=>map.removeLayer(l)); exactLayers=[];
-  const pin=L.marker(pos,{icon:L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:#b6e62e;box-shadow:0 0 0 4px rgba(6,193,103,.35)">🚗</div><div class="driver-pin-label" style="background:#b6e62e">${name}</div></div>`})}).addTo(map).bindPopup(name+" — exact location (shared with you only)");
-  const line=L.polyline([pos,basePos()],{color:"#2ecc71",weight:4,dashArray:"8 8"}).addTo(map);
-  exactLayers=[pin,line]; map.fitBounds([pos,basePos()],{padding:[50,50]});
+
+/* ---------- Offers (incoming requests) ---------- */
+function unlockAudio(){
+  try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}
 }
-async function sendLocMessage(){
-  if(!sb||!sbUser||!activeRequestId) return;
-  const pos=basePos();
-  await sb.from("messages").insert({request_id:activeRequestId,sender_id:sbUser.id,body:"LOC:"+pos[0]+","+pos[1]});
+document.addEventListener("pointerdown",unlockAudio,{once:false});
+function beep(){
+  try{
+    unlockAudio();if(!audioCtx)return;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.frequency.value=880;g.gain.value=.16;o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+.35);
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+}
+function startSound(){if(!soundTimer){beep();soundTimer=setInterval(beep,2000);}}
+function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null;}}
+function visibleOffers(){return openOffers.filter(o=>o.requester_id!==user.id);}
+function updateOfferCounts(){
+  const n=live?visibleOffers().length:0;
+  ["offers-count-map","offers-count-drawer"].forEach(id=>{
+    const el=document.getElementById(id);el.textContent=n;el.classList.toggle("hidden",!n);
+  });
+}
+async function pollOffers(){
+  if(!sb||!user||!live){openOffers=[];updateOfferCounts();stopSound();return;}
+  const {data}=await sb.from("open_requests_approx").select("*").order("created_at",{ascending:false});
+  openOffers=(data||[]).filter(o=>Date.now()-new Date(o.created_at).getTime()<30*60*1000)
+    .map(o=>({...o,km:distKm(myPos,[o.approx_lat,o.approx_lng])}))
+    .filter(o=>o.km<=25).sort((a,b)=>a.km-b.km);
+  updateOfferCounts();renderOffers();
+  const fresh=visibleOffers().find(o=>!ignored.has(o.id));
+  if(fresh&&!activeRequest){
+    if(incomingId!==fresh.id){
+      incomingId=fresh.id;
+      $("#incoming-body").innerHTML=`<strong>${esc(fresh.help_type)}</strong> · offer <strong>$${esc(fresh.offer_amount??0)}</strong> · ~${fresh.km.toFixed(1)} km away${fresh.note?`<br><span class="small">${esc(fresh.note)}</span>`:""}`;
+      openSheet("sheet-incoming");
+    }
+    startSound();
+  }else{
+    if(!fresh){incomingId=null;$("#sheet-incoming").classList.add("hidden");}
+    stopSound();
+  }
+}
+function renderOffers(){
+  const el=$("#offers-list");if(!el)return;
+  if(!live){el.innerHTML=`<p class="small">Go live to see and accept offers near you.</p>`;return;}
+  const rows=visibleOffers();
+  el.innerHTML=rows.length?rows.map(o=>
+    `<div class="driver"><div class="avatar">${esc((o.help_type||"?")[0])}</div><div class="grow"><strong>${esc(o.help_type)}</strong> · offer $${esc(o.offer_amount??0)}<div class="small">~${o.km.toFixed(1)} km away${o.note?" · "+esc(o.note):""}</div></div>
+     <button class="accept-btn" type="button" data-accept="${o.id}">Accept</button>
+     <button class="ignore-btn" type="button" data-ignore="${o.id}">Ignore</button></div>`).join("")
+    :`<p class="small">No offers near you right now.</p>`;
+  el.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",()=>acceptOffer(b.dataset.accept)));
+  el.querySelectorAll("[data-ignore]").forEach(b=>b.addEventListener("click",()=>ignoreOffer(b.dataset.ignore)));
+}
+function ignoreOffer(id){
+  ignored.add(id);
+  try{localStorage.setItem("rm_ignored",JSON.stringify([...ignored].slice(-200)));}catch(e){}
+  if(incomingId===id){incomingId=null;$("#sheet-incoming").classList.add("hidden");}
+  stopSound();pollOffers();
+}
+$("#btn-ignore").addEventListener("click",()=>{if(incomingId)ignoreOffer(incomingId);});
+$("#btn-accept").addEventListener("click",()=>{if(incomingId)acceptOffer(incomingId);});
+async function acceptOffer(id){
+  stopSound();closeSheets();
+  const {data,error}=await sb.from("help_requests")
+    .update({helper_id:user.id,status:"accepted",accepted_at:new Date().toISOString()})
+    .eq("id",id).eq("status","open").select().single();
+  if(error||!data){toast("That offer was already taken or expired.");pollOffers();return;}
+  activeRequest=data;iAmHelper=true;
+  const {data:rp}=await sb.from("profiles").select("*").eq("id",data.requester_id).maybeSingle();
+  otherProfile=rp;
+  showActive();startChatPolling();
+  toast("Accepted. Exact location is shared with you only. Drive safe.");
+}
+
+/* ---------- Request help ---------- */
+function buildHelpTypes(){
+  const el=$("#help-types");el.innerHTML="";
+  HELP_TYPES.forEach(t=>{
+    const b=document.createElement("button");b.type="button";b.className="chip"+(t===selectedHelp?" sel":"");b.textContent=t;
+    b.addEventListener("click",()=>{
+      selectedHelp=t;
+      el.querySelectorAll(".chip").forEach(c=>c.classList.toggle("sel",c.textContent===t));
+      $("#other-wrap").classList.toggle("hidden",t!=="Other");
+    });
+    el.appendChild(b);
+  });
+}
+buildHelpTypes();
+$$(".amt-chips button").forEach(b=>b.addEventListener("click",()=>{
+  $("#help-offer").value=b.dataset.amt;
+  $$(".amt-chips button").forEach(x=>x.classList.toggle("sel",x===b));
+}));
+$("#btn-need-help").addEventListener("click",()=>{
+  if(activeRequest){showActive();return;}
+  if(!live){toast("Go live first, then request help.");document.body.classList.add("map-full");setTimeout(()=>map&&map.invalidateSize(),60);return;}
+  $("#help-step1").classList.remove("hidden");$("#help-step2").classList.add("hidden");
+  openSheet("sheet-help");
+});
+$("#btn-make-offer").addEventListener("click",()=>{
+  if(selectedHelp==="Other"&&!$("#help-other").value.trim()){toast("Please be specific about what you need.");return;}
+  $("#help-step1").classList.add("hidden");$("#help-step2").classList.remove("hidden");
+});
+$("#btn-back-step1").addEventListener("click",()=>{
+  $("#help-step2").classList.add("hidden");$("#help-step1").classList.remove("hidden");
+});
+$("#btn-send-help").addEventListener("click",async()=>{
+  if(!myPos){toast("Waiting for your GPS location…");startWatching();return;}
+  const offer=Number(($("#help-offer").value||"0").replace(/[^0-9.]/g,""))||0;
+  const note=((selectedHelp==="Other"?$("#help-other").value.trim()+" — ":"")+$("#help-note").value.trim())||null;
+  const {data,error}=await sb.from("help_requests").insert({
+    requester_id:user.id,help_type:selectedHelp,offer_amount:offer,note,
+    exact_lat:myPos[0],exact_lng:myPos[1]
+  }).select().single();
+  if(error){toast("Could not send request: "+error.message);return;}
+  activeRequest=data;iAmHelper=false;otherProfile=null;
+  closeSheets();showActive();startChatPolling();
+});
+function setNeedHelpButton(){
+  const b=$("#btn-need-help");
+  b.classList.remove("searching","matched");
+  if(!activeRequest){b.textContent="I need help";return;}
+  if(activeRequest.status==="accepted"){b.classList.add("matched");b.textContent=iAmHelper?"Helping now":"Help is on the way";}
+  else{b.classList.add("searching");b.innerHTML='<span class="spin"></span>Finding helper';}
+}
+function showActive(){
+  if(!activeRequest)return;
+  setNeedHelpButton();setMyMarker();
+  const r=activeRequest;
+  $("#update-offer").value=r.offer_amount??20;
+  $("#btn-resolved").classList.toggle("hidden",r.status!=="accepted");
+  if(r.status==="accepted"&&otherProfile){
+    $("#active-title").textContent=iAmHelper
+      ?`You accepted — drive to ${otherProfile.first_name}`
+      :`${otherProfile.first_name} accepted your $${r.offer_amount??0} offer`;
+    $("#active-sub").textContent=`${r.help_type} · agreed offer $${r.offer_amount??0}`;
+    $("#active-body").innerHTML=
+      `<div class="driver" id="helper-row" style="cursor:pointer"><div class="avatar">${esc((otherProfile.first_name||"?")[0].toUpperCase())}</div>
+       <div class="grow"><strong>${esc(otherProfile.first_name)}</strong> <span class="pill">Accepted</span>
+       <div class="small">★ ${otherProfile.rating||"New"} · ${otherProfile.helps_given||0} helps given</div></div>
+       <button type="button" id="btn-open-chat" aria-label="Chat" style="position:relative;width:auto;background:var(--lemon);color:#000;border-radius:999px;padding:12px 16px">
+       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+       <span id="chat-badge" class="badge-dot ${unread?"":"hidden"}">${unread}</span></button></div>`;
+    $("#helper-row").addEventListener("click",e=>{
+      if(e.target.closest("#btn-open-chat"))return;
+      openDriverCard(otherProfile);
+    });
+    $("#btn-open-chat").addEventListener("click",e=>{e.stopPropagation();openChat();});
+    const ch=$("#chat-header-profile");
+    ch.innerHTML=`<div class="avatar">${esc((otherProfile.first_name||"?")[0].toUpperCase())}</div><div><div style="font-weight:800">${esc(otherProfile.first_name)}</div><div class="small">★ ${otherProfile.rating||"New"} · ${otherProfile.helps_given||0} helps given</div></div>`;
+    ch.onclick=()=>openDriverCard(otherProfile);
+    if(iAmHelper&&map&&r.exact_lat){
+      if(exactMarker)map.removeLayer(exactMarker);
+      exactMarker=L.marker([r.exact_lat,r.exact_lng]).addTo(map).bindPopup("Driver who needs help");
+    }
+  }else{
+    $("#active-title").textContent="Finding helper…";
+    $("#active-sub").textContent=`${r.help_type} · your offer $${r.offer_amount??0} is out to live drivers near you.`;
+    $("#active-body").innerHTML="";
+  }
+  openSheet("sheet-active");
+}
+$("#btn-close-active").addEventListener("click",()=>$("#sheet-active").classList.add("hidden"));
+$("#btn-show-update").addEventListener("click",()=>$("#update-offer-card").classList.toggle("hidden"));
+$("#btn-update-offer").addEventListener("click",async()=>{
+  const v=Number(($("#update-offer").value||"").replace(/[^0-9.]/g,""));
+  if(!activeRequest||isNaN(v))return;
+  const {data,error}=await sb.from("help_requests").update({offer_amount:v}).eq("id",activeRequest.id).select().single();
+  if(error){toast("Could not update offer: "+error.message);return;}
+  activeRequest=data;
+  if(activeRequest.status==="accepted")await sendChat("Offer updated to $"+v+" — agreed.");
+  $("#btn-update-offer").textContent="Offer updated ✓";
+  setTimeout(()=>$("#btn-update-offer").textContent="Update offer",2200);
+  showActive();toast("Offer updated to $"+v);
+});
+async function closeRequest(status,msg){
+  if(!activeRequest)return;
+  if(!confirm(status==="resolved"?"Resolved? This ends the request.":"Cancel this request?"))return;
+  const {error}=await sb.from("help_requests")
+    .update({status,closed_at:new Date().toISOString()}).eq("id",activeRequest.id);
+  if(error){toast("Could not close request: "+error.message);return;}
+  activeRequest=null;otherProfile=null;iAmHelper=false;unread=0;renderedMsgs.clear();
+  clearInterval(chatTimer);
+  if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;}
+  $("#chat-box").classList.add("hidden");$("#chat-list").innerHTML="";
+  closeSheets();setNeedHelpButton();setMyMarker();toast(msg);pollAll();
+}
+$("#btn-cancel-request").addEventListener("click",()=>closeRequest("cancelled","Request cancelled."));
+$("#btn-resolved").addEventListener("click",()=>closeRequest("resolved","Resolved — thank you."));
+
+/* ---------- Chat ---------- */
+function addChat(text,me){
+  const el=document.createElement("div");el.className="chatmsg"+(me?" me":"");el.textContent=text;
+  $("#chat-list").appendChild(el);$("#chat-list").scrollTop=$("#chat-list").scrollHeight;
+}
+function openChat(){
+  unread=0;const b=$("#chat-badge");if(b)b.classList.add("hidden");
+  $("#chat-box").classList.remove("hidden");pollMessages();
+}
+$("#btn-close-chat").addEventListener("click",()=>$("#chat-box").classList.add("hidden"));
+async function sendChat(text){
+  if(!activeRequest||!text)return;
+  const {data,error}=await sb.from("messages")
+    .insert({request_id:activeRequest.id,sender_id:user.id,body:text}).select().single();
+  if(error){toast("Message failed: "+error.message);return;}
+  renderedMsgs.add(data.id);addChat(text,true);
+}
+$("#btn-chat-send").addEventListener("click",async()=>{
+  const v=$("#chat-input").value.trim();if(!v)return;
+  $("#chat-input").value="";await sendChat(v);
+});
+$("#chat-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("#btn-chat-send").click();});
+async function pollMessages(){
+  if(!activeRequest)return;
+  const {data}=await sb.from("messages").select("*").eq("request_id",activeRequest.id).order("id",{ascending:true});
+  (data||[]).forEach(m=>{
+    if(renderedMsgs.has(m.id))return;
+    renderedMsgs.add(m.id);
+    if(m.sender_id===user.id){addChat(m.body,true);}
+    else{
+      addChat(m.body,false);
+      if($("#chat-box").classList.contains("hidden")){
+        unread++;const b=$("#chat-badge");if(b){b.textContent=unread;b.classList.remove("hidden");}
+      }
+    }
+  });
+}
+function startChatPolling(){
+  clearInterval(chatTimer);renderedMsgs.clear();$("#chat-list").innerHTML="";
+  pollMessages();chatTimer=setInterval(pollMessages,3000);
+}
+
+/* ---------- Polling / restore ---------- */
+async function pollActive(){
+  if(!activeRequest||!sb)return;
+  const {data}=await sb.from("help_requests").select("*").eq("id",activeRequest.id).maybeSingle();
+  if(!data)return;
+  const was=activeRequest.status;
+  activeRequest=data;
+  if(data.status==="accepted"&&was!=="accepted"&&!iAmHelper){
+    const {data:hp}=await sb.from("profiles").select("*").eq("id",data.helper_id).maybeSingle();
+    otherProfile=hp;showActive();toast((hp?hp.first_name:"A driver")+" accepted your request.");
+  }else if(["resolved","cancelled","expired"].includes(data.status)){
+    toast("Request "+data.status+".");
+    activeRequest=null;otherProfile=null;closeSheets();setNeedHelpButton();setMyMarker();
+  }else setNeedHelpButton();
+}
+async function restoreActiveRequest(){
+  if(!sb||!user)return;
+  const {data}=await sb.from("help_requests").select("*")
+    .or(`requester_id.eq.${user.id},helper_id.eq.${user.id}`)
+    .in("status",["open","accepted"]).order("created_at",{ascending:false}).limit(1);
+  if(data&&data.length){
+    activeRequest=data[0];iAmHelper=activeRequest.helper_id===user.id;
+    const otherId=iAmHelper?activeRequest.requester_id:activeRequest.helper_id;
+    if(otherId){
+      const {data:op}=await sb.from("profiles").select("*").eq("id",otherId).maybeSingle();
+      otherProfile=op;
+    }
+    setNeedHelpButton();startChatPolling();
+  }
+}
+async function pollAll(){
+  if(!user)return;
+  await pollOffers();
+  await pollActive();
+  if(live)renderNearby(5).catch(()=>{});else drawDriverPins([]);
 }
 function startPolling(){
-  if(pollTimer) clearInterval(pollTimer);
-  pollTimer=setInterval(pollActive,5000); pollActive();
+  clearInterval(pollTimer);pollAll();pollTimer=setInterval(pollAll,6000);
 }
-async function pollActive(){
-  if(!sb||!sbUser||!activeRequestId) return;
-  const {data:req}=await sb.from("help_requests").select("*").eq("id",activeRequestId).single();
-  if(req && !iAmHelper && req.status==="accepted" && req.helper_id){
-    const {data:hp}=await sb.from("profiles").select("*").eq("id",req.helper_id).single();
-    $("#active-title").textContent=(hp?hp.first_name:"A driver")+" accepted your $"+(req.offer_amount||0)+" offer";
-    $("#active-sub").textContent=`${hp?hp.platform:""} · ${hp?hp.vehicle:""} · driving toward you. Exact locations are shared between you two only.`;
-    $("#chat-box").classList.remove("hidden"); $("#btn-resolved").classList.remove("hidden");
-  }
-  if(req && (req.status==="resolved"||req.status==="cancelled")){ clearInterval(pollTimer); }
-  const {data:msgs}=await sb.from("messages").select("*").eq("request_id",activeRequestId).order("created_at",{ascending:true});
-  (msgs||[]).forEach(m=>{
-    if(m.id===lastMsgId) return;
-    if(m.body.startsWith("LOC:")){
-      if(m.sender_id!==sbUser.id){ const [la,lo]=m.body.slice(4).split(",").map(Number); if(la&&lo) showExactAt([la,lo],"Helper"); }
-    } else if(m.sender_id!==sbUser.id && !m._shown){ addChat(m.body,false); }
-    lastMsgId=m.id;
+
+/* ---------- Init ---------- */
+(async()=>{
+  if(!sb){toast("Could not load RoadMate services. Check your connection.");return;}
+  const {data}=await sb.auth.getSession();
+  if(data.session){user=data.session.user;await enterApp();}
+  else show("auth");
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    if(event==="SIGNED_IN"&&session&&!user){user=session.user;await enterApp();}
   });
-  if(iAmHelper) sendLocMessage();
-}
-async function pollOpenRequests(){
-  const box=$("#open-requests"); if(!box) return;
-  if(!sb||!sbUser){ box.innerHTML='<p class="small">Join live from the Profile tab to see real help requests near you.</p>'; return; }
-  const {data,error}=await sb.from("open_requests_approx").select("*").neq("requester_id",sbUser.id);
-  if(error){ box.innerHTML=""; return; }
-  const base=basePos();
-  const near=(data||[]).map(r=>({...r,km:distKm(base,[r.approx_lat,r.approx_lng])})).filter(r=>r.km<=Math.max(radiusKm,10)).sort((a,b)=>a.km-b.km);
-  box.innerHTML = near.length ? "<strong>Help requests near you</strong>" : '<p class="small">No open help requests near you right now.</p>';
-  near.forEach(r=>{
-    const el=document.createElement("div");el.className="driver";
-    el.innerHTML=`<div class="avatar">🆘</div><div class="grow"><strong>${r.help_type}</strong> · offer $${r.offer_amount||0}<div class="small">~${r.km.toFixed(1)} km away${r.note?" · “"+r.note+"”":""}</div></div>`;
-    const b=document.createElement("button");b.className="btn-green";b.style.width="auto";b.textContent="Accept";
-    b.addEventListener("click",()=>{ pendingIncoming=r; $("#incoming-body").innerHTML=`A driver needs <strong>${r.help_type}</strong>, about ${r.km.toFixed(1)} km from you. <strong>Offer: $${r.offer_amount||0}.</strong>`; openSheet("sheet-incoming"); });
-    el.appendChild(b); box.appendChild(el);
-  });
-}
-setInterval(()=>{ if(sbUser){ renderDrivers(); if(!activeRequestId) pollOpenRequests(); } },5000); pollOpenRequests();
-
-// Nav
-document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
-
-// Boot
-if(!profile){
-  profile={name:"Guest Driver",platform:"Uber",vehicle:"Demo vehicle",guest:true,joined:new Date().toISOString()};
-}
-show("home"); initMap(); setMyMarker(); startWatching();
-if(sb){ sb.auth.getSession().then(async({data})=>{
-  if(data.session){ sbUser=data.session.user;
-    const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
-    if(pr){ profile={name:(pr.first_name&&pr.first_name!=="Guest Driver"?pr.first_name:(sbUser.email||"Driver").split("@")[0]),platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
-      localStorage.setItem("nd_profile",JSON.stringify(profile));
-    }
-    renderDrivers(); pollOpenRequests();
-  }
-}); }
-
-// PWA service worker (offline shell)
-if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
-$("#btn-menu").addEventListener("click",()=>$("#drawer").classList.remove("hidden"));
-$("#btn-drawer-close").addEventListener("click",()=>$("#drawer").classList.add("hidden"));
-$("#drawer-map").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");document.querySelector('[data-nav="home"]')?.click();setTimeout(()=>{if(map)map.invalidateSize();},380);});
-$("#drawer-exit").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");setTimeout(()=>{if(map)map.invalidateSize();},380);});
-$("#drawer-profile").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");document.querySelector('[data-nav="profile"]')?.click();});
-$("#drawer-drivers").addEventListener("click",()=>{$("#drawer-body").classList.toggle("hidden");});
-
-// Registration in steps
-(function(){const sec=document.getElementById("view-setup"); if(!sec) return;
-const labels=[...sec.querySelectorAll("label")]; const offers=document.getElementById("my-offers");
-const groups=[[labels[0],labels[1],labels[2]],[labels[3],offers],[labels[4],labels[5]]];
-const titles=["Your details","Help you can offer","Email and password"];
-let step=0; const head=document.createElement("div"); head.className="small"; head.style.cssText="letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin:12px 0 4px"; sec.insertBefore(head,labels[0]);
-const nav=document.createElement("div"); nav.style.cssText="display:flex;gap:10px;margin-top:16px";
-const back=document.createElement("button"); back.className="btn2"; back.textContent="Back";
-const next=document.createElement("button"); next.className="btn"; next.style.cssText="background:#b6e62e;color:#000"; next.textContent="Next";
-nav.append(back,next); const join=document.getElementById("btn-join"); join.parentNode.insertBefore(nav,join);
-function render(){head.textContent="Step "+(step+1)+" of 3 — "+titles[step]; groups.forEach((g,i)=>g.forEach(el=>el.style.display=i===step?"":"none")); back.style.display=step?"":"none"; next.style.display=step<2?"":"none"; join.style.display=(step===2||document.querySelector("[data-login=\"1\"]"))?"":"none";}
-back.onclick=()=>{step=Math.max(0,step-1);render()};
-next.onclick=()=>{if(step===0&&!document.getElementById("f-name").value.trim()){toast("Enter your first name.");return;} step=Math.min(2,step+1);render()};
-render();})();
-
-// Login mode
-(function(){const sec=document.getElementById("view-setup");const join=document.getElementById("btn-join");
-const t=document.createElement("button");t.className="btn2";t.textContent="Already registered? Login";t.style.marginTop="10px";join.after(t);
-t.onclick=()=>{const login=t.dataset.login!=="1";t.dataset.login=login?"1":"0";t.textContent=login?"New here? Register":"Already registered? Login";join.textContent=login?"Login":"Register / Login"; join.style.display="";
-sec.querySelectorAll("label").forEach((l,i)=>{l.style.display=login?(i<4?"none":""):""}); sec.querySelectorAll("button").forEach(b=>{if(b.textContent==="Next"||b.textContent==="Back")b.style.display=login?"none":""});const o=document.getElementById("my-offers");if(o)o.style.display=login?"none":"";};
-join.addEventListener("click",async()=>{if(t.dataset.login!=="1")return;const email=document.getElementById("f-email").value.trim(),pass=document.getElementById("f-pass").value;if(!sb||!email||!pass)return;const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error){toast("Login failed: "+r.error.message);return;}sbUser=r.data.user;const pr=await sb.from("profiles").select("*").eq("id",sbUser.id).single();if(!pr.data){const nm=(document.getElementById("f-name")?.value||email.split("@")[0]).trim();await sb.from("profiles").upsert({id:sbUser.id,first_name:nm,platform:"",vehicle:"",help_offered:[]});profile={name:nm,platform:"",vehicle:"",offers:[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}else if(pr.data){profile={name:pr.data.first_name,platform:pr.data.platform,vehicle:pr.data.vehicle,offers:pr.data.help_offered||[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}show("home");toast("Welcome back.");},true);
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
-
-// Edit profile form
-(function(){const v=document.getElementById("view-profile");if(!v)return;v.style.position="relative";const b=document.createElement("button");b.className="btn";b.textContent="✎";b.title="Edit profile";b.style.cssText="position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#f1fadb;font-size:18px";v.appendChild(b);
-b.onclick=()=>{show("setup");const n=document.getElementById("f-name");if(n)n.value=profile.name||"";};})();
-
-// Edit save without login
-(function(){const join=document.getElementById("btn-join");join.addEventListener("click",async e=>{if(!sbUser)return;e.stopImmediatePropagation();const nm=document.getElementById("f-name")?.value.trim();if(nm){profile.name=nm;profile.guest=false;localStorage.setItem("nd_profile",JSON.stringify(profile));await sb.from("profiles").upsert({id:sbUser.id,first_name:nm,platform:profile.platform||"",vehicle:profile.vehicle||"",help_offered:profile.offers||[]});}show("profile");toast("Profile saved.");},true);})();
-
-// Incoming auto + exit full
-const ex=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Exit full"));if(ex)ex.onclick=()=>{document.body.classList.remove("map-full","is-live");};
-
-// Logout + dedupe
-(function(){const v=document.getElementById("view-profile");const b=document.createElement("button");b.className="btn2";b.textContent="Log out / Switch account";b.style.marginTop="10px";v.appendChild(b);
-b.onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;localStorage.removeItem("nd_profile");profile={name:"Guest Driver",guest:true};show("setup");};
-let seen=new Set();setInterval(()=>{document.querySelectorAll("#open-requests .driver").forEach((el,i)=>{if(i>0)el.remove();});},3000);})();
-
-// Sound alert
-(function(){let last="";setInterval(()=>{const el=document.querySelector("#open-requests .driver");const t=el?el.textContent:"";if(t&&t!==last&&document.getElementById("toggle-avail")?.checked){try{const a=new(window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.6);o.stop(a.currentTime+.6);}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200]);}last=t;},4000);})();
-setInterval(()=>{const j=document.getElementById("btn-join");if(j&&sbUser&&document.getElementById("view-profile")&&!document.getElementById("view-profile").classList.contains("hidden"))j.style.display="none";},1000);
-// Hide stale list, ignore once
-(function(){const o=document.getElementById("open-requests");if(o)o.style.display="";
-document.addEventListener("click",e=>{if(e.target.textContent.trim()==="Ignore"||e.target.textContent.trim()==="✕"){const sh=document.getElementById("sheet-incoming");if(sh)sh.classList.add("hidden");}});})();
-
-// Login first gate
-(function(){if(sb)sb.auth.getSession().then(({data})=>{if(!data.session)show("setup");});})();
-
-// Show password eye
-(function(){const p=document.getElementById("f-pass");if(!p)return;const b=document.createElement("button");b.type="button";b.textContent="Show password";b.style.cssText="background:none;border:0;color:#4d6b00;font-weight:700;margin:6px 0";p.after(b);b.onclick=()=>{p.type=p.type==="password"?"text":"password";b.textContent=p.type==="password"?"Show password":"Hide password";};})();
-document.getElementById("drawer-offers").onclick=()=>{const o=document.getElementById("open-requests");document.getElementById("drawer-body").classList.remove("hidden");if(o){document.getElementById("drawer-body").appendChild(o);o.style.display="";}pollOpenRequests();};
-// Profile icon home + login first
-(function(){const h=document.querySelector("header");if(h&&!document.getElementById("btn-profile-icon")){const b=document.createElement("button");b.id="btn-profile-icon";b.textContent=(profile.name||"N")[0].toUpperCase();b.style.cssText="width:38px;height:38px;border-radius:50%;background:#b6e62e;font-weight:800;border:0;margin-left:8px";b.onclick=()=>show("profile");h.appendChild(b);}
-const t=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Already registered"));if(t&&t.dataset.login!=="1")t.click();})();
-
-// Menu offers count + radius
-(function(){const o=document.getElementById("drawer-offers");setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;if(o)o.textContent="Offers"+(n?" ("+n+")":"");},3000);
-const d=document.getElementById("drawer-drivers");if(d)d.onclick=()=>{document.getElementById("drawer").classList.add("hidden");if(map)map.setZoom(11);};})();
-
-// Offers button on map
-(function(){const b=document.createElement("button");b.id="btn-offers-map";b.textContent="Offers";b.style.cssText="position:fixed;left:64px;top:14px;z-index:900;background:#fff;border:1px solid #dbe0dd;border-radius:999px;padding:10px 16px;font-weight:800";document.body.appendChild(b);
-b.onclick=()=>{document.getElementById("btn-menu")?.click();setTimeout(()=>document.getElementById("drawer-offers")?.click(),100);};
-setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;b.textContent="Offers"+(n?" ("+n+")":"");},3000);})();
-
-// Stay live after refresh
-(function(){const t=document.getElementById("toggle-avail");if(t)t.addEventListener("change",()=>localStorage.setItem("nd_live",t.checked?"1":"0"));
-if(localStorage.getItem("nd_live")==="1")setTimeout(()=>{if(t&&!t.checked&&sbUser){t.checked=true;t.dispatchEvent(new Event("change"));}},1500);})();
-
-// Continuous offer sound until ignored/accepted
-(function(){let timer=null,ctx=null;function beep(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.35);}catch(e){}}
-setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;if(n&&!timer){beep();if(navigator.vibrate)navigator.vibrate([200,100,200]);timer=setInterval(beep,2000);}if(!n&&timer){clearInterval(timer);timer=null;}},3000);})();
-
-// Offers never below Call 911 on home
-(function(){const o=document.getElementById("open-requests");if(o)o.style.display="none";})();
-
-// Fix test bugs
-(function(){const o=document.getElementById("drawer-offers"),d=document.getElementById("drawer-drivers");
-if(o)o.onclick=()=>{document.getElementById("drawer").classList.add("hidden");const r=document.getElementById("open-requests");if(r){r.style.display="";r.scrollIntoView();}};
-if(d)d.onclick=()=>{document.getElementById("drawer").classList.add("hidden");if(map)map.setZoom(11);};
-document.querySelectorAll("button").forEach(b=>{if(b.textContent.includes("Cancel request"))b.onclick=()=>location.reload();});})();
 </script>
 </body>
 </html>
