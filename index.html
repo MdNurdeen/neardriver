@@ -604,7 +604,9 @@ $("#btn-close-active").addEventListener("click",closeSheets);
 document.querySelectorAll(".offer-chip").forEach(b=>b.addEventListener("click",()=>{ $("#help-offer").value=b.dataset.amt; document.querySelectorAll(".offer-chip").forEach(x=>{x.style.background="#1f1f1f";x.style.color="#fff";x.style.borderColor="#333";}); b.style.background="#06c167"; b.style.color="#000"; b.style.borderColor="#06c167"; }));
 $("#btn-driver-help").addEventListener("click",()=>openSheet(helpActive?"sheet-active":"sheet-help"));
 $("#btn-show-update").addEventListener("click",()=>{ $("#update-offer-card").classList.toggle("hidden"); });
-$("#btn-update-offer").addEventListener("click",async()=>{ const v=$("#update-offer").value.trim(); if(!v) return; $("#help-offer").value=v; if(sb && sbUser && activeRequestId){ await sb.from("help_requests").update({offer:Number(v)}).eq("id",activeRequestId); } addChat("Offer updated to $"+v+" — agreed.",true); toast("Offer updated to $"+v); });
+$("#btn-update-offer").addEventListener("click",async()=>{ const v=$("#update-offer").value.trim(); if(!v) return; $("#help-offer").value=v; if(sb && sbUser && activeRequestId){ await sb.from("help_requests").update({offer:Number(v)}).eq("id",activeRequestId); } addChat("Offer updated to $"+v+" — agreed.",true); toast("Offer updated to $"+v);
+  const t=$("#active-title"); t.textContent=t.textContent.replace(/\$[0-9]+(\.[0-9]+)?/,"$"+v);
+  $("#btn-update-offer").textContent="Offer updated ✓"; $("#btn-show-update").textContent="Offer updated — $"+v; });
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
 $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
 
