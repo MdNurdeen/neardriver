@@ -365,6 +365,46 @@ body.map-full #btn-offers-map{display:block}
 #btn-golive{background:var(--lemon);color:#fff;font-weight:600;letter-spacing:.3px;box-shadow:0 6px 18px rgba(140,180,20,.30);text-shadow:0 1px 2px rgba(90,120,0,.35)}
 #btn-golive:active,#btn-go-big:active{background:#a5d61f}
 @media(prefers-reduced-motion:reduce){#bottom-bar.on::after,#bottom-bar.warn::after{animation:none;left:calc(50% - 36px)}}
+
+/* v38 App Settings + map styles (Noor Dec 12 13:24 AST) */
+body[data-map-style="light"] .leaflet-tile-pane,body[data-map-style="dark"] .leaflet-tile-pane,body[data-map-style="satellite"] .leaflet-tile-pane{filter:none}
+#sheet-settings{z-index:2200}
+.set-sec{margin-top:20px}
+.set-sec>h3{margin:0 0 4px;font-size:15px}
+.map-style-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.map-style-btn{position:relative;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.map-style-btn .ms-preview{display:block;height:56px;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;position:relative;overflow:hidden}
+.map-style-btn .ms-preview::before,.map-style-btn .ms-preview::after{content:"";position:absolute;background:rgba(255,255,255,.85)}
+.map-style-btn .ms-preview::before{left:0;right:0;top:55%;height:7px;transform:rotate(-8deg)}
+.map-style-btn .ms-preview::after{top:0;bottom:0;left:62%;width:6px;transform:rotate(10deg)}
+.ms-standard{background:linear-gradient(135deg,#dcecc8 0 38%,#f7f3df 38% 72%,#cfe3f2 72%)}
+.ms-light{background:linear-gradient(135deg,#f4f4f2 0 55%,#e9edea 55%)}
+.ms-dark{background:linear-gradient(135deg,#232a2e 0 55%,#313a3f 55%)}
+.ms-dark::before,.ms-dark::after{background:rgba(182,230,46,.35)!important}
+.ms-satellite{background:linear-gradient(135deg,#4a5d3a 0 34%,#7a6a4a 34% 58%,#3d5a4c 58% 80%,#5d6e46 80%)}
+.map-style-btn strong{display:block;font-size:15px}
+.map-style-btn .small{display:block;margin-top:2px}
+.map-style-btn.sel{border-color:var(--dark);background:var(--lemon-soft);box-shadow:inset 0 0 0 1.5px var(--dark)}
+.map-style-btn .ms-check{display:none;position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:50%;background:var(--lemon);color:#fff;place-items:center;box-shadow:0 2px 8px rgba(90,120,0,.35)}
+.map-style-btn.sel .ms-check{display:grid}
+.map-style-btn .ms-check svg{width:14px;height:14px;display:block}
+.set-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:0}
+.set-row .grow strong{font-size:15px}
+.set-toggle{flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-size:13px;font-weight:800;color:var(--ink);min-width:74px;touch-action:manipulation}
+.set-toggle.on{background:var(--lemon);border-color:var(--lemon);color:#fff;text-shadow:0 1px 2px rgba(90,120,0,.35)}
+.set-row select{width:auto;flex:none;margin:0;padding:11px 12px;font-size:15px}
+.set-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.set-actions button{width:auto;padding:11px 16px}
+
+.nav-app-list{display:grid;gap:8px;margin-top:10px}
+.nav-app-btn{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 14px;color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.nav-app-btn .radio{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.nav-app-btn.sel{border-color:var(--dark);background:var(--lemon-soft);box-shadow:inset 0 0 0 1.5px var(--dark)}
+.nav-app-btn.sel .radio{border-color:var(--dark)}
+.nav-app-btn.sel .radio::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--lemon);box-shadow:inset 0 0 0 1px rgba(90,120,0,.4)}
+.nav-app-btn strong{display:block;font-size:15px}
+.nav-app-btn .small{display:block;margin-top:2px}
 </style>
 </head>
 <body>
@@ -375,7 +415,7 @@ body.map-full #btn-offers-map{display:block}
   <button id="btn-profile-icon" class="hidden" type="button" aria-label="My profile">?</button>
 </header>
 <nav id="bottom-bar" class="hidden" aria-label="RoadMate status and menu">
-  <button id="btn-online-settings" type="button" aria-label="Online settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  <button id="btn-online-settings" type="button" aria-label="App settings" aria-haspopup="dialog" aria-controls="sheet-settings"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   <button id="btn-online-centre" class="off" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet">
     <span class="online-text"><span class="online-main">You're offline</span><span class="online-sub">Tap GO LIVE · swipe up for options</span><span class="online-underline" aria-hidden="true"></span></span>
   </button>
@@ -408,6 +448,7 @@ body.map-full #btn-offers-map{display:block}
   <button class="drawer-item" id="drawer-offers" type="button">Offers<span class="count hidden" id="offers-count-drawer">0</span></button>
   <button class="drawer-item" id="drawer-history" type="button">Help History</button>
   <button class="drawer-item" id="drawer-alerts" type="button">Available for alerts</button>
+  <button class="drawer-item" id="drawer-settings" type="button">App Settings</button>
   <button class="drawer-item" id="drawer-logout" type="button">Log out / Switch account</button>
   <div id="drawer-body"></div>
 </div>
@@ -583,6 +624,12 @@ body.map-full #btn-offers-map{display:block}
 <div id="sheet-alerts" class="sheet hidden" role="dialog" aria-label="Available for alerts">
   <button class="x" type="button" id="btn-close-alerts" aria-label="Close alerts">✕</button>
   <div id="alerts-panel-body"></div>
+</div>
+<div id="sheet-settings" class="sheet hidden" role="dialog" aria-label="App Settings">
+  <button class="x" type="button" data-close aria-label="Close settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <h2>App Settings</h2>
+  <p class="small">Saved on this phone. Map style changes right away, on the home map and the full map.</p>
+  <div id="settings-body"></div>
 </div>
 <div id="sheet-offers" class="sheet hidden">
   <button class="x" type="button" data-close aria-label="Close">✕</button>
@@ -767,9 +814,36 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v37"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v38"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
+/* v38 map styles: keyless tile providers only. Attribution is
+   licence-required for every provider, kept tiny by Leaflet CSS. */
+const MAP_STYLES={
+  standard:{label:"Standard",sub:"Roads and places",url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'},
+  light:{label:"Light",sub:"Clean, pale streets",url:"https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",subdomains:"abcd",maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'},
+  dark:{label:"Dark",sub:"Easy at night",url:"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",subdomains:"abcd",maxZoom:20,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'},
+  satellite:{label:"Satellite",sub:"Aerial photos",url:"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",maxZoom:18,attribution:'Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'}
+};
+let mapStyle=MAP_STYLES[localStorage.getItem("rm_map_style")]?localStorage.getItem("rm_map_style"):"standard";
+let baseLayer=null,tripBaseLayer=null;
+document.body.dataset.mapStyle=mapStyle;
+function tileLayerFor(key){
+  const st=MAP_STYLES[key]||MAP_STYLES.standard;
+  const opts={maxZoom:st.maxZoom,attribution:st.attribution};
+  if(st.subdomains)opts.subdomains=st.subdomains;
+  return L.tileLayer(st.url,opts);
+}
+function applyMapStyle(key,announce){
+  if(!MAP_STYLES[key])key="standard";
+  mapStyle=key;
+  try{localStorage.setItem("rm_map_style",key);}catch(e){}
+  document.body.dataset.mapStyle=key;
+  if(map&&typeof L!=="undefined"){if(baseLayer)map.removeLayer(baseLayer);baseLayer=tileLayerFor(key).addTo(map);}
+  if(tripMap&&typeof L!=="undefined"){if(tripBaseLayer)tripMap.removeLayer(tripBaseLayer);tripBaseLayer=tileLayerFor(key).addTo(tripMap);}
+  if(typeof renderAppSettings==="function")renderAppSettings();
+  if(announce)toast("Map style: "+MAP_STYLES[key].label);
+}
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
 const OFFER_TYPES=["General help","Jump start","Booster cables","Booster pack","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help"];
 let user=null,profile=null,map=null,myMarker=null,driverLayers=new Map(),exactMarker=null,routeLine=null;
@@ -778,7 +852,7 @@ let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterT
 let lastPresenceAt=0,lastPresenceCell="",presenceInFlight=false,presenceTimer=null;
 let liveSinceAt=Number(localStorage.getItem("rm_live_since")||0)||0,onlineSheetOpen=false,onlineSwipeSuppressClick=false;
 let wakeLockSentinel=null,wakeLockFailed=false,wakeLockWanted=localStorage.getItem("rm_wakelock")!=="0";
-let nearbyRadiusKm=5,matchFittedFor=null,alertRenewedFor=null;
+let nearbyRadiusKm=[2,5,10,15,999].includes(Number(localStorage.getItem("rm_radius")))?Number(localStorage.getItem("rm_radius")):5,matchFittedFor=null,alertRenewedFor=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
 let alertShift={active:false,expires_at:null,paused_until:null},alertAreaAt=0,pendingOffers=false,pendingNotifAction=null;
@@ -787,6 +861,12 @@ let otherPos=null,otherPosAt=0,liveLocTimer=null,lastSentLocAt=0,lastSentLocPos=
 let roadRoute=null,routeFetchSeq=0,routeFetchInFlight=false,lastRouteAttemptAt=0;
 /* v34 in-app turn-by-turn guidance (voice only after tap) */
 let guidanceOn=false,voiceOn=false,routeStepsFailed=false,spokenNavKeys=new Set();
+/* v38 settings prefs: alert sound + voice guidance default (on unless turned off) */
+let soundOn=localStorage.getItem("rm_sound")!=="0",voiceDefaultOn=localStorage.getItem("rm_voice_default")!=="0";
+/* v38 navigation app preference (Noor clarification): which app the
+   external Directions button opens. RoadMate in-app turn-by-turn
+   always remains. No Google/Apple tiles are embedded. */
+let navApp=["roadmate","google","apple"].includes(localStorage.getItem("rm_nav_app"))?localStorage.getItem("rm_nav_app"):"roadmate";
 let chatMsgs=new Map(),countedUnread=new Set(),chatPollingFor=null,chatReadOnly=false,histTab="helped",histRows={helped:[],got:[]};
 /* v15 trust & safety */
 let hiddenDrivers=new Set(),pendingPhoto=undefined,myVehicle=null,matchedVehicle=null;
@@ -866,8 +946,14 @@ function etaText(km){
 function directionsUrl(lat,lng){
   const dest=lat+","+lng;
   const ua=(navigator.userAgent||"");
-  if(/iPhone|iPad|iPod/i.test(ua))return "https://maps.apple.com/?daddr="+encodeURIComponent(dest)+"&dirflg=d";
+  const useApple=navApp==="apple"||(navApp!=="google"&&/iPhone|iPad|iPod/i.test(ua));
+  if(useApple)return "https://maps.apple.com/?daddr="+encodeURIComponent(dest)+"&dirflg=d";
   return "https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(dest);
+}
+function directionsLabel(){
+  if(navApp==="google")return "Open in Google Maps";
+  if(navApp==="apple")return "Open in Apple Maps";
+  return /iPhone|iPad|iPod/i.test(navigator.userAgent||"")?"Open in Apple Maps instead":"Open in Google Maps instead";
 }
 function ageText(ts){
   if(!ts)return "";
@@ -1027,10 +1113,11 @@ function updateNavGuidance(){
   renderNavSteps();
 }
 function startGuidance(){
-  guidanceOn=true;voiceOn=true;spokenNavKeys.clear();
+  guidanceOn=true;voiceOn=voiceDefaultOn;spokenNavKeys.clear();
   const prog=navProgress();
   updateNavGuidance();
-  if(prog)speakNav("Guidance started. "+prog.next.instruction,"start:"+Date.now());
+  if(prog&&voiceOn)speakNav("Guidance started. "+prog.next.instruction,"start:"+Date.now());
+  else if(prog)toast("Guidance on, voice off. Tap Voice off to hear directions.");
   else toast("Guidance will start when the route loads.");
 }
 async function maybeFetchRoadRoute(){
@@ -1116,7 +1203,7 @@ function renderLiveLocLine(){
   if(stale)txt+=" — may be paused or the app is closed";
   el.textContent=txt;
   const btn=$("#btn-directions");
-  if(btn&&iAmHelper)btn.href=directionsUrl(otherPos[0],otherPos[1]);
+  if(btn&&iAmHelper){btn.href=directionsUrl(otherPos[0],otherPos[1]);btn.textContent=directionsLabel();}
   updateNavGuidance();
 }
 async function pollOtherLocation(){
@@ -1169,7 +1256,7 @@ $$("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 document.addEventListener("click",e=>{
   const open=$$(".sheet:not(.hidden)");
   if(!open.length)return;
-  if(e.target.closest(".sheet")||e.target.closest("#btn-need-help")||e.target.closest("#btn-offers-map")||e.target.closest("#drawer-offers")||e.target.closest("#bottom-bar")||e.target.closest("#online-sheet")||e.target.closest("#drawer"))return;
+  if(e.target.closest(".sheet")||e.target.closest("#btn-need-help")||e.target.closest("#btn-offers-map")||e.target.closest("#drawer-offers")||e.target.closest("#drawer-settings")||e.target.closest("#btn-online-settings")||e.target.closest("#bottom-bar")||e.target.closest("#online-sheet")||e.target.closest("#drawer"))return;
   if(e.target.closest("#map"))return;
   closeSheets();
 });
@@ -1608,8 +1695,10 @@ function initMap(){
   if(map||typeof L==="undefined")return;
   map=L.map("map",{zoomControl:false,attributionControl:true}).setView(myPos||HALIFAX,13);
   map.attributionControl.setPrefix(false); // no "Leaflet" prefix / flag
-  // OpenStreetMap standard tiles: no API key. Tile-pane CSS filter softens colours toward a pale Google-Maps look; pins/UI are in other panes, unaffected. OSM credit is licence-required, kept minimal.
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  // v38: driver-chosen map style (App Settings), keyless tiles only.
+  // Standard keeps the pale tile-pane filter; light/dark/satellite are
+  // shown as-is. Provider credit is licence-required, kept minimal.
+  baseLayer=tileLayerFor(mapStyle).addTo(map);
   let downAt=null;
   map.on("mousedown touchstart",e=>{downAt=e.containerPoint||null;});
   map.on("click",e=>{
@@ -1729,7 +1818,7 @@ function setOnlineSheet(open){
   onlineSheetOpen=!!open;
   const sheet=$("#online-sheet"),centre=$("#btn-online-centre");
   if(sheet){sheet.classList.toggle("open",onlineSheetOpen);sheet.setAttribute("aria-hidden",String(!onlineSheetOpen));}
-  if(centre)centre.setAttribute("aria-expanded",String(onlineSheetOpen));const settingsBtn=$("#btn-online-settings");if(settingsBtn)settingsBtn.setAttribute("aria-expanded",String(onlineSheetOpen));
+  if(centre)centre.setAttribute("aria-expanded",String(onlineSheetOpen));
   if(onlineSheetOpen)renderLiveStatus();
 }
 function renderLiveStatus(){
@@ -1807,7 +1896,7 @@ window.addEventListener("offline",()=>renderLiveStatus());
 function updateSoundPill(){
   const el=document.getElementById("btn-enable-sound");if(!el)return;
   const blocked=!audioCtx||audioCtx.state!=="running";
-  const needed=(typeof soundTimer!=="undefined"&&soundTimer)||(typeof ringTimer!=="undefined"&&ringTimer)||(typeof ringbackTimer!=="undefined"&&ringbackTimer);
+  const needed=soundOn&&((typeof soundTimer!=="undefined"&&soundTimer)||(typeof ringTimer!=="undefined"&&ringTimer)||(typeof ringbackTimer!=="undefined"&&ringbackTimer));
   el.classList.toggle("hidden",!(blocked&&needed));
 }
 function primeLiveAudio(){
@@ -1827,6 +1916,7 @@ function primeLiveAudio(){
   updateSoundPill();
 }
 function playLiveTone(on){
+  if(!soundOn){try{if(navigator.vibrate)navigator.vibrate(on?[40]:[20,40,20]);}catch(e){}return;}
   try{
     primeLiveAudio();if(!audioCtx)return;
     const notes=on?[659.25,880]:[880,587.33],t0=audioCtx.currentTime;
@@ -1889,7 +1979,7 @@ $("#btn-nav-voice").addEventListener("click",()=>{
   else{spokenNavKeys.clear();}
   updateNavGuidance();
 });
-$("#btn-online-settings").addEventListener("click",()=>setOnlineSheet(!onlineSheetOpen));
+$("#btn-online-settings").addEventListener("click",e=>{e.stopPropagation();if(typeof openAppSettings==="function")openAppSettings();});
 $("#btn-online-close").addEventListener("click",()=>setOnlineSheet(false));
 (function(){
   let startY=null;
@@ -1924,7 +2014,7 @@ $("#drawer-drivers").addEventListener("click",async()=>{
   const body=$("#drawer-body");
   body.innerHTML=`<label>Show drivers within<select id="radius-sel"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="999">All drivers</option></select></label><div id="nearby-list"><p class="small">Loading…</p></div>`;
   $("#radius-sel").value=String(nearbyRadiusKm);
-  $("#radius-sel").addEventListener("change",e=>{nearbyRadiusKm=Number(e.target.value);renderNearby(nearbyRadiusKm);});
+  $("#radius-sel").addEventListener("change",e=>{nearbyRadiusKm=Number(e.target.value);try{localStorage.setItem("rm_radius",String(nearbyRadiusKm));}catch(err){}renderNearby(nearbyRadiusKm);});
   if(map)map.setZoom(11);
   renderNearby(nearbyRadiusKm);
 });
@@ -1942,6 +2032,133 @@ $("#drawer-history").addEventListener("click",()=>{closeDrawer();document.body.c
 $("#btn-back-history").addEventListener("click",()=>show("home"));
 $("#hist-tab-helped").addEventListener("click",()=>{histTab="helped";renderHistory();});
 $("#hist-tab-got").addEventListener("click",()=>{histTab="got";renderHistory();});
+
+/* ---------- v38 App Settings ---------- */
+function openAppSettings(){
+  closeDrawer();
+  if(typeof setOnlineSheet==="function")setOnlineSheet(false);
+  renderAppSettings();
+  openSheet("sheet-settings");
+}
+function setToggleHtml(key,on,label,sub){
+  return `<div class="set-row"><span class="grow"><strong>${label}</strong><br><span class="small">${sub}</span></span>`
+    +`<button type="button" class="set-toggle${on?" on":""}" data-set-toggle="${key}" aria-pressed="${on}">${on?"On":"Off"}</button></div>`;
+}
+function renderAppSettings(){
+  const body=$("#settings-body");if(!body)return;
+  const shiftOn=!!alertShift.active&&alertShift.expires_at&&Date.now()<new Date(alertShift.expires_at).getTime();
+  const paused=shiftOn&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
+  const alertsText=shiftOn
+    ?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · shift until "+timeText(alertShift.expires_at)
+      :"Alerts ON until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+"). You can close the app.")
+    :"Alerts are off. Turn them on to stay reachable when RoadMate is closed.";
+  const navOpts=[
+    ["roadmate","RoadMate in-app","Turn-by-turn directions inside RoadMate"],
+    ["google","Google Maps","Directions button opens Google Maps"],
+    ["apple","Apple Maps","Directions button opens Apple Maps"]
+  ];
+  body.innerHTML=
+    `<div class="set-sec"><h3>Map style</h3><p class="small" style="margin:0">How RoadMate's own map looks.</p>`
+    +`<div class="map-style-grid" role="radiogroup" aria-label="Map style">`
+    +Object.keys(MAP_STYLES).map(k=>{
+      const st=MAP_STYLES[k],sel=mapStyle===k;
+      return `<button type="button" class="map-style-btn${sel?" sel":""}" data-map-style="${k}" role="radio" aria-checked="${sel}">`
+        +`<span class="ms-preview ms-${k}" aria-hidden="true"></span>`
+        +`<span class="ms-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 7"/></svg></span>`
+        +`<strong>${st.label}</strong><span class="small">${st.sub}</span></button>`;
+    }).join("")
+    +`</div></div>`
+    +`<div class="set-sec"><h3>Navigation app</h3><p class="small" style="margin:0">Which app opens when you tap the Directions button during a match. RoadMate turn-by-turn stays available either way.</p>`
+    +`<div class="nav-app-list" role="radiogroup" aria-label="Navigation app">`
+    +navOpts.map(([k,label,sub])=>{
+      const sel=navApp===k;
+      return `<button type="button" class="nav-app-btn${sel?" sel":""}" data-nav-app="${k}" role="radio" aria-checked="${sel}">`
+        +`<span class="radio" aria-hidden="true"></span><span class="grow"><strong>${label}</strong><span class="small">${sub}</span></span></button>`;
+    }).join("")
+    +`</div></div>`
+    +`<div class="set-sec"><h3>Driving</h3>`
+    +setToggleHtml("wakelock",wakeLockWanted,"Keep screen on","While you are online. Uses more battery.")
+    +`<div class="set-row"><span class="grow"><strong>Drivers near you</strong><br><span class="small">Show live drivers within this distance.</span></span>`
+    +`<select id="settings-radius" aria-label="Drivers near you radius">`
+    +[[2,"2 km"],[5,"5 km"],[10,"10 km"],[15,"15 km"],[999,"All drivers"]].map(([v,t])=>`<option value="${v}"${nearbyRadiusKm===v?" selected":""}>${t}</option>`).join("")
+    +`</select></div>`
+    +setToggleHtml("voice",voiceDefaultOn,"Voice guidance","Speak turn-by-turn directions when guidance starts.")
+    +`</div>`
+    +`<div class="set-sec"><h3>Alerts and sound</h3>`
+    +`<div class="set-row"><span class="grow"><strong>Alert shift</strong><br><span class="small">${esc(alertsText)}</span></span></div>`
+    +`<div class="set-actions">`
+    +`<button type="button" class="btn2" data-set-alerts>${shiftOn?"Turn off alerts":"Turn on alerts"}</button>`
+    +(shiftOn?`<button type="button" class="btn2" data-set-alerts-pause>${paused?"Resume alerts":"Pause alerts 1 hour"}</button>`:"")
+    +(shiftOn?`<button type="button" class="btn2" data-set-alerts-test>Send test notification</button>`:"")
+    +`</div>`
+    +setToggleHtml("sound",soundOn,"Alert sound","Offer chime and GO LIVE tone. Vibration stays on either way.")
+    +`<div class="set-actions"><button type="button" class="btn2" data-set-sound-test>Test sound</button></div>`
+    +`</div>`
+    +`<p class="small" style="margin:18px 0 0;text-align:center">RoadMate ${APP_VERSION} · settings are saved on this phone</p>`;
+
+  body.querySelectorAll("[data-map-style]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();
+    applyMapStyle(b.dataset.mapStyle,true);
+    const sel=body.querySelector(`[data-map-style="${mapStyle}"]`);if(sel)sel.focus();
+  }));
+  body.querySelectorAll("[data-nav-app]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();
+    navApp=b.dataset.navApp;
+    try{localStorage.setItem("rm_nav_app",navApp);}catch(err){}
+    const btn=$("#btn-directions");
+    if(btn&&otherPos){btn.href=directionsUrl(otherPos[0],otherPos[1]);btn.textContent=directionsLabel();}
+    renderAppSettings();
+    const sel=body.querySelector(`[data-nav-app="${navApp}"]`);if(sel)sel.focus();
+    toast(navApp==="roadmate"?"Navigation: RoadMate in-app":navApp==="google"?"Navigation: Google Maps":"Navigation: Apple Maps");
+  }));
+  body.querySelectorAll("[data-set-toggle]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();
+    const key=b.dataset.setToggle;
+    if(key==="wakelock"){
+      wakeLockWanted=!wakeLockWanted;wakeLockFailed=false;
+      try{localStorage.setItem("rm_wakelock",wakeLockWanted?"1":"0");}catch(err){}
+      syncWakeLock();renderLiveStatus();
+      toast(wakeLockWanted?"Screen will stay on while you're online. Uses more battery.":"Screen can sleep again. Alerts still reach you if on.");
+    }else if(key==="sound"){
+      soundOn=!soundOn;
+      try{localStorage.setItem("rm_sound",soundOn?"1":"0");}catch(err){}
+      updateSoundPill();
+      toast(soundOn?"Alert sound on.":"Alert sound off. Vibration stays on.");
+    }else if(key==="voice"){
+      voiceDefaultOn=!voiceDefaultOn;
+      try{localStorage.setItem("rm_voice_default",voiceDefaultOn?"1":"0");}catch(err){}
+      if(guidanceOn){voiceOn=voiceDefaultOn;if(!voiceOn){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(err){}}spokenNavKeys.clear();updateNavGuidance();}
+      toast(voiceDefaultOn?"Voice guidance on.":"Voice guidance off. Directions still show on screen.");
+    }
+    renderAppSettings();
+    const sel=body.querySelector(`[data-set-toggle="${key}"]`);if(sel)sel.focus();
+  }));
+  const radius=body.querySelector("#settings-radius");
+  if(radius)radius.addEventListener("change",()=>{
+    nearbyRadiusKm=Number(radius.value);
+    try{localStorage.setItem("rm_radius",String(nearbyRadiusKm));}catch(err){}
+    const drawerSel=$("#radius-sel");if(drawerSel)drawerSel.value=String(nearbyRadiusKm);
+    if(live)renderNearby(nearbyRadiusKm).catch(()=>{});
+    toast(nearbyRadiusKm===999?"Showing all live drivers.":"Showing drivers within "+nearbyRadiusKm+" km.");
+  });
+  const alertsBtn=body.querySelector("[data-set-alerts]");
+  if(alertsBtn)alertsBtn.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(alertShift.active)disableAlerts(false);else enableAlerts();
+  });
+  const pauseBtn=body.querySelector("[data-set-alerts-pause]");
+  if(pauseBtn)pauseBtn.addEventListener("click",e=>{e.stopPropagation();const b=$("#btn-alerts-pause");if(b)b.click();});
+  const testBtn=body.querySelector("[data-set-alerts-test]");
+  if(testBtn)testBtn.addEventListener("click",e=>{e.stopPropagation();const b=$("#btn-alerts-test");if(b)b.click();});
+  const soundTest=body.querySelector("[data-set-sound-test]");
+  if(soundTest)soundTest.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(!soundOn){toast("Alert sound is off. Turn it on above first.");return;}
+    primeLiveAudio();beep();toast("That is the offer alert sound.");
+  });
+}
+$("#drawer-settings").addEventListener("click",e=>{e.stopPropagation();openAppSettings();});
+renderAppSettings();
 
 /* ---------- Help History ---------- */
 async function loadHistory(){
@@ -2099,6 +2316,7 @@ function beep(){
   // decay so it carries without sounding harsh. Loops with a pause until
   // the offer is accepted, declined, or the driver goes offline.
   if(navigator.vibrate)navigator.vibrate([250,100,250]);
+  if(!soundOn)return; /* v38: sound off in App Settings — vibration only */
   try{
     unlockAudio();if(!audioCtx){updateSoundPill();return;}
     if(audioCtx.state!=="running"){
@@ -2310,7 +2528,7 @@ function showActive(){
        <p class="small" id="live-loc-line" style="margin-top:6px"></p>
        ${iAmHelper?`<div id="nav-steps"></div>
        <div class="nav-guidance-row"><button class="btn" id="btn-start-guidance" type="button">Start guidance</button><button class="btn2" id="btn-mute-guidance" type="button" disabled>Voice off</button></div>
-       <a class="btn2" id="btn-directions" href="${r.exact_lat?directionsUrl(r.exact_lat,r.exact_lng):"#"}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">➤ Open in Apple / Google Maps instead</a>`:""}
+       <a class="btn2" id="btn-directions" href="${r.exact_lat?directionsUrl(r.exact_lat,r.exact_lng):"#"}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">${directionsLabel()}</a>`:""}
        <button class="btn2" id="btn-share-trip" type="button" style="margin-top:10px">Share my trip</button>
        <button class="btn2 hidden" id="btn-stop-share-trip" type="button" style="margin-top:10px;color:var(--red);border-color:rgba(225,25,0,.35)">Stop sharing my trip</button>
        <p class="small">Share my trip sends a link that shows only your live location, only while this request is accepted. It stops by itself when the request ends.</p>
@@ -3401,6 +3619,7 @@ function renderAlerts(){
   const paused=on&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
   pz.classList.toggle("hidden",!on);
   pz.textContent=paused?"Resume alerts":"Pause alerts 1 hour";
+  if(typeof renderAppSettings==="function")renderAppSettings();
   st.textContent=!on?(granted?"Alerts are off. One tap keeps you reachable for an 8-hour shift, app closed.":"Alerts are off.")
     :paused?"Alerts paused until "+timeText(alertShift.paused_until)+". Shift stays on until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+")."
     :"Alerts are ON until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+"). You can close the app.";
@@ -3765,7 +3984,7 @@ async function pollTripShare(token){
   if(!tripMap&&typeof L!=="undefined"){
     tripMap=L.map("trip-map",{zoomControl:false,attributionControl:true}).setView(pos,15);
     tripMap.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(tripMap);
+    tripBaseLayer=tileLayerFor(mapStyle).addTo(tripMap);
   }
   if(tripMap){
     const icon=L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],
