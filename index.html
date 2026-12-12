@@ -46,8 +46,8 @@ body.map-full main{padding:0;max-width:none}
 body.map-full #view-home{padding:0;gap:0;height:100dvh}
 body.map-full #view-home .plain{display:none}
 body.map-full #map{height:100dvh;min-height:0;border:0;border-radius:0}
-.leaflet-tile-pane{filter:saturate(.82) brightness(1.04) contrast(.94)}
-.leaflet-control-attribution{font-size:9px!important;background:rgba(255,255,255,.65)!important;color:#777!important;padding:1px 5px!important}
+.leaflet-tile-pane{filter:none}
+.leaflet-control-attribution{font-size:8px!important;line-height:1.3;background:rgba(255,255,255,.55)!important;color:#8a8a8a!important;padding:0 4px!important}
 .leaflet-control-attribution a{color:#777!important}
 #btn-menu,#btn-offers-map,#btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-top));z-index:900;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 #btn-menu{display:none;left:14px;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;align-items:center;justify-content:center;padding:0}
@@ -360,6 +360,7 @@ async function loadProfile(){
 async function enterApp(){
   await loadProfile();
   show("home"); initMap(); startWatching();
+  activeRequest=null;setNeedHelpButton();
   await restoreActiveRequest();
   if(localStorage.getItem("rm_live")==="1")await setLive(true,true);
   startPolling();
@@ -429,7 +430,9 @@ function carSvg(){return '<svg viewBox="0 0 24 24" fill="none" stroke="#1d2624" 
 function initMap(){
   if(map||typeof L==="undefined")return;
   map=L.map("map",{zoomControl:false,attributionControl:true}).setView(myPos||HALIFAX,13);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+  map.attributionControl.setPrefix(false); // no "Leaflet" prefix / flag
+  // CARTO Voyager: clean pale basemap, no API key/watermark. OSM + CARTO credit is licence-required, kept minimal.
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:20,subdomains:"abcd",attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
   let downAt=null;
   map.on("mousedown touchstart",e=>{downAt=e.containerPoint||null;});
   map.on("click",e=>{
@@ -677,15 +680,32 @@ $("#btn-send-help").addEventListener("click",async()=>{
   activeRequest=data;iAmHelper=false;otherProfile=null;
   closeSheets();showActive();startChatPolling();
 });
+function requestIsDead(r){
+  if(!r)return true;
+  if(isClosedLocally(r.id))return true;
+  if(!["open","accepted"].includes(r.status))return true;
+  const t=new Date(r.created_at).getTime();
+  return !isNaN(t)&&Date.now()-t>30*60*1000;
+}
+function clearActiveRequest(){
+  activeRequest=null;otherProfile=null;iAmHelper=false;unread=0;
+  clearInterval(chatTimer);stopSound();
+  if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;}
+  const cb=$("#chat-box");if(cb)cb.classList.add("hidden");
+  closeSheets();setNeedHelpButton();setMyMarker();
+}
 function setNeedHelpButton(){
   const b=$("#btn-need-help");
   b.classList.remove("searching","matched");
-  if(!activeRequest){b.textContent="I need help";return;}
+  if(!activeRequest||requestIsDead(activeRequest)){
+    if(activeRequest)activeRequest=null;
+    b.textContent="I need help";return;
+  }
   if(activeRequest.status==="accepted"){b.classList.add("matched");b.textContent=iAmHelper?"Helping now":"Help is on the way";}
   else{b.classList.add("searching");b.innerHTML='<span class="spin"></span>Finding helper';}
 }
 function showActive(){
-  if(!activeRequest)return;
+  if(!activeRequest||requestIsDead(activeRequest)){clearActiveRequest();return;}
   setNeedHelpButton();setMyMarker();
   const r=activeRequest;
   $("#update-offer").value=r.offer_amount??20;
@@ -744,29 +764,41 @@ function rememberClosed(id){
 function isClosedLocally(id){
   try{return JSON.parse(localStorage.getItem("rm_closed_ids")||"[]").includes(id);}catch(e){return false;}
 }
+async function pushCloseToDb(id,status){
+  let res=await sb.from("help_requests")
+    .update({status,closed_at:new Date().toISOString()}).eq("id",id).select().single();
+  if(res.error&&/closed_at/i.test(res.error.message||"")){
+    res=await sb.from("help_requests").update({status}).eq("id",id).select().single();
+  }
+  return !res.error&&res.data&&res.data.status===status;
+}
+function queuePendingClose(id,status){
+  try{
+    const a=JSON.parse(localStorage.getItem("rm_pending_closes")||"[]").filter(x=>x.id!==id);
+    a.push({id,status});
+    localStorage.setItem("rm_pending_closes",JSON.stringify(a.slice(-20)));
+  }catch(e){}
+}
+async function retryPendingCloses(){
+  let a=[];try{a=JSON.parse(localStorage.getItem("rm_pending_closes")||"[]");}catch(e){}
+  if(!a.length||!sb)return;
+  const left=[];
+  for(const x of a){ if(!(await pushCloseToDb(x.id,x.status).catch(()=>false)))left.push(x); }
+  try{localStorage.setItem("rm_pending_closes",JSON.stringify(left));}catch(e){}
+}
 async function closeRequest(status,msg){
   if(!activeRequest)return;
   if(!confirm(status==="resolved"?"Resolved? This ends the request.":"Cancel this request?"))return;
   const id=activeRequest.id;
-  const btn=status==="resolved"?$("#btn-resolved"):$("#btn-cancel-request");
-  if(btn){btn.disabled=true;btn.textContent=status==="resolved"?"Resolving…":"Cancelling…";}
-  let res=await sb.from("help_requests")
-    .update({status,closed_at:new Date().toISOString()}).eq("id",id).select().single();
-  if(res.error&&/closed_at/i.test(res.error.message||"")){
-    // Live DB may lack closed_at; status alone is what matters.
-    res=await sb.from("help_requests").update({status}).eq("id",id).select().single();
-  }
-  if(btn){btn.disabled=false;btn.textContent=status==="resolved"?"Resolved — thank you":"Cancel request";}
-  if(res.error||!res.data||res.data.status!==status){
-    toast("Could not close request"+(res.error?": "+res.error.message:". Please try again."));
-    return;
-  }
+  // Close locally FIRST: spinner stops now and this request can never
+  // resurrect on refresh, even if the DB update fails or lags.
   rememberClosed(id);
-  activeRequest=null;otherProfile=null;iAmHelper=false;unread=0;renderedMsgs.clear();
-  clearInterval(chatTimer);stopSound();
-  if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;}
-  $("#chat-box").classList.add("hidden");$("#chat-list").innerHTML="";
-  closeSheets();setNeedHelpButton();setMyMarker();toast(msg);pollAll();
+  renderedMsgs.clear();$("#chat-list").innerHTML="";
+  clearActiveRequest();
+  toast(msg);
+  const ok=await pushCloseToDb(id,status).catch(()=>false);
+  if(!ok)queuePendingClose(id,status); // retried on load/poll; stays hidden locally meanwhile
+  pollAll();
 }
 $("#btn-cancel-request").addEventListener("click",()=>closeRequest("cancelled","Request cancelled."));
 $("#btn-resolved").addEventListener("click",()=>closeRequest("resolved","Resolved — thank you."));
@@ -815,6 +847,7 @@ function startChatPolling(){
 
 /* ---------- Polling / restore ---------- */
 async function pollActive(){
+  if(activeRequest&&isClosedLocally(activeRequest.id)){clearActiveRequest();retryPendingCloses();return;}
   if(!activeRequest||!sb)return;
   const reqId=activeRequest.id;
   const {data}=await sb.from("help_requests").select("*").eq("id",reqId).maybeSingle();
@@ -830,7 +863,9 @@ async function pollActive(){
   }else setNeedHelpButton();
 }
 async function restoreActiveRequest(){
+  setNeedHelpButton(); // default red "I need help" until a genuinely live request is proven
   if(!sb||!user)return;
+  await retryPendingCloses();
   const cutoff=new Date(Date.now()-30*60*1000).toISOString();
   const {data}=await sb.from("help_requests").select("*")
     .or(`requester_id.eq.${user.id},helper_id.eq.${user.id}`)
