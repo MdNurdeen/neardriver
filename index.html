@@ -148,7 +148,7 @@ body{background:#1e2524}.card{background:#26302e!important}header{background:rgb
 body{background:#151a19}.card{background:#1e2524!important}header{background:rgba(21,26,25,.94)!important}
 body.map-full #view-home,body.is-live #view-home{gap:0;padding:0}
 body.map-full #view-home #map,body.is-live #view-home #map{margin:0!important;border:0!important;border-radius:0!important}
-.leaflet-bottom.leaflet-right{bottom:calc(96px + env(safe-area-inset-bottom))!important;right:14px!important}
+.leaflet-bottom.leaflet-right{bottom:calc(118px + env(safe-area-inset-bottom))!important;right:14px!important}
 #sheet-active .btn{flex:1 1 0!important;min-width:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body{background:#f6f7f5!important;color:#1d2624}.card{background:#fff!important;border-color:#dbe0dd!important}header{background:rgba(246,247,245,.94)!important;color:#1d2624}
 .sheet{background:#fff!important;color:#1d2624}input,select,textarea{background:#fff!important;color:#1d2624!important;border-color:#dbe0dd!important}
@@ -182,7 +182,7 @@ body{background:#f6f7f5!important;color:#1d2624}.card{background:#fff!important;
 <main>
   <!-- SETUP -->
   <section id="view-setup" class="card hidden">
-    <h2 style="margin:0">Join as a driver</h2>
+    <h2 style="margin:0">Join RoadMate</h2>
     <p class="small">Registered drivers can see nearby locations and answer help requests. Your exact location is never shown on the map — only a nearby location, and only while you are set to “Available to help.”</p>
     <label>Your first name<input type="text" id="f-name" placeholder="e.g. Noor" autocomplete="given-name"></label>
     <label>You drive for
@@ -494,9 +494,9 @@ $("#btn-join").addEventListener("click",async()=>{
   if(!name){ toast("Please enter your first name."); return; }
   const email=$("#f-email").value.trim(), pass=$("#f-pass").value;
   profile={name,platform:$("#f-platform").value,vehicle:$("#f-vehicle").value.trim()||"Vehicle not added",offers:[...myOffers],joined:new Date().toISOString()};
-  if(sb && email && pass){
+  if(!email||!pass){ toast("Email and password are required to join RoadMate."); return; } if(sb){
     toast("Joining NearDriver…");
-    let {data,error}=await sb.auth.signUp({email,password:pass});
+    let {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.href}}); if(!error && !data.session){ toast("Check your email and tap the verification link, then sign in to join RoadMate."); return; }
     if(error || !data.session){
       const r=await sb.auth.signInWithPassword({email,password:pass});
       data=r.data; error=r.error;
@@ -506,7 +506,7 @@ $("#btn-join").addEventListener("click",async()=>{
     const {error:pe}=await sb.from("profiles").upsert({id:sbUser.id,first_name:name,platform:profile.platform,vehicle:profile.vehicle,help_offered:profile.offers});
     if(pe){ toast("Profile save failed: "+pe.message); return; }
     profile.guest=false;
-  } else if(email || pass){ toast("Enter both email and password to join live, or leave both blank for guest demo."); return; }
+  }
   localStorage.setItem("nd_profile",JSON.stringify(profile));
   show("home"); initMap(); setMyMarker(); startWatching();
 if(sb){ sb.auth.getSession().then(async({data})=>{
@@ -777,6 +777,21 @@ $("#drawer-map").addEventListener("click",()=>{document.body.classList.remove("m
 $("#drawer-exit").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");setTimeout(()=>{if(map)map.invalidateSize();},380);});
 $("#drawer-profile").addEventListener("click",()=>{document.body.classList.remove("map-full");$("#drawer").classList.add("hidden");document.querySelector('[data-nav="profile"]')?.click();});
 $("#drawer-drivers").addEventListener("click",()=>{$("#drawer-body").classList.toggle("hidden");});
+
+// Registration in steps
+(function(){const sec=document.getElementById("view-setup"); if(!sec) return;
+const labels=[...sec.querySelectorAll("label")]; const offers=document.getElementById("my-offers");
+const groups=[[labels[0],labels[1],labels[2]],[labels[3],offers],[labels[4],labels[5]]];
+const titles=["Your details","Help you can offer","Email and password"];
+let step=0; const head=document.createElement("div"); head.className="small"; head.style.cssText="letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin:12px 0 4px"; sec.insertBefore(head,labels[0]);
+const nav=document.createElement("div"); nav.style.cssText="display:flex;gap:10px;margin-top:16px";
+const back=document.createElement("button"); back.className="btn2"; back.textContent="Back";
+const next=document.createElement("button"); next.className="btn"; next.style.cssText="background:#b6e62e;color:#000"; next.textContent="Next";
+nav.append(back,next); const join=document.getElementById("btn-join"); join.parentNode.insertBefore(nav,join);
+function render(){head.textContent="Step "+(step+1)+" of 3 — "+titles[step]; groups.forEach((g,i)=>g.forEach(el=>el.style.display=i===step?"":"none")); back.style.display=step?"":"none"; next.style.display=step<2?"":"none"; join.style.display=step===2?"":"none";}
+back.onclick=()=>{step=Math.max(0,step-1);render()};
+next.onclick=()=>{if(step===0&&!document.getElementById("f-name").value.trim()){toast("Enter your first name.");return;} step=Math.min(2,step+1);render()};
+render();})();
 </script>
 </body>
 </html>
