@@ -62,7 +62,9 @@ body{
   -webkit-font-smoothing:antialiased;
   -webkit-tap-highlight-color:transparent;
 }
-button{font:inherit;border:0;cursor:pointer;font-weight:var(--btn-weight);color:inherit;background:none}
+button{font:inherit;border:0;cursor:pointer;font-weight:var(--btn-weight);color:inherit;background:none;box-shadow:none}
+/* v68 (Noor): no glow/shadow around ANY button, anywhere. */
+button,[role="button"],.emergency-call{box-shadow:none!important}
 button:active{transform:scale(.98)}
 button:disabled{opacity:.45;cursor:default}
 button:disabled:active{transform:none}
@@ -626,12 +628,13 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: side-view car + name, no photo pins (v67) ----------
+/* ---------- map pins: side-view car + name, no photo pins (v68) ----------
    Sleek longer/lower sedan, thin lime outline around body+tires
    together as one silhouette, simple solid wheels, name tight
-   under the car — YOU for own
-   pin, first name for other/matched drivers. An open help request
-   gets a red pulse around the car on everyone's map. Profile photos
+   under the car — YOU for own pin, first name for other/matched
+   drivers. An open help request pulses the OUTLINE ITSELF: the
+   lime outline turns red and thickens, then back — no rings,
+   waves or bubbles coming out of the car (Noor). Profile photos
    stay in header/cards/chat, never on the map. */
 .pin-wrap{width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .me-pin,.driver-pin{
@@ -641,7 +644,6 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 .me-pin svg,.driver-pin svg{
   width:56px;height:25px;display:block;margin:auto;position:relative;z-index:1;
-  filter:drop-shadow(0 2px 3px rgba(23,33,29,.35));
 }
 .driver-pin:after{
   content:"";position:absolute;right:1px;top:0;width:11px;height:11px;
@@ -649,16 +651,16 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   box-shadow:0 1px 4px rgba(23,33,29,.3);
 }
 .driver-pin.need:after{display:none}
-.pin-pulse,.pin-pulse::after{
-  content:"";position:absolute;left:50%;top:50%;width:62px;height:34px;
-  margin:-17px 0 0 -31px;border:2px solid rgba(217,35,35,.75);
-  border-radius:50%;pointer-events:none;z-index:0;
-  animation:pinpulse 1.6s ease-out infinite;
+/* v68: the lime silhouette outline itself pulses red (like the
+   profile pulse did) — colour + thickness only, nothing expands
+   out of the car. */
+.car-outline{stroke:#b6e62e;stroke-width:1.5}
+.me-pin.need .car-outline,.driver-pin.need .car-outline{
+  animation:caroutlinepulse 1.1s ease-in-out infinite;
 }
-.pin-pulse::after{left:0;top:0;margin:-2px;animation-delay:.8s}
-@keyframes pinpulse{
-  0%{transform:scale(.72);opacity:.9}
-  100%{transform:scale(1.28);opacity:0}
+@keyframes caroutlinepulse{
+  0%,100%{stroke:#b6e62e;stroke-width:1.5}
+  50%{stroke:#d92323;stroke-width:3}
 }
 .me-pin-label,.driver-pin-label{
   background:var(--dark);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.05em;line-height:1.3;
@@ -877,8 +879,9 @@ body:not(.map-full) #nav-banner{display:none!important}
   #online-sheet{transition:none}
   #nav-banner{transition:none}
   [data-refresh-app].refreshing svg{animation:none}
-  .live-status.on .dot,.pin-pulse,.pin-pulse::after,.call-avatar-wrap.ringing::before,
+  .live-status.on .dot,.call-avatar-wrap.ringing::before,
   .call-avatar-wrap.ringing::after,.call-rec .rec-dot,#btn-go-big::before,#btn-golive:not(.live)::before{animation:none}
+  .me-pin.need .car-outline,.driver-pin.need .car-outline{animation:none;stroke:#d92323;stroke-width:2.5}
   button:active,#btn-go-big:active,#btn-enable-sound:active{transform:none}
   #btn-go-big:active{transform:translateX(-50%)}
   #btn-enable-sound:active{transform:translateX(-50%)}
@@ -1346,7 +1349,7 @@ async function ensureSupabase(){
   })().finally(()=>{sbLoadPromise=null;});
   return sbLoadPromise;
 }
-const APP_VERSION="v67"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v68"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1370,6 +1373,7 @@ let wakeLockSentinel=null,wakeLockFailed=false,wakeLockWanted=localStorage.getIt
 let nearbyRadiusKm=[2,5,10,15,999].includes(Number(localStorage.getItem("rm_radius")))?Number(localStorage.getItem("rm_radius")):5,matchFittedFor=null,alertRenewedFor=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
+let offersPollSeq=0,offersLoadError="",ownOpenOffer=false; /* v68 offers visibility */
 let alertShift={active:false,expires_at:null,paused_until:null},alertAreaAt=0,pendingOffers=false,pendingNotifAction=null;
 let otherPos=null,otherPosAt=0,liveLocTimer=null,lastSentLocAt=0,lastSentLocPos=null,liveLocFor=null;
 /* v29 road route (OSRM, keyless) */
@@ -1405,19 +1409,19 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v67 map pins: longer, lower solid sedan, thin lime outline
+/* v68 map pins: longer, lower solid sedan, thin lime outline
    around body+tires as one silhouette, + name tight under it, no
    photo/round profile on the map (Noor). Own pin label YOU;
    nearby + matched helper pins show that driver's first name.
-   v58: an OPEN help request adds red pulse rings around the car
-   (own YOU pin, and the requester's pin on other drivers' maps)
-   so it is noticeable; rings stop once matched. Profile photos
-   remain in header, driver cards, offers, chat and call screens. */
+   An OPEN help request pulses the lime outline itself red (own
+   YOU pin, and the requester's pin on other drivers' maps) so it
+   is noticeable; the pulse stops once matched. No rings/bubbles.
+   Profile photos remain in header, cards, offers, chat, calls. */
 function driverPinHtml(p,name,need){
-  return `<div class="pin-wrap"><div class="driver-pin${need?" need":""}">${need?'<span class="pin-pulse" aria-hidden="true"></span>':""}${carSvg()}</div><div class="driver-pin-label">${esc(name||"Driver")}</div></div>`;
+  return `<div class="pin-wrap"><div class="driver-pin${need?" need":""}">${carSvg()}</div><div class="driver-pin-label">${esc(name||"Driver")}</div></div>`;
 }
 function mePinHtml(need){
-  return `<div class="pin-wrap"><div class="me-pin${need?" need":""}">${need?'<span class="pin-pulse" aria-hidden="true"></span>':""}${carSvg()}</div><div class="me-pin-label">YOU</div></div>`;
+  return `<div class="pin-wrap"><div class="me-pin${need?" need":""}">${carSvg()}</div><div class="me-pin-label">YOU</div></div>`;
 }
 function vehicleText(v){
   if(!v)return "";
@@ -2047,7 +2051,7 @@ function clearLocalAccountState(){
   live=false;liveSinceAt=0;lastPresenceAt=0;lastPresenceCell="";matchFittedFor=null;
   if(wakeLockSentinel){const wl=wakeLockSentinel;wakeLockSentinel=null;try{wl.release();}catch(e){}}
   try{drawDriverPins([]);}catch(e){}activeRequest=null;iAmHelper=false;otherProfile=null;
-  openOffers=[];incomingId=null;unread=0;lastMsgId=0;
+  openOffers=[];incomingId=null;unread=0;lastMsgId=0;offersPollSeq++;offersLoadError="";ownOpenOffer=false;
   chatMsgs=new Map();countedUnread=new Set();chatPollingFor=null;chatReadOnly=false;
   ignored=new Set();hiddenDrivers=new Set();myVehicle=null;matchedVehicle=null;
   pendingPhoto=undefined;alertShift={active:false,expires_at:null,paused_until:null};
@@ -2324,7 +2328,7 @@ function carSvg(){return '<svg viewBox="0 0 72 32" aria-hidden="true">'
   // single outside silhouette: over the roof/body, down the front,
   // around the bottom of each tire (r5.2 at cx17 / cx54.7, cy24.6),
   // so body+tires read as one outlined shape
-  +'<path d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4H59.9a5.2 5.2 0 0 1-10.4 0H22.2a5.2 5.2 0 0 1-10.4 0H3z" fill="none" stroke="#b6e62e" stroke-width="1.5" stroke-linejoin="round"/>'
+  +'<path class="car-outline" d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4H59.9a5.2 5.2 0 0 1-10.4 0H22.2a5.2 5.2 0 0 1-10.4 0H3z" fill="none" stroke="#b6e62e" stroke-width="1.5" stroke-linejoin="round"/>'
   +'</svg>';}
 function initMap(){
   if(map||typeof L==="undefined")return;
@@ -3194,16 +3198,49 @@ function updateOfferCounts(){
   });
 }
 async function pollOffers(){
-  if(!sb||!user||!offersReachable()){openOffers=[];updateOfferCounts();stopSound();return;}
-  const {data}=await sb.from("open_requests_approx").select("*").order("created_at",{ascending:false});
+  if(!sb||!user||!offersReachable()){offersPollSeq++;openOffers=[];ownOpenOffer=false;offersLoadError="";updateOfferCounts();stopSound();return;}
+  /* v68 (Noor: phone request not showing in the browser, other
+     account). Silent ways an offer used to vanish, all fixed:
+     1. Unknown browser location (GPS denied / no fix yet) made
+        km=999, so the live 25 km filter dropped EVERY offer.
+        Unknown distance now shows the offer ("nearby") instead
+        of hiding it; known distances keep 25 km live / 5 km shift.
+     2. Alert-shift-only drivers were help-type filtered in-app,
+        so e.g. a Flat tire request never showed to a profile
+        listing only General help. In-app Offers now shows every
+        type within radius (driver chooses); push targeting on
+        the server still matches help types.
+     3. A failed query silently cleared the list. Errors now keep
+        the previous offers and say so in the Offers sheet.
+     4. Overlapping polls could overwrite newer data with an older
+        response; a sequence token drops stale responses. */
+  const seq=++offersPollSeq;
+  let res;
+  try{res=await sb.from("open_requests_approx").select("*").order("created_at",{ascending:false});}
+  catch(e){res={data:null,error:e};}
+  if(seq!==offersPollSeq)return;
+  if(res.error){
+    offersLoadError="Offers could not load — check your connection. Retrying automatically…";
+    renderOffers();return;
+  }
+  offersLoadError="";
   const origin=myPos||alertShift.area||null;
-  openOffers=(data||[]).filter(o=>Date.now()-new Date(o.created_at).getTime()<30*60*1000)
-    .map(o=>({...o,km:distKm(origin,[o.approx_lat,o.approx_lng])}))
-    .filter(o=>live?o.km<=25:(!origin||o.km<=5)&&helpMatchesOffer(o.help_type))
-    .sort((a,b)=>a.km-b.km);
+  const rows=(res.data||[]).filter(o=>{
+    const t=new Date(o.created_at).getTime();
+    return isNaN(t)||Date.now()-t<30*60*1000;
+  });
+  ownOpenOffer=rows.some(o=>user&&o.requester_id===user.id);
+  openOffers=rows
+    .map(o=>{
+      const known=!!origin&&o.approx_lat!=null&&o.approx_lng!=null;
+      return {...o,_kmKnown:known,km:known?distKm(origin,[Number(o.approx_lat),Number(o.approx_lng)]):999};
+    })
+    .filter(o=>!o._kmKnown||(live?o.km<=25:o.km<=5))
+    .sort((a,b)=>(a._kmKnown===b._kmKnown?a.km-b.km:a._kmKnown?-1:1));
   const reqIds=[...new Set(openOffers.map(o=>o.requester_id))];
   if(reqIds.length){
     const {data:profs}=await sb.from("profiles").select("id,first_name,photo_data,rating").in("id",reqIds);
+    if(seq!==offersPollSeq)return;
     const byId={};(profs||[]).forEach(pr=>byId[pr.id]=pr);
     openOffers.forEach(o=>o._requester=byId[o.requester_id]||null);
   }
@@ -3223,15 +3260,17 @@ async function pollOffers(){
 }
 function renderOffers(){
   const el=$("#offers-list");if(!el)return;
-  if(!offersReachable()){el.innerHTML=`<p class="small">Go live, or turn on alerts, to see and accept offers near you.</p>`;return;}
+  if(!offersReachable()){el.innerHTML=`<p class="small">Go live, or turn on alerts, to see and accept offers near you. While you are offline with alerts off, nearby requests are not shown here.</p>`;return;}
   const rows=visibleOffers();
-  el.innerHTML=rows.length?rows.map(o=>{
+  const notes=(offersLoadError?`<p class="small">${esc(offersLoadError)}</p>`:"")
+    +(ownOpenOffer&&!rows.length?`<p class="small">Your own open request is not shown as an offer here — other drivers see it in their Offers.</p>`:"");
+  el.innerHTML=rows.length?notes+rows.map(o=>{
     const declined=ignored.has(o.id);
     return `<div class="driver">${avatarHtml(o._requester||{first_name:o.help_type})}<div class="grow"><strong>${o._requester?esc(o._requester.first_name)+" · ":""}${esc(o.help_type)}</strong> · offer $${esc(o.offer_amount??0)}${declined?` <span class="pill">Declined — still available</span>`:""}<div class="small">${kmText(o.km)}${o.note?" · "+esc(o.note):""}${declined?" · You can still accept it":""}</div></div>
      <button class="accept-btn" type="button" data-accept="${o.id}">Accept</button>
      ${declined?"":`<button class="ignore-btn" type="button" data-ignore="${o.id}">Decline</button>`}</div>`;
   }).join("")
-    :`<p class="small">No offers near you right now.</p>`;
+    :notes||`<p class="small">No offers near you right now.</p>`;
   el.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",()=>acceptOffer(b.dataset.accept)));
   el.querySelectorAll("[data-ignore]").forEach(b=>b.addEventListener("click",()=>ignoreOffer(b.dataset.ignore)));
 }
