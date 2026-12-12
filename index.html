@@ -846,6 +846,10 @@ const d=document.getElementById("drawer-drivers");if(d)d.onclick=()=>{document.g
 (function(){const b=document.createElement("button");b.id="btn-offers-map";b.textContent="Offers";b.style.cssText="position:fixed;left:64px;top:14px;z-index:900;background:#fff;border:1px solid #dbe0dd;border-radius:999px;padding:10px 16px;font-weight:800";document.body.appendChild(b);
 b.onclick=()=>{document.getElementById("btn-menu")?.click();setTimeout(()=>document.getElementById("drawer-offers")?.click(),100);};
 setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;b.textContent="Offers"+(n?" ("+n+")":"");},3000);})();
+
+// Stay live after refresh
+(function(){const t=document.getElementById("toggle-avail");if(t)t.addEventListener("change",()=>localStorage.setItem("nd_live",t.checked?"1":"0"));
+if(localStorage.getItem("nd_live")==="1")setTimeout(()=>{if(t&&!t.checked&&sbUser){t.checked=true;t.dispatchEvent(new Event("change"));}},1500);})();
 </script>
 </body>
 </html>
