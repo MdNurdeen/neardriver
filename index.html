@@ -571,11 +571,13 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: lime car + name, no photo pins (v52) ----------
-   Noor: map marker is a lime car, name under the car — YOU for own
-   pin, first name for other/matched drivers. Profile photos stay in
-   header/cards/chat, never on the map. Car box is 52x48 centred in
-   the 64px wrap; Leaflet anchor [32,24] is the car centre. */
+/* ---------- map pins: top-down car + name, no photo pins (v55) ----------
+   Noor: side-view lime car looked cartoonish — sleek top-down
+   navigation car instead: dark body, lime outline/details, name
+   under the car — YOU for own pin, first name for other/matched
+   drivers. Profile photos stay in header/cards/chat, never on
+   the map. Car box is 52x48 centred in the 64px wrap; Leaflet
+   anchor [32,24] is the car centre. */
 .pin-wrap{width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .me-pin,.driver-pin{
   position:relative;flex:none;width:52px;height:48px;
@@ -583,11 +585,11 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   background:transparent;border:0;box-shadow:none;
 }
 .me-pin svg,.driver-pin svg{
-  width:50px;height:34px;display:block;margin:auto;
+  width:30px;height:44px;display:block;margin:auto;
   filter:drop-shadow(0 2px 3px rgba(23,33,29,.35));
 }
 .driver-pin:after{
-  content:"";position:absolute;right:0;top:2px;width:11px;height:11px;
+  content:"";position:absolute;right:7px;top:0;width:11px;height:11px;
   border-radius:50%;background:var(--green);border:2px solid #fff;z-index:2;
   box-shadow:0 1px 4px rgba(23,33,29,.3);
 }
@@ -1226,7 +1228,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v54"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v55"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1285,10 +1287,10 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v52 map pins: lime car + name under it, no photo/round profile on
-   the map (Noor). Own pin label YOU; nearby + matched helper pins
-   show that driver's first name. Profile photos remain in header,
-   driver cards, offers, chat and call screens via avatarHtml. */
+/* v55 map pins: sleek top-down car + name under it, no photo/round
+   profile on the map (Noor). Own pin label YOU; nearby + matched
+   helper pins show that driver's first name. Profile photos remain
+   in header, driver cards, offers, chat and call screens. */
 function driverPinHtml(p,name){
   return `<div class="pin-wrap"><div class="driver-pin">${carSvg()}</div><div class="driver-pin-label">${esc(name||"Driver")}</div></div>`;
 }
@@ -2123,7 +2125,22 @@ function renderShareTripButtons(){
 }
 
 /* ---------- Map ---------- */
-function carSvg(){return '<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 21c0-2 1.2-3.2 3.4-3.8l4.1-1L16 9.6c.8-1.6 2-2.4 3.8-2.4h7c1.7 0 3 .7 4 2.1l3.2 4.5 5.7 1.7c2 .6 3.3 2 3.3 4.1v3.9h-4.2a5.4 5.4 0 0 0-10.6 0H19.8a5.4 5.4 0 0 0-10.6 0H5z" fill="#b6e62e" stroke="#1e2a26" stroke-width="2" stroke-linejoin="round"/><path d="M17.8 14.6l2.3-4.4h3.4v4.4zM25.6 10.2h1.7c.9 0 1.6.4 2.2 1.2l2.3 3.2h-6.2z" fill="#1e2a26"/><circle cx="14.5" cy="23.5" r="4.4" fill="#1e2a26"/><circle cx="14.5" cy="23.5" r="1.8" fill="#fff"/><circle cx="33.5" cy="23.5" r="4.4" fill="#1e2a26"/><circle cx="33.5" cy="23.5" r="1.8" fill="#fff"/><circle cx="41.6" cy="18.6" r="1.4" fill="#fff"/></svg>';}
+function carSvg(){return '<svg viewBox="0 0 36 52" aria-hidden="true">'
+  // top-down navigation car: dark body, lime outline, minimal glass
+  +'<path d="M12.5 3.5Q18 1.8 23.5 3.5L26.8 10.5Q28 13 28 17v20q0 7-3.2 10.2Q22.6 49.5 18 49.5t-6.8-2.3Q8 44 8 37V17q0-4 1.2-6.5z" fill="#1e2a26" stroke="#b6e62e" stroke-width="1.8" stroke-linejoin="round"/>'
+  // windshield + rear glass (muted, no cartoon windows)
+  +'<path d="M11.6 15.2Q18 12.8 24.4 15.2L23.4 20H12.6z" fill="#a8c3b4" opacity=".9"/>'
+  +'<path d="M12.8 36.4h10.4l1 4.2Q18 42.4 11.8 40.6z" fill="#a8c3b4" opacity=".55"/>'
+  // roof panel
+  +'<rect x="11.8" y="21.4" width="12.4" height="13.6" rx="3.2" fill="#2b3d35" stroke="rgba(182,230,46,.4)" stroke-width="1"/>'
+  // mirrors
+  +'<rect x="5.2" y="16.4" width="3.4" height="2.2" rx="1.1" fill="#1e2a26" stroke="#b6e62e" stroke-width="1"/>'
+  +'<rect x="27.4" y="16.4" width="3.4" height="2.2" rx="1.1" fill="#1e2a26" stroke="#b6e62e" stroke-width="1"/>'
+  // headlights / taillights
+  +'<path d="M10.6 6.4q1.8-.8 3.4-.4" fill="none" stroke="#e6ffb0" stroke-width="1.7" stroke-linecap="round"/>'
+  +'<path d="M25.4 6.4q-1.8-.8-3.4-.4" fill="none" stroke="#e6ffb0" stroke-width="1.7" stroke-linecap="round"/>'
+  +'<path d="M10.8 46.8q1.7.7 3.2.4M25.2 46.8q-1.7.7-3.2.4" fill="none" stroke="#e0483e" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>'
+  +'</svg>';}
 function initMap(){
   if(map||typeof L==="undefined")return;
   map=L.map("map",{zoomControl:false,attributionControl:true}).setView(myPos||HALIFAX,13);
