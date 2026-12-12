@@ -20,6 +20,7 @@ header{position:relative;z-index:30;display:flex;align-items:center;gap:10px;pad
 .logo{width:40px;height:40px;flex:none}
 h1{font-size:20px;margin:0;letter-spacing:-.3px}
 .sub{color:var(--muted);font-size:13px}
+.app-version{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:5px;vertical-align:2px}
 header>div{min-width:0}
 h1,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #btn-profile-icon{margin-left:auto;width:48px;height:48px;flex:none;border-radius:50%;background:var(--dark);color:var(--lemon);font-size:17px;font-weight:900;display:grid;place-items:center}
@@ -199,7 +200,7 @@ body.map-full #btn-recenter{display:flex}
 <body>
 <header>
   <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#26302e"/><path d="M256 452S104 322 104 196a152 152 0 1 1 304 0C408 322 256 452 256 452z" fill="#b6e62e"/><circle cx="256" cy="196" r="86" fill="#26302e"/><path d="M196 252l28-62c3-7 10-12 18-12h28c8 0 15 5 18 12l28 62h14v34h-28v-16H212v16h-28v-34h12zm34-14h52l-18-42h-16l-18 42z" fill="#fff"/><circle cx="222" cy="262" r="11" fill="#b6e62e"/><circle cx="290" cy="262" r="11" fill="#b6e62e"/></svg>
-  <div><h1>RoadMate</h1><div class="sub">Drivers helping drivers</div></div>
+  <div><h1>RoadMate<span class="app-version"></span></h1><div class="sub">Drivers helping drivers</div></div>
   <button id="btn-need-help" class="hidden" type="button">I need help</button>
   <button id="btn-profile-icon" class="hidden" type="button" aria-label="My profile">?</button>
 </header>
@@ -210,7 +211,7 @@ body.map-full #btn-recenter{display:flex}
 <button id="btn-recenter" type="button" aria-label="Bring map back to me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button>
 <div id="scrim" class="hidden"></div>
 <div id="drawer" class="hidden">
-  <div class="drawer-head"><strong>RoadMate</strong><button id="btn-drawer-close" type="button" aria-label="Close menu">✕</button></div>
+  <div class="drawer-head"><strong>RoadMate<span class="app-version"></span></strong><button id="btn-drawer-close" type="button" aria-label="Close menu">✕</button></div>
   <div class="account-email" id="drawer-email"></div>
   <button class="drawer-item" id="drawer-home" type="button">Home</button>
   <button class="drawer-item" id="drawer-drivers" type="button">Drivers near you</button>
@@ -223,7 +224,7 @@ body.map-full #btn-recenter{display:flex}
 <main>
   <section id="view-auth" class="card">
     <div id="auth-login">
-      <h2 style="margin:0">Login</h2>
+      <h2 style="margin:0">Login<span class="app-version"></span></h2>
       <p class="small">Registered drivers can see nearby drivers and answer help requests. Only your nearby area is shown, and only while you are live.</p>
       <label>Email<input type="email" id="login-email" autocomplete="email" placeholder="you@example.com"></label>
       <label>Password</label>
@@ -576,6 +577,8 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const APP_VERSION="v26"; /* bump with sw.js CACHE every publish */
+$$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
 const OFFER_TYPES=["General help","Jump start","Booster cables","Booster pack","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help"];
