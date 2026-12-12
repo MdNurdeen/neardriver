@@ -511,7 +511,7 @@ function showExactPair(d){
   if(!map) return;
   const base=basePos(); let hp=[base[0]+d.dLat, base[1]+d.dLng];
   exactLayers.forEach(l=>map.removeLayer(l)); exactLayers=[];
-  const helperPin=L.marker(hp).addTo(map).bindPopup(`${d.name} — exact location (shared with you only)`);
+  const helperPin=L.marker(hp,{icon:L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:'<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:#06c167;box-shadow:0 0 0 4px rgba(6,193,103,.35)">🚗</div><div class="driver-pin-label" style="background:#06c167">HELPER</div></div>'})}).addTo(map).bindPopup(`${d.name} — exact location (shared with you only)`);
   const line=L.polyline([hp,base],{color:"#2ecc71",weight:4,dashArray:"8 8"}).addTo(map);
   exactLayers=[helperPin,line];
   map.fitBounds([hp,base],{padding:[50,50]});
@@ -550,6 +550,7 @@ function endRequest(msg){
   closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
 }
 $("#btn-close-active").addEventListener("click",closeSheets);
+document.addEventListener("click",e=>{ const sh=$("#sheet-active"); if(!sh.classList.contains("hidden") && !sh.contains(e.target) && e.target.id!=="btn-send-help") closeSheets(); });
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
 $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
 
@@ -616,7 +617,7 @@ async function sendLiveRequest(){
 function showExactAt(pos,name){
   if(!map) return;
   exactLayers.forEach(l=>map.removeLayer(l)); exactLayers=[];
-  const pin=L.marker(pos).addTo(map).bindPopup(name+" — exact location (shared with you only)");
+  const pin=L.marker(pos,{icon:L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:'<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:#06c167;box-shadow:0 0 0 4px rgba(6,193,103,.35)">🚗</div><div class="driver-pin-label" style="background:#06c167">HELPER</div></div>'})}).addTo(map).bindPopup(name+" — exact location (shared with you only)");
   const line=L.polyline([pos,basePos()],{color:"#2ecc71",weight:4,dashArray:"8 8"}).addTo(map);
   exactLayers=[pin,line]; map.fitBounds([pos,basePos()],{padding:[50,50]});
 }
