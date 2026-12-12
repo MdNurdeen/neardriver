@@ -196,7 +196,7 @@ html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box;min-width:0}
     <label>Email<input type="email" id="f-email" placeholder="you@example.com" autocomplete="email"></label>
     <label>Password<input type="password" id="f-pass" placeholder="At least 6 characters" autocomplete="current-password"></label>
     <div style="height:14px"></div>
-    <button class="btn" id="btn-join">Join RoadMate</button>
+    <button class="btn" id="btn-join" style="background:#b6e62e;color:#000;font-weight:800">Join RoadMate</button>
     <p class="small">New here? Join creates your account instantly. Already joined? Same email + password signs you back in. Driver proof verification is checked by admin later for the verified badge.</p>
   </section>
 
@@ -498,7 +498,7 @@ $("#btn-join").addEventListener("click",async()=>{
   profile={name,platform:$("#f-platform").value,vehicle:$("#f-vehicle").value.trim()||"Vehicle not added",offers:[...myOffers],joined:new Date().toISOString()};
   if(!email||!pass){ toast("Email and password are required to join RoadMate."); return; } if(sb){
     toast("Joining NearDriver…");
-    let {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.href}}); if(!error && !data.session){ toast("Check your email and tap the verification link, then sign in to join RoadMate."); return; }
+    let {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.href}}); if(!error && !data.session){ const r=await sb.auth.signInWithPassword({email,password:pass}); if(r.error){ toast("Check your email and tap the verification link, then sign in to join RoadMate."); return; } data=r.data; error=null; }
     if(error || !data.session){
       const r=await sb.auth.signInWithPassword({email,password:pass});
       data=r.data; error=r.error;
