@@ -16,7 +16,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;b
 button{font:inherit;border:0;cursor:pointer;font-weight:700}
 .hidden{display:none!important}
 .small{font-size:13px;color:var(--muted);line-height:1.5}
-header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(246,247,245,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:relative;z-index:30;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
 .logo{width:40px;height:40px;flex:none}
 h1{font-size:20px;margin:0;letter-spacing:-.3px}
 .sub{color:var(--muted);font-size:13px}
@@ -41,7 +41,8 @@ input,select,textarea{width:100%;margin-top:6px;padding:14px;border:1px solid va
 .plain{padding:2px 2px 0}
 .plain strong{font-size:16px}
 #map{height:46vh;min-height:300px;border-radius:20px;border:1px solid var(--line);z-index:1;overflow:hidden}
-body.map-full header{display:none}
+body.map-full header{display:contents}
+body.map-full header>*:not(#btn-need-help){display:none!important}
 body.map-full main{padding:0;max-width:none}
 body.map-full #view-home{padding:0;gap:0;height:100dvh}
 body.map-full #view-home .plain{display:none}
@@ -49,14 +50,18 @@ body.map-full #map{height:100dvh;min-height:0;border:0;border-radius:0}
 .leaflet-tile-pane{filter:none}
 .leaflet-control-attribution{font-size:8px!important;line-height:1.3;background:rgba(255,255,255,.55)!important;color:#8a8a8a!important;padding:0 4px!important}
 .leaflet-control-attribution a{color:#777!important}
-#btn-menu,#btn-offers-map,#btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-top));z-index:900;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+#btn-menu,#btn-offers-map{position:fixed;top:calc(12px + env(safe-area-inset-top));z-index:900;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 #btn-menu{display:none;left:14px;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;align-items:center;justify-content:center;padding:0}
 body.map-full #btn-menu{display:flex}
 #btn-offers-map{display:none;left:64px;height:42px;border-radius:999px;background:#fff;color:var(--ink);padding:0 16px;font-size:14px}
 body.map-full #btn-offers-map{display:block}
 .count{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:5px}
-#btn-need-help{right:66px;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 13px;font-size:13.5px;white-space:nowrap}
-body.map-full #btn-need-help{right:14px}
+/* Home: in-flow in the header beside the profile icon, scrolls away with the page.
+   Full-screen map only: fixed floating pill, top-right. */
+#btn-need-help{margin-left:auto;flex:none;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 13px;font-size:13.5px;white-space:nowrap}
+header #btn-need-help:not(.hidden)+#btn-profile-icon{margin-left:0}
+body.map-full #btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:900;margin-left:0;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+@media(max-width:420px){#btn-need-help{padding:0 10px;font-size:12.5px}}
 #btn-need-help.searching{background:var(--amber);color:#000}
 #btn-need-help.matched{background:var(--lemon);color:#000}
 .spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
@@ -118,11 +123,11 @@ body.map-full #btn-recenter{display:flex}
 <header>
   <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#26302e"/><path d="M256 452S104 322 104 196a152 152 0 1 1 304 0C408 322 256 452 256 452z" fill="#b6e62e"/><circle cx="256" cy="196" r="86" fill="#26302e"/><path d="M196 252l28-62c3-7 10-12 18-12h28c8 0 15 5 18 12l28 62h14v34h-28v-16H212v16h-28v-34h12zm34-14h52l-18-42h-16l-18 42z" fill="#fff"/><circle cx="222" cy="262" r="11" fill="#b6e62e"/><circle cx="290" cy="262" r="11" fill="#b6e62e"/></svg>
   <div><h1>RoadMate</h1><div class="sub">Drivers helping drivers</div></div>
+  <button id="btn-need-help" class="hidden" type="button">I need help</button>
   <button id="btn-profile-icon" class="hidden" type="button" aria-label="My profile">?</button>
 </header>
 <button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
-<button id="btn-need-help" class="hidden" type="button">I need help</button>
 <div id="golive-wrap"><button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button></div>
 <button id="btn-recenter" type="button" aria-label="Bring map back to me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button>
 <div id="scrim" class="hidden"></div>
