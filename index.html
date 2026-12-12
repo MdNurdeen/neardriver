@@ -85,6 +85,9 @@ main{padding:0 0 18px;max-width:640px}
 .card{border-radius:20px;margin:12px 14px 0;padding:18px;background:#141414}
 #view-home .card:first-of-type{margin-top:-22px;position:relative;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 button{border-radius:10px;padding:16px}
+@keyframes searchspin{to{--a:360deg}}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+#btn-need-help.searching{background:linear-gradient(#f5a623,#f5a623) padding-box,conic-gradient(from var(--a),#fff,#f5a623,#fff) border-box;border:2px solid transparent;color:#000;animation:searchspin 1.2s linear infinite}
 #btn-need-help{margin-left:auto;width:auto;font-size:13px;background:#e11900;color:#fff;padding:8px 12px;border-radius:999px;box-shadow:none;white-space:nowrap}
 .chip{border-radius:999px;background:#1f1f1f}
 .chip.sel{background:#fff;color:#000;outline:0}
@@ -530,7 +533,7 @@ $("#btn-back-step1").addEventListener("click",()=>{ $("#help-step2").classList.a
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
   const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
-  helpActive=true; $("#btn-need-help").textContent="Help requested"; $("#btn-need-help").style.background="#06c167"; $("#btn-need-help").style.color="#000"; $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
+  helpActive=true; $("#btn-need-help").textContent="Help requested"; $("#btn-need-help").classList.add("searching"); $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
   if(map && myPos && !helpPulse) helpPulse=L.marker(myPos,{interactive:false,icon:L.divIcon({className:"",iconSize:[70,70],iconAnchor:[35,57],html:'<div class="help-pulse"></div>'})}).addTo(map);
   openSheet("sheet-active");
   if(sb && sbUser){ sendLiveRequest(); return; }
@@ -544,7 +547,7 @@ $("#btn-send-help").addEventListener("click",async()=>{
     const offer=($("#help-offer").value||"20").replace(/[^0-9.]/g,"")||"20";
     const pool=DEMO_DRIVERS.filter(x=>(x.offers||[]).some(o=>selectedHelp.toLowerCase().includes(o.toLowerCase().split(" ")[0])||o.toLowerCase().includes(selectedHelp.toLowerCase().split(" ")[0])));
     const d=(pool.length?pool:DEMO_DRIVERS).map(x=>({...x,km:distKm(base,[base[0]+x.dLat,base[1]+x.dLng])})).sort((a,b)=>a.km-b.km)[0];
-    $("#active-title").textContent=`${d.name} accepted your $${offer} offer`;
+    $("#btn-need-help").classList.remove("searching"); $("#btn-need-help").style.background="#06c167"; $("#btn-need-help").style.color="#000"; $("#active-title").textContent=`${d.name} accepted your $${offer} offer`;
     $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away and driving toward you. You can now see each other's exact live location — only you two.`;
     showExactPair(d);
     $("#active-body").innerHTML=`<div class="driver" id="helper-row" style="cursor:pointer"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Accepted</span><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><button class="btn" id="btn-open-chat" style="width:auto;background:#06c167;color:#000;border-radius:999px;padding:11px 18px;font-weight:800" aria-label="Chat"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></button></div>`;
@@ -595,7 +598,7 @@ function endRequest(msg){
     sb.from("help_requests").update({status:st,closed_at:new Date().toISOString()}).eq("id",activeRequestId).then(()=>{});
     activeRequestId=null;
   }
-  if(helpPulse && map){ map.removeLayer(helpPulse); helpPulse=null; } helpActive=false; $("#btn-need-help").textContent="I need help"; $("#btn-need-help").style.background="#e11900"; $("#btn-need-help").style.color="#fff"; if(myMarker) myMarker.setIcon(myIcon("#1a73e8"));
+  if(helpPulse && map){ map.removeLayer(helpPulse); helpPulse=null; } helpActive=false; $("#btn-need-help").classList.remove("searching"); $("#btn-need-help").textContent="I need help"; $("#btn-need-help").style.background="#e11900"; $("#btn-need-help").style.color="#fff"; if(myMarker) myMarker.setIcon(myIcon("#1a73e8"));
   clearExactPair();
   closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
 }
