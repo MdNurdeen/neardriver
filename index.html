@@ -753,7 +753,7 @@ async function pollOpenRequests(){
     el.appendChild(b); box.appendChild(el);
   });
 }
-setInterval(()=>{ if(sbUser){ renderDrivers(); if(!activeRequestId) pollOpenRequests(); } },30000);
+setInterval(()=>{ if(sbUser){ renderDrivers(); if(!activeRequestId) pollOpenRequests(); } },5000); pollOpenRequests();
 
 // Nav
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
@@ -811,6 +811,10 @@ b.onclick=()=>{show("setup");const n=document.getElementById("f-name");if(n)n.va
 
 // Edit save without login
 (function(){const join=document.getElementById("btn-join");join.addEventListener("click",async e=>{if(!sbUser)return;e.stopImmediatePropagation();const nm=document.getElementById("f-name")?.value.trim();if(nm){profile.name=nm;profile.guest=false;localStorage.setItem("nd_profile",JSON.stringify(profile));await sb.from("profiles").upsert({id:sbUser.id,first_name:nm,platform:profile.platform||"",vehicle:profile.vehicle||"",help_offered:profile.offers||[]});}show("profile");toast("Profile saved.");},true);})();
+
+// Incoming auto + exit full
+(function(){const orig=window.pollOpenRequests;setInterval(async()=>{const b=document.querySelector("#open-requests button");if(b&&document.getElementById("sheet-incoming").classList.contains("hidden"))b.click();},6000);
+const ex=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Exit full"));if(ex)ex.onclick=()=>{document.body.classList.remove("map-full","is-live");};})();
 </script>
 </body>
 </html>
