@@ -202,9 +202,20 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
 <!-- NEED HELP SHEET -->
 <div id="sheet-help" class="sheet hidden">
   <button type="button" data-close aria-label="Close" style="float:right;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;border-radius:50%;border:0;background:#2a2a2a;color:#fff;font-size:18px;cursor:pointer">✕</button>
+  <div id="help-step1">
+  <div class="small" style="letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Step 1 of 2</div>
   <h2>What do you need?</h2>
-  <p class="small">No need to go live first. Nearby drivers who offer this help get your request and your offer. Exact locations are shared both ways only with the driver who accepts.</p>
   <div class="grid" id="help-types"></div>
+  <label id="other-wrap" class="hidden">Be specific<input type="text" id="help-other" placeholder="What do you need help with?"></label>
+  <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
+  <div style="height:14px"></div>
+  <button class="btn" id="btn-make-offer" style="background:#06c167;color:#000">Make an offer</button>
+  <div style="height:10px"></div>
+  <button class="btn2" data-close>Cancel</button>
+  </div>
+  <div id="help-step2" class="hidden">
+  <div class="small" style="letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Step 2 of 2</div>
+  <h2>Make an offer for the helper</h2>
   <div style="background:#141414;border:1px solid #2a2a2a;border-radius:20px;padding:18px;margin:14px 0;text-align:center">
     <div style="font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#9a9a9a;font-weight:700">You will pay the helper</div>
     <div style="display:flex;align-items:center;justify-content:center;margin-top:10px"><span style="font-size:40px;font-weight:800;color:#06c167">$</span><input type="text" inputmode="decimal" id="help-offer" value="20" placeholder="0" style="width:110px;font-size:40px;font-weight:800;text-align:left;color:#fff;background:transparent;border:0;margin:0;padding:0"></div>
@@ -215,11 +226,10 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
     </div>
     <div class="small" style="margin-top:10px">Tap an amount or type your own.</div>
   </div>
-  <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
-  <div style="height:14px"></div>
-  <button class="btn" id="btn-send-help">Send to nearby drivers</button>
+  <button class="btn" id="btn-send-help" style="background:#e11900;color:#fff">Request help</button>
   <div style="height:10px"></div>
-  <button class="btn2" data-close>Cancel</button>
+  <button class="btn2" id="btn-back-step1">Back</button>
+  </div>
 </div>
 
 <!-- ACTIVE REQUEST SHEET -->
@@ -494,7 +504,7 @@ $("#btn-install-help").addEventListener("click",()=>{
 const ht=$("#help-types");
 HELP_TYPES.forEach(t=>{
   const b=document.createElement("button");b.className="chip"+(t===selectedHelp?" sel":"");b.textContent=t;
-  b.addEventListener("click",()=>{selectedHelp=t;ht.querySelectorAll(".chip").forEach(c=>c.classList.toggle("sel",c===b));});
+  b.addEventListener("click",()=>{selectedHelp=t;ht.querySelectorAll(".chip").forEach(c=>c.classList.toggle("sel",c===b));$("#other-wrap").classList.toggle("hidden",t!=="Other");});
   ht.appendChild(b);
 });
 function openDriverCard(d){ $("#driver-card-body").innerHTML=`<div style="text-align:center"><div class="driver-pin" style="width:72px;height:72px;font-size:36px;margin:0 auto;background:#fff;border-color:#06c167">🚗</div><h2 style="margin:10px 0 4px">${d.name}</h2><p class="small">${d.platform||""} · ${d.vehicle||""}</p><p>★ ${d.rating||"New"} · ${d.helps||0} helps</p><p><b>Can help with</b><br>${(d.offers||[]).join(", ")||"General help"}</p><p class="small">Nearby location — exact shared after they accept your request.</p></div>`; openSheet("sheet-driver"); }
@@ -502,7 +512,9 @@ function openSheet(id){ ["sheet-help","sheet-active","sheet-incoming","sheet-dri
 function closeSheets(){ ["sheet-help","sheet-active","sheet-incoming","sheet-driver"].forEach(s=>$("#"+s).classList.add("hidden")); }
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 let helpActive=false;
-$("#btn-need-help").addEventListener("click",()=>openSheet(helpActive?"sheet-active":"sheet-help"));
+$("#btn-need-help").addEventListener("click",()=>{ if(!helpActive){ $("#help-step1").classList.remove("hidden"); $("#help-step2").classList.add("hidden"); } openSheet(helpActive?"sheet-active":"sheet-help"); });
+$("#btn-make-offer").addEventListener("click",()=>{ $("#help-step1").classList.add("hidden"); $("#help-step2").classList.remove("hidden"); });
+$("#btn-back-step1").addEventListener("click",()=>{ $("#help-step2").classList.add("hidden"); $("#help-step1").classList.remove("hidden"); });
 
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
@@ -638,7 +650,7 @@ async function sendLiveRequest(){
   $("#active-title").textContent="Finding a nearby driver…";
   $("#active-sub").textContent=`Request sent: ${selectedHelp} — your offer $${offer}. Nearby registered drivers can see it now.`;
   $("#active-body").innerHTML=""; $("#chat-box").classList.add("hidden"); $("#btn-resolved").classList.add("hidden"); $("#chat-list").innerHTML="";
-  const {data,error}=await sb.from("help_requests").insert({requester_id:sbUser.id,help_type:selectedHelp,offer_amount:offer,note:$("#help-note").value.trim()||null,exact_lat:pos[0],exact_lng:pos[1]}).select().single();
+  const {data,error}=await sb.from("help_requests").insert({requester_id:sbUser.id,help_type:selectedHelp,offer_amount:offer,note:((selectedHelp==="Other"&&$("#help-other").value.trim())?$("#help-other").value.trim()+" — ":"")+($("#help-note").value.trim()||"")||null,exact_lat:pos[0],exact_lng:pos[1]}).select().single();
   if(error){ $("#active-sub").textContent="Could not send: "+error.message; return; }
   activeRequestId=data.id; iAmHelper=false; startPolling();
 }
