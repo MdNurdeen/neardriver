@@ -206,7 +206,12 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
   <p class="small">No need to go live first. Nearby drivers who offer this help get your request and your offer. Exact locations are shared both ways only with the driver who accepts.</p>
   <div class="grid" id="help-types"></div>
   <label style="display:block;background:linear-gradient(135deg,#06c167,#04a857);border:0;border-radius:18px;padding:16px;box-sizing:border-box;max-width:100%;overflow:hidden;margin:14px 0;font-size:16px;font-weight:700;color:#000;box-shadow:0 8px 24px rgba(6,193,103,.35);text-align:center">You will pay the helper
-<span style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:28px;font-weight:800;color:#000">$</span><input type="text" inputmode="decimal" id="help-offer" value="20" style="width:110px;font-size:28px;font-weight:800;text-align:center;color:#000;background:#fff;margin:0"></span>
+<span style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+<button type="button" class="offer-chip" data-amt="10" style="background:#000;color:#fff;border-radius:999px;padding:10px 16px">$10</button>
+<button type="button" class="offer-chip" data-amt="20" style="background:#fff;color:#000;border-radius:999px;padding:10px 16px">$20</button>
+<button type="button" class="offer-chip" data-amt="30" style="background:#000;color:#fff;border-radius:999px;padding:10px 16px">$30</button>
+</span>
+<span style="display:flex;align-items:center;justify-content:center;margin-top:10px;background:#fff;border-radius:12px;width:150px;margin-left:auto;margin-right:auto;padding:4px 10px"><span style="font-size:26px;font-weight:800;color:#000">$</span><input type="text" inputmode="decimal" id="help-offer" value="20" placeholder="Custom" style="width:90px;font-size:26px;font-weight:800;text-align:left;color:#000;background:transparent;border:0;margin:0;padding:6px 2px"></span>
 <span class="small" style="display:block;margin-top:6px;font-weight:400">Change the amount if you want to offer more or less.</span></label>
   <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
   <div style="height:14px"></div>
@@ -235,6 +240,13 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
   <button class="btn-green hidden" id="btn-resolved">✅ &nbsp;Resolved — thank you</button>
   <div style="height:10px"></div>
   <button class="btn2" id="btn-cancel-request">Cancel request</button>
+</div>
+
+<div id="sheet-driver" class="sheet hidden">
+  <button type="button" data-close aria-label="Close" style="float:right;width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;line-height:1;border-radius:50%;border:0;background:#2a2a2a;color:#fff;font-size:18px;cursor:pointer">✕</button>
+  <div id="driver-card-body"></div>
+  <div style="height:12px"></div>
+  <button class="btn" id="btn-driver-help" style="background:#e11900;color:#fff">I need help</button>
 </div>
 
 <!-- INCOMING REQUEST SHEET -->
@@ -337,7 +349,7 @@ function renderDrivers(){
     const pos=[base[0]+d.dLat, base[1]+d.dLng];
     // Pin at the driver's approximate (rounded) position — exact only after accept
     const c=L.marker(pos,{icon:driverPin(d)}).addTo(map);
-    c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>Can help with: ${(d.offers||[]).join(", ")}<br>★ ${d.rating} · ${d.helps} helps<br><i>Nearby location — exact shared after they accept</i>`);
+    c.on("click",()=>openDriverCard(d));
     driverLayers.push(c);
   });
   const list=$("#nearby-list"); list.innerHTML="";
@@ -483,8 +495,9 @@ HELP_TYPES.forEach(t=>{
   b.addEventListener("click",()=>{selectedHelp=t;ht.querySelectorAll(".chip").forEach(c=>c.classList.toggle("sel",c===b));});
   ht.appendChild(b);
 });
-function openSheet(id){ ["sheet-help","sheet-active","sheet-incoming"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); }
-function closeSheets(){ ["sheet-help","sheet-active","sheet-incoming"].forEach(s=>$("#"+s).classList.add("hidden")); }
+function openDriverCard(d){ $("#driver-card-body").innerHTML=`<div style="text-align:center"><div class="driver-pin" style="width:72px;height:72px;font-size:36px;margin:0 auto;background:#fff;border-color:#06c167">🚗</div><h2 style="margin:10px 0 4px">${d.name}</h2><p class="small">${d.platform||""} · ${d.vehicle||""}</p><p>★ ${d.rating||"New"} · ${d.helps||0} helps</p><p><b>Can help with</b><br>${(d.offers||[]).join(", ")||"General help"}</p><p class="small">Nearby location — exact shared after they accept your request.</p></div>`; openSheet("sheet-driver"); }
+function openSheet(id){ ["sheet-help","sheet-active","sheet-incoming","sheet-driver"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); }
+function closeSheets(){ ["sheet-help","sheet-active","sheet-incoming","sheet-driver"].forEach(s=>$("#"+s).classList.add("hidden")); }
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 let helpActive=false;
 $("#btn-need-help").addEventListener("click",()=>openSheet(helpActive?"sheet-active":"sheet-help"));
@@ -561,6 +574,8 @@ function endRequest(msg){
 }
 $("#btn-close-active").addEventListener("click",closeSheets);
 ["click","touchend"].forEach(ev=>document.addEventListener(ev,e=>{ ["sheet-active","sheet-help"].forEach(id=>{ const sh=$("#"+id); if(!sh.classList.contains("hidden") && !sh.contains(e.target) && e.target.id!=="btn-send-help" && e.target.id!=="btn-need-help") closeSheets(); }); },true));
+document.querySelectorAll(".offer-chip").forEach(b=>b.addEventListener("click",()=>{ $("#help-offer").value=b.dataset.amt; document.querySelectorAll(".offer-chip").forEach(x=>{x.style.background="#000";x.style.color="#fff";}); b.style.background="#fff"; b.style.color="#000"; }));
+$("#btn-driver-help").addEventListener("click",()=>openSheet(helpActive?"sheet-active":"sheet-help"));
 $("#btn-update-offer").addEventListener("click",async()=>{ const v=$("#update-offer").value.trim(); if(!v) return; $("#help-offer").value=v; if(sb && sbUser && activeRequestId){ await sb.from("help_requests").update({offer:Number(v)}).eq("id",activeRequestId); } addChat("Offer updated to $"+v+" — agreed.",true); toast("Offer updated to $"+v); });
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
 $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
@@ -606,7 +621,7 @@ async function renderRealDrivers(){
     .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
   if(map){ driverLayers.forEach(l=>map.removeLayer(l)); driverLayers=[];
     near.forEach(d=>{ const c=L.marker(d.pos,{icon:driverPin(d)}).addTo(map);
-      c.bindPopup(`<b>${d.name}</b> · ${d.platform}<br>${d.vehicle}<br>Can help with: ${d.offers.join(", ")}<br><i>Nearby location — exact shared after they accept</i>`); driverLayers.push(c); });
+      c.on("click",()=>openDriverCard(d)); driverLayers.push(c); });
   }
   list.innerHTML = near.length ? "" : '<p class="small">No registered drivers available within '+radiusKm+' km yet. Share the RoadMate link with drivers near you — when they join and tap GO LIVE, they appear here.</p>';
   near.forEach(d=>{
