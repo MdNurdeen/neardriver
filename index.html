@@ -194,6 +194,7 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
 
   <!-- PROFILE -->
   <section id="view-profile" class="card hidden">
+    <button class="btn2" id="btn-back-home" style="width:auto;padding:10px 18px;margin-bottom:12px">← Back</button>
     <h2 style="margin:0">My profile</h2>
     <div id="profile-body" style="margin-top:10px"></div>
     <div style="height:14px"></div>
@@ -492,6 +493,7 @@ if(sb){ sb.auth.getSession().then(async({data})=>{
 }); } renderDrivers(); pollOpenRequests();
   toast(`Welcome, ${name}. Tap GO LIVE when you are out driving.`);
 });
+$("#btn-back-home").addEventListener("click",()=>show("home"));
 $("#btn-edit-profile").addEventListener("click",()=>{
   if(profile){ $("#f-name").value=profile.name; $("#f-platform").value=profile.platform; $("#f-vehicle").value=profile.vehicle; }
   show("setup");
