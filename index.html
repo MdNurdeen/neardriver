@@ -313,6 +313,23 @@ body.map-full #btn-offers-map{display:block}
 #btn-golive.live .hand-circle{width:86px;height:86px;border-radius:50%;background:#d92323;color:#fff;display:grid;place-items:center;font-size:42px;line-height:1;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px rgba(255,255,255,.65),0 8px 24px rgba(217,35,35,.28)}
 #btn-golive.live:disabled{opacity:.4}
 @media(prefers-reduced-motion:reduce){#btn-online-centre.on .online-underline::after{animation:none;left:15px}}
+
+/* v34: offline tab "You're offline" + big GO LIVE; in-app turn-by-turn */
+#nav-banner{position:fixed;top:calc(72px + env(safe-area-inset-top));left:14px;right:14px;z-index:940;background:var(--dark);color:#fff;border-radius:20px;box-shadow:0 12px 34px rgba(0,0,0,.32);padding:14px 16px;display:flex;gap:14px;align-items:center}
+#nav-banner.hidden{display:none!important}
+#nav-arrow{flex:none;width:56px;height:56px;border-radius:50%;background:var(--lemon);color:#000;display:grid;place-items:center;font-size:30px;font-weight:900;line-height:1}
+#nav-banner .nav-main{flex:1;min-width:0}
+#nav-instruction{font-size:19px;font-weight:900;line-height:1.2}
+#nav-sub{font-size:13.5px;color:#d7e8c8;margin-top:3px;line-height:1.35}
+#btn-nav-voice{flex:none;background:#fff;color:#111;border-radius:999px;padding:11px 14px;font-size:13px;font-weight:900}
+#nav-steps{margin-top:12px;text-align:left}
+#nav-steps .nav-step{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+#nav-steps .nav-step .arr{flex:none;width:34px;height:34px;border-radius:50%;background:var(--lemon-soft);display:grid;place-items:center;font-size:18px;font-weight:900}
+#nav-steps .nav-step.done{opacity:.45}
+#nav-steps .nav-step.next{background:var(--lemon-soft);border-radius:14px;padding-left:8px;padding-right:8px;font-weight:800}
+#nav-steps .nav-step .dist{margin-left:auto;flex:none;color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
+.nav-guidance-row{display:flex;gap:10px;margin-top:12px}
+.nav-guidance-row button{flex:1}
 </style>
 </head>
 <body>
@@ -325,16 +342,21 @@ body.map-full #btn-offers-map{display:block}
 <nav id="bottom-bar" class="hidden" aria-label="RoadMate status and menu">
   <button id="btn-online-settings" type="button" aria-label="Online settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   <button id="btn-online-centre" class="off" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet">
-    <span class="online-text"><span class="online-main">GO LIVE</span><span class="online-sub">Tap to show on map · swipe up for options</span><span class="online-underline" aria-hidden="true"></span></span>
+    <span class="online-text"><span class="online-main">You're offline</span><span class="online-sub">Tap GO LIVE · swipe up for options</span><span class="online-underline" aria-hidden="true"></span></span>
   </button>
   <button id="btn-menu" type="button" aria-label="Menu"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg></button>
 </nav>
 <button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
 <button id="btn-go-big" class="hidden" type="button" aria-label="Go live"><span class="go-word">GO</span><span class="live-word">LIVE</span></button>
+<div id="nav-banner" class="hidden" role="status" aria-live="polite">
+  <div id="nav-arrow" aria-hidden="true">⬆</div>
+  <div class="nav-main"><div id="nav-instruction">Directions</div><div id="nav-sub"></div></div>
+  <button id="btn-nav-voice" type="button">Start guidance</button>
+</div>
 <section id="online-sheet" role="dialog" aria-modal="false" aria-labelledby="online-sheet-title" aria-hidden="true">
   <div class="grab" id="online-grab" aria-hidden="true"></div>
   <button class="x" id="btn-online-close" type="button" aria-label="Close online panel">✕</button>
-  <h2 id="online-sheet-title">GO LIVE</h2>
+  <h2 id="online-sheet-title">You're offline</h2>
   <p class="small" id="online-sheet-sub" style="margin:0"></p>
   <div id="online-sheet-rows"></div>
   <button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button>
@@ -395,7 +417,7 @@ body.map-full #btn-offers-map{display:block}
   <section id="view-home" class="hidden">
     <div class="plain">
       <strong>How RoadMate works</strong>
-      <p class="small" style="margin:6px 0 0">1. Swipe up the bottom bar, then <b>GO LIVE</b> so nearby drivers can see you can help. While you are online the bottom bar keeps saying so.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat or call in the app, and live locations connect until resolved.</p>
+      <p class="small" style="margin:6px 0 0">1. Tap the big <b>GO LIVE</b> button so nearby drivers can see you can help. It opens the full map. While you are online the bottom bar keeps saying so.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat or call in the app, and live locations connect until resolved.</p>
     </div>
     <div id="alerts-home-slot"></div>
     <div class="plain" id="alerts-section">
@@ -710,7 +732,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v33"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v34"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
@@ -728,6 +750,8 @@ let alertShift={active:false,expires_at:null,paused_until:null},alertAreaAt=0,pe
 let otherPos=null,otherPosAt=0,liveLocTimer=null,lastSentLocAt=0,lastSentLocPos=null,liveLocFor=null;
 /* v29 road route (OSRM, keyless) */
 let roadRoute=null,routeFetchSeq=0,routeFetchInFlight=false,lastRouteAttemptAt=0;
+/* v34 in-app turn-by-turn guidance (voice only after tap) */
+let guidanceOn=false,voiceOn=false,routeStepsFailed=false,spokenNavKeys=new Set();
 let chatMsgs=new Map(),countedUnread=new Set(),chatPollingFor=null,chatReadOnly=false,histTab="helped",histRows={helped:[],got:[]};
 /* v15 trust & safety */
 let hiddenDrivers=new Set(),pendingPhoto=undefined,myVehicle=null,matchedVehicle=null;
@@ -812,7 +836,8 @@ async function sendMyExactLocation(force){
   lastSentLocAt=now;lastSentLocPos=[myPos[0],myPos[1]];
   try{await sb.rpc("update_request_location",{p_request:activeRequest.id,p_lat:myPos[0],p_lng:myPos[1]});}catch(e){}
 }
-function clearRoadRoute(){roadRoute=null;routeFetchSeq++;routeFetchInFlight=false;lastRouteAttemptAt=0;}
+function clearRoadRoute(){roadRoute=null;routeFetchSeq++;routeFetchInFlight=false;lastRouteAttemptAt=0;routeStepsFailed=false;stopGuidance();}
+function stopGuidance(){guidanceOn=false;voiceOn=false;spokenNavKeys.clear();try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}const b=$("#nav-banner");if(b)b.classList.add("hidden");}
 function validRoadRoute(){
   return roadRoute&&activeRequest&&roadRoute.reqId===activeRequest.id&&roadRoute.coords&&roadRoute.coords.length>1?roadRoute:null;
 }
@@ -825,6 +850,136 @@ function drawRouteLine(){
     :{color:"#26302e",weight:4,opacity:.85,dashArray:"2 8",lineCap:"round",lineJoin:"round"};
   if(routeLine){routeLine.setLatLngs(latlngs);routeLine.setStyle(style);}
   else routeLine=L.polyline(latlngs,style).addTo(map);
+}
+
+/* ---------- v34 turn-by-turn (OSRM steps) ---------- */
+function navArrow(m){
+  const t=(m&&m.type)||"",mod=(m&&m.modifier)||"";
+  if(t==="arrive")return "◎";
+  if(mod.includes("uturn"))return "↩";
+  if(mod.includes("sharp left"))return "↙";
+  if(mod.includes("sharp right"))return "↘";
+  if(mod.includes("slight left"))return "↖";
+  if(mod.includes("slight right"))return "↗";
+  if(mod==="left")return "⬅";
+  if(mod==="right")return "➡";
+  if(t==="roundabout"||t==="rotary")return "⟳";
+  return "⬆";
+}
+function navInstruction(step,isLast){
+  const m=step.maneuver||{},name=(step.name||"").trim(),onto=name?(" onto "+name):"",on=name?(" on "+name):"";
+  const mod=m.modifier||"";
+  switch(m.type){
+    case "depart":return name?("Head"+on):"Start driving toward the other driver";
+    case "arrive":return "Arrive at the other driver";
+    case "turn":return mod==="straight"?("Continue straight"+on):("Turn "+(mod||"")+" "+onto).replace(/\s+/g," ").trim();
+    case "new name":return "Continue"+on;
+    case "continue":return "Continue"+on;
+    case "merge":return "Merge"+onto;
+    case "fork":return "Keep "+(mod||"straight")+onto;
+    case "end of road":return "Turn "+(mod||"")+onto;
+    case "roundabout":case "rotary":return "At the roundabout, take exit "+(m.exit||"")+onto;
+    case "exit roundabout":case "exit rotary":return "Exit the roundabout"+onto;
+    case "on ramp":return "Take the ramp"+onto;
+    case "off ramp":return "Take the exit"+onto;
+    default:return isLast?"Arrive at the other driver":("Continue"+on);
+  }
+}
+function parseNavSteps(route,coords){
+  const legs=route.legs||[],raw=[];
+  legs.forEach(leg=>(leg.steps||[]).forEach(st=>raw.push(st)));
+  if(!raw.length)return [];
+  /* cumulative km along route geometry, to place each maneuver */
+  const cum=[0];
+  for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+distKm(coords[i-1],coords[i]));
+  const steps=raw.map((st,i)=>{
+    const loc=st.maneuver&&st.maneuver.location;
+    const pos=loc?[loc[1],loc[0]]:coords[coords.length-1];
+    let best=0,bd=1e9;
+    coords.forEach((c,j)=>{const d=distKm(pos,c);if(d<bd){bd=d;best=j;}});
+    return{instruction:navInstruction(st,i===raw.length-1),arrow:navArrow(st.maneuver),
+      pos,atKm:cum[best]||0,distKm:(st.distance||0)/1000,durMin:(st.duration||0)/60,
+      name:(st.name||"").trim()};
+  });
+  steps.sort((a,b)=>a.atKm-b.atKm);
+  return steps;
+}
+function fmtNavDist(km){
+  if(km==null||isNaN(km))return "";
+  if(km<0.05)return "now";
+  if(km<1)return "in "+Math.max(10,Math.round(km*1000/10)*10)+" m";
+  return "in "+km.toFixed(1)+" km";
+}
+function navProgress(){
+  const rr=validRoadRoute();
+  if(!rr||!rr.steps||!rr.steps.length||!myPos)return null;
+  let best=0,bd=1e9,travelled=0;
+  for(let i=0;i<rr.coords.length;i++){
+    const d=distKm(myPos,rr.coords[i]);
+    if(d<bd){bd=d;best=i;}
+  }
+  for(let i=1;i<=best;i++)travelled+=distKm(rr.coords[i-1],rr.coords[i]);
+  let nextIdx=rr.steps.findIndex(st=>st.atKm>travelled+0.02);
+  if(nextIdx<0)nextIdx=rr.steps.length-1;
+  const next=rr.steps[nextIdx];
+  const toManeuver=Math.max(0,next.atKm-travelled);
+  const remaining=Math.max(0,rr.distKm-travelled);
+  const etaMin=rr.distKm>0?rr.durMin*(remaining/rr.distKm):0;
+  return{rr,travelled,nextIdx,next,toManeuver,remaining,etaMin};
+}
+function speakNav(text,key){
+  if(!voiceOn||!guidanceOn||!window.speechSynthesis)return;
+  if(key&&spokenNavKeys.has(key))return;
+  if(key)spokenNavKeys.add(key);
+  try{
+    const u=new SpeechSynthesisUtterance(text);u.rate=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function renderNavSteps(){
+  const el=$("#nav-steps");if(!el)return;
+  const rr=validRoadRoute(),prog=navProgress();
+  const startBtn=$("#btn-start-guidance"),muteBtn=$("#btn-mute-guidance");
+  if(startBtn)startBtn.textContent=guidanceOn?"Guidance on":"Start guidance";
+  if(muteBtn){muteBtn.textContent=voiceOn?"Mute voice":"Voice off";muteBtn.disabled=!guidanceOn;}
+  if(!rr||!rr.steps||!rr.steps.length){
+    el.innerHTML=routeStepsFailed
+      ?'<p class="small">In-app turn-by-turn could not load (route service unreachable). The route line still shows on the map — use the Maps button below for voice directions, and try again in a moment.</p>'
+      :'<p class="small">Loading turn-by-turn directions…</p>';
+    return;
+  }
+  el.innerHTML='<div style="font-weight:900;margin-bottom:4px">Turn-by-turn · '+rr.distKm.toFixed(1)+' km by road · about '+Math.max(1,Math.round(rr.durMin))+' min</div>'
+    +rr.steps.map((st,i)=>{
+      const cls=prog?(i<prog.nextIdx?" done":i===prog.nextIdx?" next":""):"";
+      const dist=i===0?"":fmtNavDist(Math.max(0,st.atKm-(prog?prog.travelled:0)));
+      return '<div class="nav-step'+cls+'"><span class="arr" aria-hidden="true">'+st.arrow+'</span><span>'+esc(st.instruction)+'</span>'+(dist?'<span class="dist">'+esc(dist)+'</span>':"")+'</div>';
+    }).join("");
+}
+function updateNavGuidance(){
+  const banner=$("#nav-banner");if(!banner)return;
+  const show=!!(iAmHelper&&activeRequest&&activeRequest.status==="accepted"&&otherPos);
+  const prog=show?navProgress():null;
+  if(!prog){banner.classList.add("hidden");renderNavSteps();return;}
+  banner.classList.remove("hidden");
+  $("#nav-arrow").textContent=prog.next.arrow;
+  $("#nav-instruction").textContent=prog.next.instruction;
+  $("#nav-sub").textContent=(prog.nextIdx===0?"":fmtNavDist(prog.toManeuver)+" · ")
+    +prog.remaining.toFixed(1)+" km left · about "+Math.max(1,Math.round(prog.etaMin))+" min driving";
+  const vb=$("#btn-nav-voice");
+  if(vb)vb.textContent=!guidanceOn?"Start guidance":voiceOn?"Mute voice":"Voice off";
+  if(guidanceOn&&voiceOn){
+    const key=activeRequest.id+":"+prog.nextIdx;
+    if(prog.toManeuver<0.25)speakNav(fmtNavDist(prog.toManeuver)+", "+prog.next.instruction,key+":near");
+    else speakNav(prog.next.instruction,key+":far");
+  }
+  renderNavSteps();
+}
+function startGuidance(){
+  guidanceOn=true;voiceOn=true;spokenNavKeys.clear();
+  const prog=navProgress();
+  updateNavGuidance();
+  if(prog)speakNav("Guidance started. "+prog.next.instruction,"start:"+Date.now());
+  else toast("Guidance will start when the route loads.");
 }
 async function maybeFetchRoadRoute(){
   if(!activeRequest||activeRequest.status!=="accepted"||!myPos||!otherPos)return;
@@ -842,7 +997,7 @@ async function maybeFetchRoadRoute(){
   try{
     const url="https://router.project-osrm.org/route/v1/driving/"
       +from[1]+","+from[0]+";"+to[1]+","+to[0]
-      +"?overview=full&geometries=geojson&steps=false";
+      +"?overview=full&geometries=geojson&steps=true";
     const ctl=("AbortController" in window)?new AbortController():null;
     const timer=ctl?setTimeout(()=>ctl.abort(),6000):null;
     let res;
@@ -854,14 +1009,17 @@ async function maybeFetchRoadRoute(){
     const coords=route&&route.geometry&&route.geometry.coordinates;
     if(!route||!Array.isArray(coords)||coords.length<2)throw new Error("osrm no route");
     if(seq!==routeFetchSeq||!activeRequest||activeRequest.id!==reqId)return;
-    roadRoute={reqId,from,to,at:Date.now(),
-      coords:[from,...coords.map(c=>[c[1],c[0]]),to],
-      distKm:route.distance/1000,durMin:route.duration/60};
-    drawRouteLine();renderLiveLocLine();drawOtherMarker();
+    const latlngs=[from,...coords.map(c=>[c[1],c[0]]),to];
+    roadRoute={reqId,from,to,at:Date.now(),coords:latlngs,
+      distKm:route.distance/1000,durMin:route.duration/60,
+      steps:parseNavSteps(route,latlngs)};
+    routeStepsFailed=!roadRoute.steps.length;
+    drawRouteLine();renderLiveLocLine();drawOtherMarker();updateNavGuidance();
   }catch(e){
     /* Keep last cached road route if we have one; otherwise the
        dashed straight line stays as fallback. Retry throttled above. */
-    drawRouteLine();
+    if(!validRoadRoute())routeStepsFailed=true;
+    drawRouteLine();updateNavGuidance();
   }finally{
     if(seq===routeFetchSeq)routeFetchInFlight=false;
   }
@@ -903,6 +1061,7 @@ function renderLiveLocLine(){
   el.textContent=txt;
   const btn=$("#btn-directions");
   if(btn&&iAmHelper)btn.href=directionsUrl(otherPos[0],otherPos[1]);
+  updateNavGuidance();
 }
 async function pollOtherLocation(){
   if(!sb||!user||!activeRequest||activeRequest.status!=="accepted")return;
@@ -1436,7 +1595,7 @@ function startWatching(restart){
     try{localStorage.setItem("rm_last_pos",JSON.stringify(myPos));}catch(e){}
     setMyMarker();
     if(live)pushPresence(true,false);
-    if(activeRequest&&activeRequest.status==="accepted")sendMyExactLocation(false);
+    if(activeRequest&&activeRequest.status==="accepted"){sendMyExactLocation(false);updateNavGuidance();}
     if(alertShift.active&&Date.now()-alertAreaAt>5*60*1000)refreshAlertArea();
   },()=>{},{enableHighAccuracy:true,maximumAge:10000});
 }
@@ -1524,13 +1683,13 @@ function renderLiveStatus(){
   const shiftOn=!!alertShift.active&&alertShift.expires_at&&Date.now()<new Date(alertShift.expires_at).getTime();
   const paused=shiftOn&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
   centre.className=live?(fresh?"on":"warn"):"off";bar.className=centre.className;
-  centre.setAttribute("aria-label",live?("You're online. Swipe up or tap for online options."):"GO LIVE. Tap to go live, or swipe up for options.");
-  centre.querySelector(".online-main").textContent=live?(fresh?"You're online":"You're online · reconnecting"):"GO LIVE";
+  centre.setAttribute("aria-label",live?("You're online. Swipe up or tap for online options."):"You're offline. Tap to go live, or swipe up for options.");
+  centre.querySelector(".online-main").textContent=live?(fresh?"You're online":"You're online · reconnecting"):"You're offline";
   centre.querySelector(".online-sub").textContent=live
     ?presenceAgeText()+" · swipe up to go offline"
-    :shiftOn?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · tap to go live":"Alerts ON until "+timeText(alertShift.expires_at)+" · tap to go live")
-    :"Tap to show on map · swipe up for options";
-  $("#online-sheet-title").textContent=live?"You're online":"GO LIVE";
+    :shiftOn?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · tap GO LIVE":"Alerts ON until "+timeText(alertShift.expires_at)+" · tap GO LIVE")
+    :"Tap GO LIVE · swipe up for options";
+  $("#online-sheet-title").textContent=live?"You're online":"You're offline";
   $("#online-sheet-sub").textContent=m.main+". "+m.sub;
   const since=live&&liveSinceAt?"LIVE since "+timeText(liveSinceAt)+" · "+presenceAgeText():"Not shown on the map. Nearby drivers cannot see you or send you offers while offline.";
   const alerts=shiftOn
@@ -1542,7 +1701,7 @@ function renderLiveStatus(){
     +`<div class="online-row"><span class="online-row-icon" aria-hidden="true">◷</span><span class="grow"><strong>Alert shift</strong><br><span class="small">${esc(alerts)}</span></span>`
     +(!shiftOn&&m.action==="alerts"?`<button type="button" class="wl-toggle" data-online-alerts>Turn on</button>`:"")+`</div>`
     +(live?`<div class="online-row"><span class="online-row-icon" aria-hidden="true">☀</span><span class="grow"><strong>Keep screen on</strong><br><span class="small">${wakeLockSentinel?"Screen stays on while you're online (uses more battery).":wakeLockWanted?"Keeping screen on… if your phone allows it.":"Screen may sleep. Alerts still reach you if on."}</span></span><button type="button" class="wl-toggle" data-wl-toggle aria-pressed="${wakeLockWanted}">${wakeLockWanted?"On":"Off"}</button></div>`:"");
-  const gb=$("#btn-go-big");if(gb)gb.classList.toggle("hidden",live);
+  const gb=$("#btn-go-big");if(gb)gb.classList.toggle("hidden",live||$("#view-home").classList.contains("hidden"));
   const go=$("#btn-golive"),blocked=live&&!!activeRequest;
   go.innerHTML=live?'<span class="hand-circle" aria-hidden="true">✋</span><span>GO OFFLINE</span>':"GO LIVE";
   go.setAttribute("aria-label",live?"Go offline":"Go live");
@@ -1624,6 +1783,17 @@ function playLiveTone(on){
   }catch(e){}
   try{if(navigator.vibrate)navigator.vibrate(on?[40]:[20,40,20]);}catch(e){}
 }
+function openFullMap(){
+  show("home");
+  document.body.classList.add("map-full");
+  setTimeout(()=>{if(map){map.invalidateSize();if(myPos)map.setView(myPos,Math.max(map.getZoom(),14));}},60);
+}
+async function goLiveAndOpenMap(){
+  primeLiveAudio();
+  await setLive(true);
+  if(live){setOnlineSheet(false);openFullMap();}
+  else renderLiveStatus();
+}
 async function setLive(on,silent){
   if(on&&!user){show("auth");toast("Login or register first to go live.");return;}
   if(!on&&activeRequest){renderLiveStatus();if(!silent)toast("You cannot go offline while a request is in process.");return;}
@@ -1642,16 +1812,23 @@ async function setLive(on,silent){
   if(changed&&!silent)playLiveTone(on);
 }
 $("#btn-golive").addEventListener("click",async()=>{
+  if(!live){await goLiveAndOpenMap();return;}
   primeLiveAudio();
-  const target=!live;
-  await setLive(target);
-  if(live===target)setOnlineSheet(false);else renderLiveStatus();
+  await setLive(false);
+  if(!live)setOnlineSheet(false);else renderLiveStatus();
 });
-$("#btn-go-big").addEventListener("click",async()=>{primeLiveAudio();await setLive(true);if(live)setOnlineSheet(false);else renderLiveStatus();});
+$("#btn-go-big").addEventListener("click",goLiveAndOpenMap);
 $("#btn-online-centre").addEventListener("click",async()=>{
   if(onlineSwipeSuppressClick){onlineSwipeSuppressClick=false;return;}
-  if(!live){primeLiveAudio();await setLive(true);if(live)setOnlineSheet(false);else renderLiveStatus();return;}
+  if(!live){await goLiveAndOpenMap();return;}
   setOnlineSheet(!onlineSheetOpen);
+});
+$("#btn-nav-voice").addEventListener("click",()=>{
+  if(!guidanceOn){startGuidance();return;}
+  voiceOn=!voiceOn;
+  if(!voiceOn){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+  else{spokenNavKeys.clear();}
+  updateNavGuidance();
 });
 $("#btn-online-settings").addEventListener("click",()=>setOnlineSheet(!onlineSheetOpen));
 $("#btn-online-close").addEventListener("click",()=>setOnlineSheet(false));
@@ -2061,7 +2238,9 @@ function showActive(){
        <span id="chat-badge" class="badge-dot ${unread?"":"hidden"}">${unread}</span></button></div>
        <p class="small" id="matched-vehicle-line" style="margin-top:10px">${matchedVehicle&&vehicleText(matchedVehicle)?"Vehicle: "+esc(vehicleText(matchedVehicle)):""}</p>
        <p class="small" id="live-loc-line" style="margin-top:6px"></p>
-       ${iAmHelper?`<a class="btn" id="btn-directions" href="${r.exact_lat?directionsUrl(r.exact_lat,r.exact_lng):"#"}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;font-size:16px;padding:14px">➤ Directions to ${esc(otherProfile.first_name)}</a>`:""}
+       ${iAmHelper?`<div id="nav-steps"></div>
+       <div class="nav-guidance-row"><button class="btn" id="btn-start-guidance" type="button">Start guidance</button><button class="btn2" id="btn-mute-guidance" type="button" disabled>Voice off</button></div>
+       <a class="btn2" id="btn-directions" href="${r.exact_lat?directionsUrl(r.exact_lat,r.exact_lng):"#"}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px">➤ Open in Apple / Google Maps instead</a>`:""}
        <button class="btn2" id="btn-share-trip" type="button" style="margin-top:10px">Share my trip</button>
        <button class="btn2 hidden" id="btn-stop-share-trip" type="button" style="margin-top:10px;color:var(--red);border-color:rgba(225,25,0,.35)">Stop sharing my trip</button>
        <p class="small">Share my trip sends a link that shows only your live location, only while this request is accepted. It stops by itself when the request ends.</p>
@@ -2070,6 +2249,15 @@ function showActive(){
       if(e.target.closest("#btn-open-chat"))return;
       openDriverCard(otherProfile,{matched:true,safetyRequestId:r.id});
     });
+    const sg=$("#btn-start-guidance");if(sg)sg.addEventListener("click",startGuidance);
+    const mg=$("#btn-mute-guidance");if(mg)mg.addEventListener("click",()=>{
+      if(!guidanceOn)return;
+      voiceOn=!voiceOn;
+      if(!voiceOn){try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+      else spokenNavKeys.clear();
+      updateNavGuidance();
+    });
+    renderNavSteps();updateNavGuidance();
     $("#btn-share-trip").addEventListener("click",shareMyTrip);
     $("#btn-stop-share-trip").addEventListener("click",stopShareMyTrip);
     renderShareTripButtons();
