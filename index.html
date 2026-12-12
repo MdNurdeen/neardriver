@@ -58,7 +58,7 @@ body.map-full #btn-offers-map{display:block}
 .count{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:5px}
 /* Home: in-flow in the header beside the profile icon, scrolls away with the page.
    Full-screen map only: fixed floating pill, top-right. */
-#btn-need-help{margin-left:auto;flex:none;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 13px;font-size:13.5px;white-space:nowrap}
+#btn-need-help{position:relative;margin-left:auto;flex:none;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 13px;font-size:13.5px;white-space:nowrap}
 header #btn-need-help:not(.hidden)+#btn-profile-icon{margin-left:0}
 body.map-full #btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:900;margin-left:0;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 @media(max-width:420px){#btn-need-help{padding:0 10px;font-size:12.5px}}
@@ -116,7 +116,9 @@ body.map-full #btn-recenter{display:flex}
 .chatmsg.me{align-self:flex-end;background:var(--lemon);color:#000;font-weight:600;border:0;border-radius:18px 18px 6px 18px}
 #chat-input{flex:1;border-radius:999px;margin:0}
 #btn-chat-send{width:auto;background:var(--lemon);color:#000;border-radius:999px;padding:13px 20px;font-weight:900;flex:none}
-.badge-dot{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.badge-dot{position:absolute;top:-6px;right:-6px;z-index:5;pointer-events:none;background:var(--red);color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+#chat-badge-top{left:-6px;right:auto}
+.stars{display:flex;gap:6px;justify-content:center;margin:14px 0}.stars button{background:none;font-size:38px;line-height:1;padding:4px;color:#c9d4d0}.stars button.sel{color:#f5b301}
 </style>
 </head>
 <body>
@@ -287,6 +289,18 @@ body.map-full #btn-recenter{display:flex}
   <div style="height:10px"></div>
   <button class="btn2" id="btn-ignore" type="button">Ignore</button>
 </div>
+<div id="sheet-rating" class="sheet hidden">
+  <h2 id="rating-title">Rate your driver</h2>
+  <p class="small" id="rating-sub">How was it?</p>
+  <div class="stars" id="rating-stars">
+    <button type="button" data-stars="1" aria-label="1 star">★</button>
+    <button type="button" data-stars="2" aria-label="2 stars">★</button>
+    <button type="button" data-stars="3" aria-label="3 stars">★</button>
+    <button type="button" data-stars="4" aria-label="4 stars">★</button>
+    <button type="button" data-stars="5" aria-label="5 stars">★</button>
+  </div>
+  <button class="btn2" id="btn-rating-skip" type="button">Skip</button>
+</div>
 <div id="chat-box" class="hidden">
   <div id="chat-head">
     <div id="chat-header-profile" style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;cursor:pointer"><strong style="font-size:18px">Messages</strong></div>
@@ -310,7 +324,7 @@ let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=nu
 let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterTimer=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
-let renderedMsgs=new Set(),chatReadOnly=false,histTab="helped",histRows={helped:[],got:[]};
+let chatMsgs=new Map(),countedUnread=new Set(),chatPollingFor=null,chatReadOnly=false,histTab="helped",histRows={helped:[],got:[]};
 let ignored=new Set(); try{ignored=new Set(JSON.parse(localStorage.getItem("rm_ignored")||"[]"));}catch(e){}
 try{const p=JSON.parse(localStorage.getItem("rm_last_pos")||"null"); if(p&&p[0])myPos=p;}catch(e){}
 
@@ -725,6 +739,15 @@ async function acceptOffer(id){
   const {data:rp}=await sb.from("profiles").select("*").eq("id",row.requester_id).maybeSingle();
   otherProfile=rp;
   showActive();startChatPolling();
+  // Default first message from the helper, with the request details clear
+  // at both ends. Race-safe accept means this runs once; the existing-
+  // messages check guards against any duplicate.
+  const {data:existing}=await sb.from("messages").select("id").eq("request_id",row.id).limit(1);
+  if(!existing||!existing.length){
+    const amt=row.offer_amount??0;
+    const note=row.note?` Note: ${row.note}.`:"";
+    await sendChat(`Hi, I accepted your ${row.help_type} request. Your offer was $${amt}.${note} I'm on my way — our locations are now shared.`);
+  }
   toast("Accepted. Exact location is shared with you only. Drive safe.");
 }
 
@@ -780,7 +803,8 @@ function requestIsDead(r){
 }
 function clearActiveRequest(){
   activeRequest=null;otherProfile=null;iAmHelper=false;unread=0;
-  clearInterval(chatTimer);stopSound();
+  chatMsgs.clear();countedUnread.clear();chatPollingFor=null;updateUnreadBadge();
+  clearInterval(chatTimer);chatTimer=null;stopSound();
   if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;}
   const cb=$("#chat-box");if(cb)cb.classList.add("hidden");
   closeSheets();setNeedHelpButton();setMyMarker();
@@ -788,12 +812,17 @@ function clearActiveRequest(){
 function setNeedHelpButton(){
   const b=$("#btn-need-help");
   b.classList.remove("searching","matched");
+  let label;
   if(!activeRequest||requestIsDead(activeRequest)){
     if(activeRequest)activeRequest=null;
-    b.textContent="I need help";return;
+    label="I need help";
+  }else if(activeRequest.status==="accepted"){
+    b.classList.add("matched");label=iAmHelper?"Helping now":"Help is on the way";
+  }else{
+    b.classList.add("searching");label='<span class="spin"></span>Finding helper';
   }
-  if(activeRequest.status==="accepted"){b.classList.add("matched");b.textContent=iAmHelper?"Helping now":"Help is on the way";}
-  else{b.classList.add("searching");b.innerHTML='<span class="spin"></span>Finding helper';}
+  b.innerHTML=label+'<span id="chat-badge-top" class="badge-dot hidden">0</span>';
+  updateUnreadBadge();
 }
 function showActive(){
   if(!activeRequest||requestIsDead(activeRequest)){clearActiveRequest();return;}
@@ -818,6 +847,7 @@ function showActive(){
       openDriverCard(otherProfile);
     });
     $("#btn-open-chat").addEventListener("click",e=>{e.stopPropagation();openChat();});
+    updateUnreadBadge();
     const ch=$("#chat-header-profile");
     ch.innerHTML=`<div class="avatar">${esc((otherProfile.first_name||"?")[0].toUpperCase())}</div><div><div style="font-weight:800">${esc(otherProfile.first_name)}</div><div class="small">★ ${otherProfile.rating||"New"} · ${otherProfile.helps_given||0} helps given</div></div>`;
     ch.onclick=()=>openDriverCard(otherProfile);
@@ -856,6 +886,12 @@ function isClosedLocally(id){
   try{return JSON.parse(localStorage.getItem("rm_closed_ids")||"[]").includes(id);}catch(e){return false;}
 }
 async function pushCloseToDb(id,status){
+  // SECURITY DEFINER RPC: either participant can close; direct UPDATE by
+  // the helper is blocked by RLS on the live DB, so a helper resolve used
+  // to clear only locally and the requester stayed "Help is on the way".
+  const rpc=await sb.rpc("close_help_request",{p_id:id,p_status:status});
+  const row=Array.isArray(rpc.data)?rpc.data[0]:rpc.data;
+  if(!rpc.error&&row&&row.status===status)return true;
   let res=await sb.from("help_requests")
     .update({status,closed_at:new Date().toISOString()}).eq("id",id).select().single();
   if(res.error&&/closed_at/i.test(res.error.message||"")){
@@ -877,32 +913,89 @@ async function retryPendingCloses(){
   for(const x of a){ if(!(await pushCloseToDb(x.id,x.status).catch(()=>false)))left.push(x); }
   try{localStorage.setItem("rm_pending_closes",JSON.stringify(left));}catch(e){}
 }
+let ratingFor=null,ratingPromptedFor=null;
+function showRatingPrompt(requestId,otherName,helpType){
+  if(!requestId||ratingPromptedFor===requestId)return;
+  try{if(localStorage.getItem("rm_rating_skipped_"+requestId))return;}catch(e){}
+  ratingPromptedFor=requestId;ratingFor=requestId;
+  $("#rating-title").textContent="Rate "+(otherName||"your driver");
+  $("#rating-sub").textContent="How was the "+(helpType||"help")+"? Tap a star — it goes on their profile.";
+  $$("#rating-stars button").forEach(b=>b.classList.remove("sel"));
+  openSheet("sheet-rating");
+}
+$$("#rating-stars button").forEach(b=>b.addEventListener("click",async()=>{
+  if(!ratingFor)return;
+  const stars=Number(b.dataset.stars);
+  $$("#rating-stars button").forEach(x=>x.classList.toggle("sel",Number(x.dataset.stars)<=stars));
+  const {data,error}=await sb.rpc("submit_rating",{p_request:ratingFor,p_stars:stars});
+  if(error){toast("Rating could not be saved yet. You can skip for now.");return;}
+  const row=Array.isArray(data)?data[0]:data;
+  toast(row&&row.inserted===false?"You already rated this request.":"Thanks — rating saved.");
+  ratingFor=null;$("#sheet-rating").classList.add("hidden");
+}));
+$("#btn-rating-skip").addEventListener("click",()=>{
+  if(ratingFor){try{localStorage.setItem("rm_rating_skipped_"+ratingFor,"1");}catch(e){}}
+  ratingFor=null;$("#sheet-rating").classList.add("hidden");
+});
+async function checkPendingRating(){
+  if(activeRequest||!sb||!user)return;
+  const {data,error}=await sb.rpc("pending_rating");
+  if(error)return;
+  const row=Array.isArray(data)?data[0]:data;
+  if(row&&row.request_id)showRatingPrompt(row.request_id,row.other_name,row.help_type);
+}
 async function closeRequest(status,msg){
   if(!activeRequest)return;
   if(!confirm(status==="resolved"?"Resolved? This ends the request.":"Cancel this request?"))return;
   const id=activeRequest.id;
-  // Close locally FIRST: spinner stops now and this request can never
+  const other=otherProfile,helpType=activeRequest.help_type;
+  // Close locally FIRST: spinner/pulse stop now and this request can never
   // resurrect on refresh, even if the DB update fails or lags.
   rememberClosed(id);
-  renderedMsgs.clear();$("#chat-list").innerHTML="";
+  chatMsgs.clear();countedUnread.clear();$("#chat-list").innerHTML="";
   clearActiveRequest();
-  toast(msg);
   const ok=await pushCloseToDb(id,status).catch(()=>false);
-  if(!ok)queuePendingClose(id,status); // retried on load/poll; stays hidden locally meanwhile
+  if(ok){
+    toast(msg);
+    if(status==="resolved"&&other)showRatingPrompt(id,other.first_name,helpType);
+  }else{
+    queuePendingClose(id,status);
+    toast("Ended on your phone, but the server did not confirm yet — retrying automatically.");
+  }
   pollAll();
 }
 $("#btn-cancel-request").addEventListener("click",()=>closeRequest("cancelled","Request cancelled."));
 $("#btn-resolved").addEventListener("click",()=>closeRequest("resolved","Resolved — thank you."));
 
 /* ---------- Chat ---------- */
+function updateUnreadBadge(){
+  ["#chat-badge","#chat-badge-top"].forEach(sel=>{
+    const b=$(sel);if(!b)return;
+    b.textContent=unread;b.classList.toggle("hidden",!unread);
+  });
+}
 function addChat(text,me){
   const el=document.createElement("div");el.className="chatmsg"+(me?" me":"");el.textContent=text;
   $("#chat-list").appendChild(el);$("#chat-list").scrollTop=$("#chat-list").scrollHeight;
 }
+function renderChat(){
+  if(chatReadOnly)return;
+  const list=$("#chat-list");list.innerHTML="";
+  [...chatMsgs.values()]
+    .sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id)))
+    .forEach(m=>addChat(m.body,m.sender_id===user.id));
+}
+function chatReadMarkerKey(){return activeRequest?"rm_chat_read_"+activeRequest.id:null;}
+function markChatRead(){
+  const k=chatReadMarkerKey();if(!k)return;
+  const times=[...chatMsgs.values()].map(m=>m.created_at).sort();
+  try{localStorage.setItem(k,times.length?times[times.length-1]:new Date().toISOString());}catch(e){}
+}
 function openChat(){
   chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");
-  unread=0;const b=$("#chat-badge");if(b)b.classList.add("hidden");
-  $("#chat-box").classList.remove("hidden");pollMessages();
+  unread=0;updateUnreadBadge();
+  $("#chat-box").classList.remove("hidden");
+  renderChat();markChatRead();pollMessages();
 }
 $("#btn-close-chat").addEventListener("click",()=>{$("#chat-box").classList.add("hidden");chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");});
 async function sendChat(text){
@@ -910,7 +1003,8 @@ async function sendChat(text){
   const {data,error}=await sb.from("messages")
     .insert({request_id:activeRequest.id,sender_id:user.id,body:text}).select().single();
   if(error){toast("Message failed: "+error.message);return;}
-  renderedMsgs.add(data.id);addChat(text,true);
+  chatMsgs.set(data.id,data);renderChat();
+  pollMessages(); // pull any earlier incoming now; renderChat sorts chronologically
 }
 $("#btn-chat-send").addEventListener("click",async()=>{
   const v=$("#chat-input").value.trim();if(!v)return;
@@ -918,23 +1012,34 @@ $("#btn-chat-send").addEventListener("click",async()=>{
 });
 $("#chat-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("#btn-chat-send").click();});
 async function pollMessages(){
-  if(chatReadOnly||!activeRequest)return;
-  const {data}=await sb.from("messages").select("*").eq("request_id",activeRequest.id).order("created_at",{ascending:true});
+  if(chatReadOnly||!activeRequest||!user)return;
+  const reqId=activeRequest.id;
+  const {data}=await sb.from("messages").select("*").eq("request_id",reqId).order("created_at",{ascending:true});
+  if(!activeRequest||activeRequest.id!==reqId)return;
+  const chatHidden=$("#chat-box").classList.contains("hidden");
+  let readAt=null;
+  try{readAt=localStorage.getItem("rm_chat_read_"+reqId);}catch(e){}
+  let changed=false;
   (data||[]).forEach(m=>{
-    if(renderedMsgs.has(m.id))return;
-    renderedMsgs.add(m.id);
-    if(m.sender_id===user.id){addChat(m.body,true);}
-    else{
-      addChat(m.body,false);
-      if($("#chat-box").classList.contains("hidden")){
-        unread++;const b=$("#chat-badge");if(b){b.textContent=unread;b.classList.remove("hidden");}
-      }
+    if(chatMsgs.has(m.id))return;
+    chatMsgs.set(m.id,m);changed=true;
+    if(m.sender_id!==user.id&&chatHidden&&!countedUnread.has(m.id)
+       &&(!readAt||String(m.created_at)>String(readAt))){
+      countedUnread.add(m.id);unread++;
     }
   });
+  if(changed)renderChat();
+  if(!chatHidden)markChatRead();
+  updateUnreadBadge();
 }
 function startChatPolling(){
-  clearInterval(chatTimer);renderedMsgs.clear();$("#chat-list").innerHTML="";
-  pollMessages();chatTimer=setInterval(pollMessages,3000);
+  if(!activeRequest)return;
+  if(chatPollingFor===activeRequest.id&&chatTimer){pollMessages();return;}
+  clearInterval(chatTimer);
+  chatPollingFor=activeRequest.id;
+  chatMsgs.clear();countedUnread.clear();unread=0;updateUnreadBadge();
+  $("#chat-list").innerHTML="";
+  pollMessages();chatTimer=setInterval(pollMessages,2000);
 }
 
 /* ---------- Polling / restore ---------- */
@@ -948,10 +1053,13 @@ async function pollActive(){
   activeRequest=data;
   if(data.status==="accepted"&&was!=="accepted"&&!iAmHelper){
     const {data:hp}=await sb.from("profiles").select("*").eq("id",data.helper_id).maybeSingle();
-    otherProfile=hp;showActive();toast((hp?hp.first_name:"A driver")+" accepted your request.");
+    otherProfile=hp;showActive();startChatPolling();toast((hp?hp.first_name:"A driver")+" accepted your request.");
   }else if(["resolved","cancelled","expired"].includes(data.status)){
-    toast("Request "+data.status+".");
-    activeRequest=null;otherProfile=null;closeSheets();setNeedHelpButton();setMyMarker();
+    const other=otherProfile,helpType=data.help_type,closedId=data.id;
+    rememberClosed(closedId);
+    clearActiveRequest(); // button red, pulse stops, exact marker + chat cleared
+    toast(data.status==="resolved"?"Resolved — thank you.":"Request "+data.status+".");
+    if(data.status==="resolved"&&other)showRatingPrompt(closedId,other.first_name,helpType);
   }else setNeedHelpButton();
 }
 async function restoreActiveRequest(){
@@ -975,10 +1083,12 @@ async function restoreActiveRequest(){
     setNeedHelpButton();startChatPolling();
   }else{
     activeRequest=null;iAmHelper=false;otherProfile=null;setNeedHelpButton();
+    checkPendingRating();
   }
 }
 async function pollAll(){
   if(!user)return;
+  retryPendingCloses();
   await pollOffers();
   await pollActive();
   if(live)renderNearby(5).catch(()=>{});else drawDriverPins([]);
