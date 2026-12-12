@@ -345,10 +345,11 @@ function renderDrivers(){
     });
 }
 let firstFix=true;
+function myIcon(color){ return L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:${color};box-shadow:0 0 0 4px ${color}59">🚗</div><div class="driver-pin-label" style="background:${color}">YOU</div></div>`}); }
 function setMyMarker(){
   if(!map||!myPos) return;
   if(myMarker) myMarker.setLatLng(myPos);
-  else myMarker=L.marker(myPos,{icon:L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin" style="background:#fff;border-color:#1a73e8;box-shadow:0 0 0 4px rgba(26,115,232,.35)">🚗</div><div class="driver-pin-label" style="background:#1a73e8">YOU</div></div>`})}).addTo(map).bindPopup("You are here");
+  else myMarker=L.marker(myPos,{icon:myIcon("#1a73e8")}).addTo(map).bindPopup("You are here");
   if(firstFix){ firstFix=false; map.setView(myPos,15); }
   else if(document.body.classList.contains("is-live")) map.panTo(myPos,{animate:true,duration:.6});
   updateRecenterState();
@@ -479,11 +480,13 @@ HELP_TYPES.forEach(t=>{
 function openSheet(id){ ["sheet-help","sheet-active","sheet-incoming"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); }
 function closeSheets(){ ["sheet-help","sheet-active","sheet-incoming"].forEach(s=>$("#"+s).classList.add("hidden")); }
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
-$("#btn-need-help").addEventListener("click",()=>openSheet("sheet-help"));
+let helpActive=false;
+$("#btn-need-help").addEventListener("click",()=>openSheet(helpActive?"sheet-active":"sheet-help"));
 
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
   const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
+  helpActive=true; $("#btn-need-help").textContent="Help requested"; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
   if(map && myPos && !helpPulse) helpPulse=L.marker(myPos,{interactive:false,icon:L.divIcon({className:"",iconSize:[70,70],iconAnchor:[35,57],html:'<div class="help-pulse"></div>'})}).addTo(map);
   openSheet("sheet-active");
   if(sb && sbUser){ sendLiveRequest(); return; }
@@ -546,7 +549,7 @@ function endRequest(msg){
     sb.from("help_requests").update({status:st,closed_at:new Date().toISOString()}).eq("id",activeRequestId).then(()=>{});
     activeRequestId=null;
   }
-  if(helpPulse && map){ map.removeLayer(helpPulse); helpPulse=null; }
+  if(helpPulse && map){ map.removeLayer(helpPulse); helpPulse=null; } helpActive=false; $("#btn-need-help").textContent="I need help"; if(myMarker) myMarker.setIcon(myIcon("#1a73e8"));
   clearExactPair();
   closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
 }
