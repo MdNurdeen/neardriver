@@ -516,7 +516,7 @@ $("#btn-join").addEventListener("click",async()=>{
 if(sb){ sb.auth.getSession().then(async({data})=>{
   if(data.session){ sbUser=data.session.user;
     const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
-    if(pr){ profile={name:pr.first_name,platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
+    if(pr){ profile={name:(pr.first_name&&pr.first_name!=="Guest Driver"?pr.first_name:(sbUser.email||"Driver").split("@")[0]),platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
       localStorage.setItem("nd_profile",JSON.stringify(profile));
     }
     renderDrivers(); pollOpenRequests();
@@ -766,7 +766,7 @@ show("home"); initMap(); setMyMarker(); startWatching();
 if(sb){ sb.auth.getSession().then(async({data})=>{
   if(data.session){ sbUser=data.session.user;
     const {data:pr}=await sb.from("profiles").select("*").eq("id",sbUser.id).single();
-    if(pr){ profile={name:pr.first_name,platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
+    if(pr){ profile={name:(pr.first_name&&pr.first_name!=="Guest Driver"?pr.first_name:(sbUser.email||"Driver").split("@")[0]),platform:pr.platform,vehicle:pr.vehicle,offers:pr.help_offered||[],guest:false};
       localStorage.setItem("nd_profile",JSON.stringify(profile));
     }
     renderDrivers(); pollOpenRequests();
