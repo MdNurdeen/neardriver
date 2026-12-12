@@ -20,7 +20,10 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px
 .logo{width:40px;height:40px;flex:none}
 h1{font-size:20px;margin:0;letter-spacing:-.3px}
 .sub{color:var(--muted);font-size:13px}
-#btn-profile-icon{margin-left:auto;width:42px;height:42px;border-radius:50%;background:var(--slate);color:var(--lemon);font-size:17px;font-weight:900;display:grid;place-items:center}
+header>div{min-width:0}
+h1,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btn-profile-icon{margin-left:auto;width:42px;height:42px;flex:none;border-radius:50%;background:var(--slate);color:var(--lemon);font-size:17px;font-weight:900;display:grid;place-items:center}
+@media(max-width:420px){header{gap:7px;padding:12px 12px}.logo{width:34px;height:34px}h1{font-size:17px}.sub{display:none}}
 main{max-width:640px;margin:0 auto;padding:0 16px 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:16px}
 label{display:block;font-size:13px;color:var(--muted);margin-top:14px}
@@ -52,7 +55,8 @@ body.map-full #btn-menu{display:flex}
 #btn-offers-map{display:none;left:64px;height:42px;border-radius:999px;background:#fff;color:var(--ink);padding:0 16px;font-size:14px}
 body.map-full #btn-offers-map{display:block}
 .count{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:5px}
-#btn-need-help{right:14px;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 16px;font-size:14px;white-space:nowrap}
+#btn-need-help{right:66px;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 13px;font-size:13.5px;white-space:nowrap}
+body.map-full #btn-need-help{right:14px}
 #btn-need-help.searching{background:var(--amber);color:#000}
 #btn-need-help.matched{background:var(--lemon);color:#000}
 .spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
@@ -804,10 +808,14 @@ async function pollActive(){
 }
 async function restoreActiveRequest(){
   if(!sb||!user)return;
+  const cutoff=new Date(Date.now()-30*60*1000).toISOString();
   const {data}=await sb.from("help_requests").select("*")
     .or(`requester_id.eq.${user.id},helper_id.eq.${user.id}`)
-    .in("status",["open","accepted"]).order("created_at",{ascending:false}).limit(1);
-  if(data&&data.length){
+    .in("status",["open","accepted"]).gte("created_at",cutoff)
+    .order("created_at",{ascending:false}).limit(1);
+  const fresh=data&&data.length&&Date.now()-new Date(data[0].created_at).getTime()<30*60*1000
+    &&["open","accepted"].includes(data[0].status);
+  if(fresh){
     activeRequest=data[0];iAmHelper=activeRequest.helper_id===user.id;
     const otherId=iAmHelper?activeRequest.requester_id:activeRequest.helper_id;
     if(otherId){
@@ -815,6 +823,8 @@ async function restoreActiveRequest(){
       otherProfile=op;
     }
     setNeedHelpButton();startChatPolling();
+  }else{
+    activeRequest=null;iAmHelper=false;otherProfile=null;setNeedHelpButton();
   }
 }
 async function pollAll(){
