@@ -571,13 +571,13 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: top-down car + name, no photo pins (v55) ----------
-   Noor: side-view lime car looked cartoonish — sleek top-down
-   navigation car instead: dark body, lime outline/details, name
-   under the car — YOU for own pin, first name for other/matched
-   drivers. Profile photos stay in header/cards/chat, never on
-   the map. Car box is 52x48 centred in the 64px wrap; Leaflet
-   anchor [32,24] is the car centre. */
+/* ---------- map pins: side-view car + name, no photo pins (v57) ----------
+   Noor: top-down car barely reads as a car — clean premium SIDE
+   view facing left-to-right instead: dark sedan body, lime
+   outline/details, name under the car — YOU for own pin, first
+   name for other/matched drivers. Profile photos stay in
+   header/cards/chat, never on the map. Car box is 52x48 centred
+   in the 64px wrap; Leaflet anchor [32,24] is the car centre. */
 .pin-wrap{width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .me-pin,.driver-pin{
   position:relative;flex:none;width:52px;height:48px;
@@ -585,11 +585,11 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   background:transparent;border:0;box-shadow:none;
 }
 .me-pin svg,.driver-pin svg{
-  width:30px;height:44px;display:block;margin:auto;
+  width:50px;height:30px;display:block;margin:auto;
   filter:drop-shadow(0 2px 3px rgba(23,33,29,.35));
 }
 .driver-pin:after{
-  content:"";position:absolute;right:7px;top:0;width:11px;height:11px;
+  content:"";position:absolute;right:1px;top:2px;width:11px;height:11px;
   border-radius:50%;background:var(--green);border:2px solid #fff;z-index:2;
   box-shadow:0 1px 4px rgba(23,33,29,.3);
 }
@@ -872,6 +872,7 @@ body:not(.map-full) #nav-banner{display:none!important}
       <div class="pass-wrap"><input type="password" id="login-pass" autocomplete="current-password" placeholder="Your password"><button type="button" data-show-pass="login-pass">Show</button></div>
       <div style="height:16px"></div>
       <button class="btn" id="btn-login" type="button">Login</button>
+      <p class="small hidden" id="login-status" role="alert" style="margin:12px 0 0;text-align:center;font-weight:600"></p>
       <button class="link" id="btn-goto-register" type="button">New here? Register</button>
     </div>
     <div id="auth-register" class="hidden">
@@ -1228,7 +1229,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v56"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v57"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1287,7 +1288,7 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v55 map pins: sleek top-down car + name under it, no photo/round
+/* v57 map pins: clean side-view car + name under it, no photo/round
    profile on the map (Noor). Own pin label YOU; nearby + matched
    helper pins show that driver's first name. Profile photos remain
    in header, driver cards, offers, chat and call screens. */
@@ -1821,12 +1822,62 @@ async function enterApp(){
     if(pendingNotifAction){const a=pendingNotifAction;pendingNotifAction=null;handleNotificationAction(a.action,a.requestId);}
   }
 }
-$("#btn-login").addEventListener("click",async()=>{
+/* v57 login must never look dead (Noor, Home Screen app: tap did
+   nothing, no error). Old handler had no try/catch, no loading
+   state and no sb guard: if the Supabase CDN script failed to
+   load (sb=null) the tap threw silently, and a hanging network
+   call left the button unchanged forever. Now: instant loading
+   state, persistent inline status under the button, 15s timeout,
+   every failure shown in words. */
+let loggingIn=false;
+function setLoginStatus(msg,isError){
+  const el=$("#login-status");if(!el)return;
+  el.textContent=msg||"";
+  el.classList.toggle("hidden",!msg);
+  el.style.color=isError?"#c0392b":"var(--muted)";
+}
+async function doLogin(){
+  if(loggingIn)return;
+  const btn=$("#btn-login");
   const email=$("#login-email").value.trim(),pass=$("#login-pass").value;
-  if(!email||!pass){toast("Enter your email and password.");return;}
-  const {data,error}=await sb.auth.signInWithPassword({email,password:pass});
-  if(error){toast("Login failed: "+error.message);return;}
-  user=data.user; toast("Welcome back."); await enterApp();
+  if(!email||!pass){setLoginStatus("Enter your email and password.",true);toast("Enter your email and password.");return;}
+  if(!sb){
+    setLoginStatus("RoadMate services could not load. Check your connection, close the app fully and reopen it, then try again.",true);
+    toast("Could not load RoadMate services. Check your connection.");
+    return;
+  }
+  loggingIn=true;
+  if(btn){btn.disabled=true;btn.textContent="Logging in…";}
+  setLoginStatus("Logging in…",false);
+  try{
+    const {data,error}=await withTimeout(sb.auth.signInWithPassword({email,password:pass}),15000);
+    if(error){
+      const m=/invalid login credentials/i.test(error.message||"")
+        ?"Email or password is not correct. Check both and try again."
+        :"Login failed: "+error.message;
+      setLoginStatus(m,true);toast(m);return;
+    }
+    if(!data||!data.user){setLoginStatus("Login did not finish. Please try again.",true);return;}
+    user=data.user;
+    setLoginStatus("Welcome back — opening RoadMate…",false);
+    toast("Welcome back.");
+    await withTimeout(enterApp(),20000);
+    setLoginStatus("",false);
+  }catch(e){
+    const timedOut=e&&e.message==="timeout";
+    const m=timedOut
+      ?"Login is taking too long — the connection may be slow. Check your connection and tap Login again."
+      :"Login failed: "+((e&&e.message)||"something went wrong. Please try again.");
+    setLoginStatus(m,true);toast(m);
+  }finally{
+    loggingIn=false;
+    if(btn){btn.disabled=false;btn.textContent="Login";}
+  }
+}
+$("#btn-login").addEventListener("click",doLogin);
+["#login-email","#login-pass"].forEach(id=>{
+  const el=$(id);
+  if(el)el.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();doLogin();}});
 });
 $("#btn-register").addEventListener("click",async()=>{
   if(!$("#reg-terms-check").checked){
@@ -1840,6 +1891,7 @@ $("#btn-register").addEventListener("click",async()=>{
   localStorage.setItem("rm_pending_vehicle",$("#reg-vehicle").value.trim());
   localStorage.setItem("rm_pending_offers",JSON.stringify([...regOffers]));
   localStorage.setItem("rm_pending_terms",TERMS_VERSION);
+  if(!sb){toast("Could not load RoadMate services. Check your connection, close the app fully and reopen it, then try again.");return;}
   const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){toast("Registration failed: "+error.message);return;}
   if(data.session){user=data.user;await enterApp();}
@@ -2125,21 +2177,25 @@ function renderShareTripButtons(){
 }
 
 /* ---------- Map ---------- */
-function carSvg(){return '<svg viewBox="0 0 36 52" aria-hidden="true">'
-  // top-down navigation car: dark body, lime outline, minimal glass
-  +'<path d="M12.5 3.5Q18 1.8 23.5 3.5L26.8 10.5Q28 13 28 17v20q0 7-3.2 10.2Q22.6 49.5 18 49.5t-6.8-2.3Q8 44 8 37V17q0-4 1.2-6.5z" fill="#1e2a26" stroke="#b6e62e" stroke-width="1.8" stroke-linejoin="round"/>'
-  // windshield + rear glass (muted, no cartoon windows)
-  +'<path d="M11.6 15.2Q18 12.8 24.4 15.2L23.4 20H12.6z" fill="#a8c3b4" opacity=".9"/>'
-  +'<path d="M12.8 36.4h10.4l1 4.2Q18 42.4 11.8 40.6z" fill="#a8c3b4" opacity=".55"/>'
-  // roof panel
-  +'<rect x="11.8" y="21.4" width="12.4" height="13.6" rx="3.2" fill="#2b3d35" stroke="rgba(182,230,46,.4)" stroke-width="1"/>'
-  // mirrors
-  +'<rect x="5.2" y="16.4" width="3.4" height="2.2" rx="1.1" fill="#1e2a26" stroke="#b6e62e" stroke-width="1"/>'
-  +'<rect x="27.4" y="16.4" width="3.4" height="2.2" rx="1.1" fill="#1e2a26" stroke="#b6e62e" stroke-width="1"/>'
-  // headlights / taillights
-  +'<path d="M10.6 6.4q1.8-.8 3.4-.4" fill="none" stroke="#e6ffb0" stroke-width="1.7" stroke-linecap="round"/>'
-  +'<path d="M25.4 6.4q-1.8-.8-3.4-.4" fill="none" stroke="#e6ffb0" stroke-width="1.7" stroke-linecap="round"/>'
-  +'<path d="M10.8 46.8q1.7.7 3.2.4M25.2 46.8q-1.7.7-3.2.4" fill="none" stroke="#e0483e" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>'
+function carSvg(){return '<svg viewBox="0 0 64 38" aria-hidden="true">'
+  // clean premium side-view sedan, facing right (left-to-right):
+  // dark body, lime outline/details, one glass band, simple wheels
+  +'<ellipse cx="32" cy="33.5" rx="27" ry="2.6" fill="rgba(23,33,29,.18)"/>'
+  +'<path d="M4 26.5Q3.6 21.5 8 20.2l9.5-2.4Q21 11.5 28.5 10.6h7Q43 11.4 48 17.4l8.6 2.2q4.4 1.2 4.4 5v1.9H52a7.2 7.2 0 0 0-14.4 0H26.4a7.2 7.2 0 0 0-14.4 0H4z" fill="#1e2a26" stroke="#b6e62e" stroke-width="1.7" stroke-linejoin="round"/>'
+  // glass band (windshield, side windows, rear glass in one shape)
+  +'<path d="M20.5 17.6Q23.8 12.9 29 12.4h6.2q5.6.7 9.4 5.2z" fill="#a8c3b4" opacity=".92"/>'
+  +'<path d="M31.8 12.5v5.1" stroke="#1e2a26" stroke-width="1.6"/>'
+  // door line + handle, side crease
+  +'<path d="M33.5 19.5v6.8M37 21.4h4.2" fill="none" stroke="rgba(182,230,46,.55)" stroke-width="1.2" stroke-linecap="round"/>'
+  +'<path d="M7 23.6q24 2.2 50-.4" fill="none" stroke="rgba(182,230,46,.35)" stroke-width="1.1" stroke-linecap="round"/>'
+  // headlight (front, right) + taillight (rear, left)
+  +'<path d="M56.5 21.6q2.6.7 3.4 2.2l-3.8.5z" fill="#e6ffb0"/>'
+  +'<path d="M4.6 21.8l3.4-.6-.4 2.4-3-.4z" fill="#e0483e"/>'
+  // wheels: dark tyre, lime rim ring, hub
+  +'<circle cx="19.2" cy="26.6" r="6" fill="#141c19" stroke="#b6e62e" stroke-width="1.5"/>'
+  +'<circle cx="19.2" cy="26.6" r="2.4" fill="none" stroke="#b6e62e" stroke-width="1.3"/>'
+  +'<circle cx="44.8" cy="26.6" r="6" fill="#141c19" stroke="#b6e62e" stroke-width="1.5"/>'
+  +'<circle cx="44.8" cy="26.6" r="2.4" fill="none" stroke="#b6e62e" stroke-width="1.3"/>'
   +'</svg>';}
 function initMap(){
   if(map||typeof L==="undefined")return;
@@ -4624,7 +4680,13 @@ function startTripViewer(token){
       handleNotificationAction(e.data.action,e.data.requestId);
     }
   });
-  if(!sb){toast("Could not load RoadMate services. Check your connection.");return;}
+  if(!sb){
+    show("auth");
+    setLoginStatus("RoadMate services could not load. Check your connection, close the app fully and reopen it, then tap Login.",true);
+    toast("Could not load RoadMate services. Check your connection.");
+    if("serviceWorker" in navigator)registerServiceWorker().catch(()=>{});
+    return;
+  }
   const tripToken=q.get("trip");
   if(tripToken&&tripToken.length>=32){startTripViewer(tripToken);return;}
   const {data}=await sb.auth.getSession();
