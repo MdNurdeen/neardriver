@@ -1172,7 +1172,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v43"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v44"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -2635,8 +2635,27 @@ async function renderNearby(radiusKm){
   el.querySelectorAll("[data-near]").forEach((node,i)=>node.addEventListener("click",()=>openDriverCard(rows[i].profile)));
   drawDriverPins(rows);
 }
+/* v44: approx rounding puts same-spot drivers in same cell, pin hidden
+   under YOU / each other. Spread display pins deterministically by
+   driver_id (dedupe is by id only) ~80m around approx point. Privacy
+   unchanged: offset is visual, derived from id, not exact location. */
+function spreadNearbyPins(rows){
+  const groups=new Map();
+  rows.forEach(d=>{const k=d.pos[0].toFixed(5)+","+d.pos[1].toFixed(5);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d);});
+  const myA=myPos?approx(myPos):null;
+  return rows.map(d=>{
+    const k=d.pos[0].toFixed(5)+","+d.pos[1].toFixed(5),g=groups.get(k);
+    const nearMe=myA&&Math.abs(d.pos[0]-myA[0])<0.001&&Math.abs(d.pos[1]-myA[1])<0.001;
+    if(g.length<2&&!nearMe)return{...d,displayPos:d.pos};
+    let h=0;for(const c of String(d.driver_id))h=(h*31+c.charCodeAt(0))>>>0;
+    const idx=g.indexOf(d),angle=g.length>1?(idx/g.length)*Math.PI*2+(h%60)*Math.PI/180:(h%360)*Math.PI/180;
+    const r=0.00075;
+    return{...d,displayPos:[d.pos[0]+Math.cos(angle)*r,d.pos[1]+Math.sin(angle)*r/Math.max(0.3,Math.cos(d.pos[0]*Math.PI/180))]};
+  });
+}
 function drawDriverPins(rows){
   if(!map)return;
+  rows=spreadNearbyPins(rows);
   /* Matched driver already has exact live marker; skip their approx nearby pin or they appear twice. */
   const matchedId=(activeRequest&&activeRequest.status==="accepted")?otherDriverId():null;
   const keep=new Set();
@@ -2645,11 +2664,11 @@ function drawDriverPins(rows){
     const pinKey=(d.profile.first_name||"")+"|"+photoKey(d.profile);
     const existing=driverLayers.get(d.driver_id);
     if(existing){
-      existing.setLatLng(d.pos);existing._profile=d.profile;
+      existing.setLatLng(d.displayPos||d.pos);existing._profile=d.profile;
       if(existing._pinKey!==pinKey){existing.setIcon(L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name)}));existing._pinKey=pinKey;}
       return;
     }
-    const m=L.marker(d.pos,{icon:L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name)})}).addTo(map);
+    const m=L.marker(d.displayPos||d.pos,{icon:L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name)})}).addTo(map);
     m._profile=d.profile;m._pinKey=pinKey;
     m.on("click",()=>openDriverCard(m._profile));
     driverLayers.set(d.driver_id,m);
