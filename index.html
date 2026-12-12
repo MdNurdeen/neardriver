@@ -857,6 +857,12 @@ setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").len
 
 // Offers never below Call 911 on home
 (function(){const o=document.getElementById("open-requests");if(o)o.style.display="none";})();
+
+// Fix test bugs
+(function(){const o=document.getElementById("drawer-offers"),d=document.getElementById("drawer-drivers");
+if(o)o.onclick=()=>{document.getElementById("drawer").classList.add("hidden");const r=document.getElementById("open-requests");if(r){r.style.display="";r.scrollIntoView();}};
+if(d)d.onclick=()=>{document.getElementById("drawer").classList.add("hidden");if(map)map.setZoom(11);};
+document.querySelectorAll("button").forEach(b=>{if(b.textContent.includes("Cancel request"))b.onclick=()=>location.reload();});})();
 </script>
 </body>
 </html>
