@@ -823,6 +823,10 @@ let seen=new Set();setInterval(()=>{document.querySelectorAll("#open-requests .d
 
 // Sound alert
 (function(){let last="";setInterval(()=>{const el=document.querySelector("#open-requests .driver");const t=el?el.textContent:"";if(t&&t!==last&&document.getElementById("toggle-avail")?.checked){try{const a=new(window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.6);o.stop(a.currentTime+.6);}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200]);}last=t;},4000);})();
-setInterval(()=>{const j=document.getElementById("btn-join");if(j&&sbUser&&document.getElementById("view-profile")&&!document.getElementById("view-profile").classList.contains("hidden"))j.style.display="none";},1000);</script>
+setInterval(()=>{const j=document.getElementById("btn-join");if(j&&sbUser&&document.getElementById("view-profile")&&!document.getElementById("view-profile").classList.contains("hidden"))j.style.display="none";},1000);
+// Hide stale list, ignore once
+(function(){const o=document.getElementById("open-requests");if(o)o.style.display="none";
+document.addEventListener("click",e=>{if(e.target.textContent.trim()==="Ignore"||e.target.textContent.trim()==="✕"){const sh=document.getElementById("sheet-incoming");if(sh)sh.classList.add("hidden");}});})();
+</script>
 </body>
 </html>
