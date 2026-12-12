@@ -330,6 +330,31 @@ body.map-full #btn-offers-map{display:block}
 #nav-steps .nav-step .dist{margin-left:auto;flex:none;color:var(--muted);font-size:13px;font-weight:700;white-space:nowrap}
 .nav-guidance-row{display:flex;gap:10px;margin-top:12px}
 .nav-guidance-row button{flex:1}
+
+/* v35 theme fix: moving line on TOP edge of bottom tab in theme
+   colours (lemon #b6e62e / dark #26302e, no blue), no emoji in
+   bottom tab/sheet, refined GO LIVE (lemon #b6e62e bg + white text/ring, normal weight, Noor correction) */
+#bottom-bar{overflow:visible}
+#bottom-bar::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:3px;border-radius:999px;background:transparent;pointer-events:none}
+#bottom-bar::after{content:"";position:absolute;top:-1px;left:14px;width:72px;height:3px;border-radius:999px;background:linear-gradient(90deg,var(--dark),var(--lemon));opacity:0;pointer-events:none}
+#bottom-bar.on::before{background:var(--lemon-soft)}
+#bottom-bar.on::after{opacity:1;animation:topline 2.2s ease-in-out infinite}
+#bottom-bar.warn::before{background:#f3e5b8}
+#bottom-bar.warn::after{opacity:1;background:linear-gradient(90deg,#7a5a12,#d9a514);animation:topline 2.2s ease-in-out infinite}
+@keyframes topline{0%{left:14px}50%{left:calc(100% - 86px)}100%{left:14px}}
+#bottom-bar.on{background:#fff;animation:none}
+#btn-online-centre .online-underline{display:none!important}
+#btn-online-centre .online-main{font-weight:700}
+.online-row-icon{background:var(--lemon-soft);color:var(--dark)}
+.online-row-icon svg{width:19px;height:19px;display:block}
+#btn-golive.live .hand-circle{font-size:0}
+#btn-golive.live .hand-circle svg{width:44px;height:44px;display:block}
+#btn-go-big{width:104px;height:104px;background:var(--lemon);color:#fff;border:4px solid #fff;box-shadow:0 8px 24px rgba(140,180,20,.35),inset 0 0 0 1px rgba(255,255,255,.7)}
+#btn-go-big .go-word{font-size:30px;font-weight:600;letter-spacing:.5px;color:#fff;text-shadow:0 1px 2px rgba(90,120,0,.35)}
+#btn-go-big .live-word{font-size:13px;font-weight:600;letter-spacing:2.5px;color:#fff;text-shadow:0 1px 2px rgba(90,120,0,.35)}
+#btn-golive{background:var(--lemon);color:#fff;font-weight:600;letter-spacing:.3px;box-shadow:0 6px 18px rgba(140,180,20,.30);text-shadow:0 1px 2px rgba(90,120,0,.35)}
+#btn-golive:active,#btn-go-big:active{background:#a5d61f}
+@media(prefers-reduced-motion:reduce){#bottom-bar.on::after,#bottom-bar.warn::after{animation:none;left:calc(50% - 36px)}}
 </style>
 </head>
 <body>
@@ -355,7 +380,7 @@ body.map-full #btn-offers-map{display:block}
 </div>
 <section id="online-sheet" role="dialog" aria-modal="false" aria-labelledby="online-sheet-title" aria-hidden="true">
   <div class="grab" id="online-grab" aria-hidden="true"></div>
-  <button class="x" id="btn-online-close" type="button" aria-label="Close online panel">✕</button>
+  <button class="x" id="btn-online-close" type="button" aria-label="Close online panel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <h2 id="online-sheet-title">You're offline</h2>
   <p class="small" id="online-sheet-sub" style="margin:0"></p>
   <div id="online-sheet-rows"></div>
@@ -732,7 +757,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v34"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v35"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
@@ -1697,13 +1722,13 @@ function renderLiveStatus(){
       :"Reachable when app is closed · alerts ON until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+")")
     :"Alerts are off. Turn them on to stay reachable when RoadMate is closed.";
   $("#online-sheet-rows").innerHTML=
-    `<div class="online-row"><span class="online-row-icon" aria-hidden="true">◎</span><span class="grow"><strong>${live?"Live now":"Offline now"}</strong><br><span class="small">${esc(since)}</span></span></div>`
-    +`<div class="online-row"><span class="online-row-icon" aria-hidden="true">◷</span><span class="grow"><strong>Alert shift</strong><br><span class="small">${esc(alerts)}</span></span>`
+    `<div class="online-row"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="grow"><strong>${live?"Live now":"Offline now"}</strong><br><span class="small">${esc(since)}</span></span></div>`
+    +`<div class="online-row"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="grow"><strong>Alert shift</strong><br><span class="small">${esc(alerts)}</span></span>`
     +(!shiftOn&&m.action==="alerts"?`<button type="button" class="wl-toggle" data-online-alerts>Turn on</button>`:"")+`</div>`
-    +(live?`<div class="online-row"><span class="online-row-icon" aria-hidden="true">☀</span><span class="grow"><strong>Keep screen on</strong><br><span class="small">${wakeLockSentinel?"Screen stays on while you're online (uses more battery).":wakeLockWanted?"Keeping screen on… if your phone allows it.":"Screen may sleep. Alerts still reach you if on."}</span></span><button type="button" class="wl-toggle" data-wl-toggle aria-pressed="${wakeLockWanted}">${wakeLockWanted?"On":"Off"}</button></div>`:"");
+    +(live?`<div class="online-row"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg></span><span class="grow"><strong>Keep screen on</strong><br><span class="small">${wakeLockSentinel?"Screen stays on while you're online (uses more battery).":wakeLockWanted?"Keeping screen on… if your phone allows it.":"Screen may sleep. Alerts still reach you if on."}</span></span><button type="button" class="wl-toggle" data-wl-toggle aria-pressed="${wakeLockWanted}">${wakeLockWanted?"On":"Off"}</button></div>`:"");
   const gb=$("#btn-go-big");if(gb)gb.classList.toggle("hidden",live||$("#view-home").classList.contains("hidden"));
   const go=$("#btn-golive"),blocked=live&&!!activeRequest;
-  go.innerHTML=live?'<span class="hand-circle" aria-hidden="true">✋</span><span>GO OFFLINE</span>':"GO LIVE";
+  go.innerHTML=live?'<span class="hand-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 11.2V6a1.35 1.35 0 0 1 2.7 0v4.4V4.9a1.35 1.35 0 0 1 2.7 0v5.5V5.6a1.35 1.35 0 0 1 2.7 0v5.8V7.8a1.35 1.35 0 0 1 2.7 0v6.1c0 3.9-2.6 6.6-6.2 6.6-2.5 0-4.1-1-5.6-3.2L5 14.1c-.5-.8-.3-1.7.4-2.2.6-.4 1.5-.3 2 .3l.8 1Z"/></svg></span><span>GO OFFLINE</span>':"GO LIVE";
   go.setAttribute("aria-label",live?"Go offline":"Go live");
   go.classList.toggle("live",live);go.setAttribute("aria-pressed",String(live));go.disabled=blocked;
   $("#online-sheet-note").textContent=blocked
@@ -1804,7 +1829,7 @@ async function setLive(on,silent){
   if(!on){liveSinceAt=0;try{localStorage.removeItem("rm_live_since");}catch(e){}}
   localStorage.setItem("rm_live",on?"1":"0");
   const b=$("#btn-golive");
-  b.innerHTML=on?'<span class="hand-circle" aria-hidden="true">✋</span><span>GO OFFLINE</span>':"GO LIVE";b.classList.toggle("live",on);b.setAttribute("aria-pressed",on);
+  b.innerHTML=on?'<span class="hand-circle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.2 11.2V6a1.35 1.35 0 0 1 2.7 0v4.4V4.9a1.35 1.35 0 0 1 2.7 0v5.5V5.6a1.35 1.35 0 0 1 2.7 0v5.8V7.8a1.35 1.35 0 0 1 2.7 0v6.1c0 3.9-2.6 6.6-6.2 6.6-2.5 0-4.1-1-5.6-3.2L5 14.1c-.5-.8-.3-1.7.4-2.2.6-.4 1.5-.3 2 .3l.8 1Z"/></svg></span><span>GO OFFLINE</span>':"GO LIVE";b.classList.toggle("live",on);b.setAttribute("aria-pressed",on);
   clearInterval(heartbeat);
   if(on){startWatching();await pushPresence(true,true);heartbeat=setInterval(()=>pushPresence(true,true),20000);pollAll();if(myPos&&map)recenter();}
   else{await pushPresence(false,true);stopSound();stopLiveLocation(true);drawDriverPins([]);}
