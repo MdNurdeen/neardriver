@@ -336,7 +336,7 @@ const DEMO_DRIVERS = [
   {name:"Simran", platform:"Uber", vehicle:"Silver Nissan Rogue", rating:4.9, helps:7, dLat:-0.014, dLng:-0.012, offers:["Jump start","Booster pack","Translation help"]}
 ];
 let radiusKm = 5;
-const HELP_TYPES = ["Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
+const HELP_TYPES = ["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
 
 function toast(msg){
   const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);
@@ -804,6 +804,10 @@ t.onclick=()=>{const login=t.dataset.login!=="1";t.dataset.login=login?"1":"0";t
 sec.querySelectorAll("label").forEach((l,i)=>{l.style.display=login?(i<4?"none":""):""}); sec.querySelectorAll("button").forEach(b=>{if(b.textContent==="Next"||b.textContent==="Back")b.style.display=login?"none":""});const o=document.getElementById("my-offers");if(o)o.style.display=login?"none":"";};
 join.addEventListener("click",async()=>{if(t.dataset.login!=="1")return;const email=document.getElementById("f-email").value.trim(),pass=document.getElementById("f-pass").value;if(!sb||!email||!pass)return;const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error){toast("Login failed: "+r.error.message);return;}sbUser=r.data.user;const pr=await sb.from("profiles").select("*").eq("id",sbUser.id).single();if(!pr.data){const nm=(document.getElementById("f-name")?.value||email.split("@")[0]).trim();await sb.from("profiles").upsert({id:sbUser.id,first_name:nm,platform:"",vehicle:"",help_offered:[]});profile={name:nm,platform:"",vehicle:"",offers:[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}else if(pr.data){profile={name:pr.data.first_name,platform:pr.data.platform,vehicle:pr.data.vehicle,offers:pr.data.help_offered||[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}show("home");toast("Welcome back.");},true);
 })();
+
+// Edit profile form
+(function(){const v=document.getElementById("view-profile");if(!v)return;const b=document.createElement("button");b.className="btn";b.textContent="Edit profile information";b.style.cssText="background:#b6e62e;color:#000;font-weight:800;margin:12px 0";v.appendChild(b);
+b.onclick=()=>{show("setup");const n=document.getElementById("f-name");if(n)n.value=profile.name||"";};})();
 </script>
 </body>
 </html>
