@@ -72,6 +72,19 @@ body.map-full #btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-
 body.map-full #golive-wrap{display:flex}
 #btn-golive{pointer-events:auto;border-radius:999px;background:var(--lemon);color:#000;font-size:16px;font-weight:900;letter-spacing:.4px;padding:16px 40px;box-shadow:0 4px 16px rgba(0,0,0,.28)}
 #btn-golive.live{background:var(--red);color:#fff}
+.live-status{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border-radius:16px;padding:12px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:14.5px;line-height:1.4}
+.live-status .dot{flex:none;width:12px;height:12px;border-radius:50%;background:#9aa5a1}
+.live-status.on{border-color:#b9d98a;background:var(--lemon-soft)}
+.live-status.on .dot{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:livepulse 1.8s ease-out infinite}
+.live-status.warn{border-color:#e8cf8a;background:#fdf6dd}
+.live-status.warn .dot{background:#d97706}
+.live-status .grow{flex:1;min-width:0}
+.live-status .sub2{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.live-status .wl-toggle{flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-size:12px;font-weight:800;color:var(--ink)}
+@keyframes livepulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.45)}100%{box-shadow:0 0 0 9px rgba(34,197,94,0)}}
+#live-status-map{display:none;position:fixed;top:calc(70px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:890;width:min(520px,calc(100vw - 24px));box-shadow:0 2px 12px rgba(0,0,0,.2);padding:9px 13px;font-size:13.5px}
+body.map-full #live-status-map{display:flex}
+body.map-full #view-home .live-status{display:none}
 #btn-enable-sound{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3000;border-radius:999px;background:var(--lemon);color:#000;font-size:15px;font-weight:900;padding:12px 22px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
 #btn-recenter{display:none;position:fixed;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.22);align-items:center;justify-content:center;padding:0;color:#80868b}
 body.map-full #btn-recenter{display:flex}
@@ -207,6 +220,7 @@ body.map-full #btn-recenter{display:flex}
 </header>
 <button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
+<div id="live-status-map" class="live-status" role="status" aria-live="polite"></div>
 <div id="golive-wrap"><button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button></div>
 <button id="btn-enable-sound" class="hidden" type="button">🔔 Tap to enable sound</button>
 <button id="btn-recenter" type="button" aria-label="Bring map back to me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button>
@@ -261,6 +275,7 @@ body.map-full #btn-recenter{display:flex}
     </div>
   </section>
   <section id="view-home" class="hidden">
+    <div id="live-status-home" class="live-status" role="status" aria-live="polite"></div>
     <div class="plain">
       <strong>How RoadMate works</strong>
       <p class="small" style="margin:6px 0 0">1. Tap the map, then <b>GO LIVE</b> so nearby drivers can see you can help.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat or call in the app, and live locations connect until resolved.</p>
@@ -578,13 +593,17 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v29"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v30"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
 const OFFER_TYPES=["General help","Jump start","Booster cables","Booster pack","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help"];
-let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=null,routeLine=null;
+let user=null,profile=null,map=null,myMarker=null,driverLayers=new Map(),exactMarker=null,routeLine=null;
 let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterTimer=null;
+/* v30 online clarity: heartbeat freshness, wake lock, recovery */
+let lastPresenceAt=0,lastPresenceCell="",presenceInFlight=false,presenceTimer=null;
+let wakeLockSentinel=null,wakeLockFailed=false,wakeLockWanted=localStorage.getItem("rm_wakelock")!=="0";
+let nearbyRadiusKm=5,matchFittedFor=null,alertRenewedFor=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
 let alertShift={active:false,expires_at:null,paused_until:null},alertAreaAt=0,pendingOffers=false,pendingNotifAction=null;
@@ -740,6 +759,10 @@ function drawOtherMarker(){
   if(myPos){drawRouteLine();maybeFetchRoadRoute();}
   const rr=validRoadRoute();
   exactMarker.bindPopup(esc(name)+(rr?" · "+rr.distKm.toFixed(1)+" km by road":(km!=null&&km<999?" · "+km.toFixed(1)+" km away":"")));
+  if(myPos&&activeRequest&&matchFittedFor!==activeRequest.id){
+    matchFittedFor=activeRequest.id;
+    try{map.fitBounds(L.latLngBounds([myPos,otherPos]).pad(0.25),{maxZoom:15});}catch(e){}
+  }
 }
 function renderLiveLocLine(){
   const el=$("#live-loc-line");if(!el)return;
@@ -788,6 +811,7 @@ function startLiveLocation(){
   liveLocTimer=setInterval(()=>{sendMyExactLocation(false);pollOtherLocation();},5000);
 }
 function stopLiveLocation(clearServer){
+  matchFittedFor=null;
   const reqId=liveLocFor||(activeRequest&&activeRequest.id);
   clearInterval(liveLocTimer);liveLocTimer=null;liveLocFor=null;
   otherPos=null;otherPosAt=0;lastSentLocAt=0;lastSentLocPos=null;clearRoadRoute();
@@ -802,6 +826,7 @@ function show(view){
   $("#btn-profile-icon").classList.toggle("hidden",view==="auth"||view==="trip");
   if(view!=="home")document.body.classList.remove("map-full");
   if(view==="home"&&map)setTimeout(()=>map.invalidateSize(),80);
+  renderLiveStatus();
   if(view==="profile")renderProfile();
   if(view==="history")loadHistory();
 }
@@ -920,7 +945,7 @@ async function enterApp(){
   await loadProfile();
   maybeShowTermsGate();
   await loadHiddenDrivers();await loadMyVehicle();
-  show("home"); initMap(); startWatching();
+  show("home"); initMap(); startWatching(); renderLiveStatus();
   activeRequest=null;setNeedHelpButton();
   await restoreActiveRequest();
   if(pendingCallView){pendingCallView=false;pollCallSignals();}
@@ -984,9 +1009,11 @@ function clearLocalAccountState(){
   try{hideIncomingCall(null);}catch(e){}
   try{stopCallPolling();}catch(e){}
   try{stopLiveLocation(false);}catch(e){}
-  [heartbeat,pollTimer,chatTimer,liveLocTimer,callPollTimer,ringTimer].forEach(t=>{try{clearInterval(t);}catch(e){}});
-  heartbeat=pollTimer=chatTimer=liveLocTimer=callPollTimer=ringTimer=null;
-  live=false;activeRequest=null;iAmHelper=false;otherProfile=null;
+  [heartbeat,pollTimer,chatTimer,liveLocTimer,callPollTimer,ringTimer,presenceTimer].forEach(t=>{try{clearInterval(t);}catch(e){}});
+  heartbeat=pollTimer=chatTimer=liveLocTimer=callPollTimer=ringTimer=presenceTimer=null;
+  live=false;lastPresenceAt=0;lastPresenceCell="";matchFittedFor=null;
+  if(wakeLockSentinel){const wl=wakeLockSentinel;wakeLockSentinel=null;try{wl.release();}catch(e){}}
+  try{drawDriverPins([]);}catch(e){}activeRequest=null;iAmHelper=false;otherProfile=null;
   openOffers=[];incomingId=null;unread=0;lastMsgId=0;
   chatMsgs=new Map();countedUnread=new Set();chatPollingFor=null;chatReadOnly=false;
   ignored=new Set();hiddenDrivers=new Set();myVehicle=null;matchedVehicle=null;
@@ -1282,22 +1309,131 @@ function scheduleAutoCenter(){
   if(!live)return;
   autoCenterTimer=setTimeout(()=>{if(live&&myPos&&map&&!map.getBounds().contains(myPos))recenter();},4000);
 }
-function startWatching(){
-  if(watchId!==null||!navigator.geolocation)return;
+function startWatching(restart){
+  if(!navigator.geolocation)return;
+  if(watchId!==null&&!restart)return;
+  if(watchId!==null){try{navigator.geolocation.clearWatch(watchId);}catch(e){}watchId=null;}
   watchId=navigator.geolocation.watchPosition(p=>{
     myPos=[p.coords.latitude,p.coords.longitude];
     try{localStorage.setItem("rm_last_pos",JSON.stringify(myPos));}catch(e){}
     setMyMarker();
-    if(live)pushPresence(true);
+    if(live)pushPresence(true,false);
     if(activeRequest&&activeRequest.status==="accepted")sendMyExactLocation(false);
     if(alertShift.active&&Date.now()-alertAreaAt>5*60*1000)refreshAlertArea();
   },()=>{},{enableHighAccuracy:true,maximumAge:10000});
 }
-async function pushPresence(on){
-  if(!sb||!user||!myPos)return;
-  const a=approx(myPos);
-  await sb.from("presence").upsert({driver_id:user.id,available:on,approx_lat:a[0],approx_lng:a[1],updated_at:new Date().toISOString()});
+async function pushPresence(on,force){
+  if(!sb||!user||!myPos)return false;
+  const a=approx(myPos),cell=a[0]+","+a[1],now=Date.now();
+  /* Throttle: GPS fires often; presence only needs ~20 s or a new
+     ~500 m cell. Forced pushes (GO LIVE, return to app) always send. */
+  if(on&&!force&&presenceInFlight)return false;
+  if(on&&!force&&cell===lastPresenceCell&&now-lastPresenceAt<20000)return false;
+  presenceInFlight=true;
+  try{
+    const {error}=await sb.from("presence").upsert({driver_id:user.id,available:on,approx_lat:a[0],approx_lng:a[1],updated_at:new Date().toISOString()});
+    if(error)throw error;
+    if(on){lastPresenceAt=Date.now();lastPresenceCell=cell;}
+    else{lastPresenceAt=0;lastPresenceCell="";}
+    renderLiveStatus();
+    return true;
+  }catch(e){renderLiveStatus();return false;}
+  finally{presenceInFlight=false;}
 }
+function presenceAgeText(){
+  if(!lastPresenceAt)return "not sent yet";
+  const sec=Math.max(0,Math.round((Date.now()-lastPresenceAt)/1000));
+  if(sec<8)return "updated just now";
+  if(sec<60)return "updated "+sec+"s ago";
+  return "last seen "+Math.round(sec/60)+" min ago";
+}
+function remainingText(ts){
+  const ms=new Date(ts).getTime()-Date.now();
+  if(!(ms>0))return "ended";
+  const mins=Math.round(ms/60000);
+  if(mins<60)return mins+" min left";
+  return Math.floor(mins/60)+"h "+String(mins%60).padStart(2,"0")+"m left";
+}
+function timeText(ts){return new Date(ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+function wakeLockSupported(){return "wakeLock" in navigator&&!!navigator.wakeLock.request;}
+async function syncWakeLock(){
+  const want=live&&wakeLockWanted&&document.visibilityState==="visible";
+  if(want&&!wakeLockSentinel&&wakeLockSupported()){
+    try{
+      wakeLockSentinel=await navigator.wakeLock.request("screen");wakeLockFailed=false;
+      wakeLockSentinel.addEventListener("release",()=>{wakeLockSentinel=null;renderLiveStatus();});
+    }catch(e){wakeLockSentinel=null;wakeLockFailed=true;}
+  }else if(!want&&wakeLockSentinel){
+    const wl=wakeLockSentinel;wakeLockSentinel=null;
+    try{await wl.release();}catch(e){}
+  }
+  renderLiveStatus();
+}
+function liveStatusModel(){
+  const shiftOn=!!alertShift.active&&alertShift.expires_at&&Date.now()<new Date(alertShift.expires_at).getTime();
+  const paused=shiftOn&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
+  const granted=typeof Notification!=="undefined"&&Notification.permission==="granted";
+  if(live){
+    const fresh=lastPresenceAt&&Date.now()-lastPresenceAt<50000&&navigator.onLine!==false;
+    if(fresh)return{cls:"on",main:"You're LIVE · drivers near you can see you",
+      sub:presenceAgeText()+(wakeLockSentinel?" · screen stays on while LIVE (uses more battery)":wakeLockWanted&&wakeLockSupported()&&!wakeLockFailed?" · keeping screen on…":" · screen may sleep — alerts cover you if on")+(shiftOn?" · alerts also ON until "+timeText(alertShift.expires_at):"")};
+    return{cls:"warn",main:"You're LIVE, but connection paused",
+      sub:(navigator.onLine===false?"No internet. ":"")+"Reconnecting… "+presenceAgeText()+". Keep RoadMate open."};
+  }
+  if(shiftOn&&paused)return{cls:"warn",main:"Offline on map · alerts paused until "+timeText(alertShift.paused_until),
+    sub:"Shift stays on until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+"). Resume alerts in the menu."};
+  if(shiftOn)return{cls:"on",main:"Offline on map · alerts ON until "+timeText(alertShift.expires_at),
+    sub:remainingText(alertShift.expires_at)+" · reachable when app is closed. GO LIVE to show on map."};
+  if(granted)return{cls:"",main:"You're offline · stay reachable when app is closed",
+    sub:"Tap here to turn alerts on for your shift. Drivers can't see you on the map until you GO LIVE.",action:"alerts"};
+  return{cls:"",main:"You're offline · drivers can't see you",
+    sub:"Tap here, then GO LIVE on the map. Turn on alerts to stay reachable with the app closed.",action:"map"};
+}
+function renderLiveStatus(){
+  const m=user?liveStatusModel():null;
+  [["#live-status-home",true],["#live-status-map",false]].forEach(([sel,home])=>{
+    const el=$(sel);if(!el)return;
+    if(!m){el.classList.add("hidden");el.innerHTML="";return;}
+    el.classList.remove("hidden");
+    el.className="live-status "+m.cls;
+    el.innerHTML=`<span class="dot"></span><span class="grow"><strong>${esc(m.main)}</strong><span class="sub2">${esc(m.sub)}</span></span>`
+      +(home&&live?`<button type="button" class="wl-toggle" data-wl-toggle aria-pressed="${wakeLockWanted}">Keep screen on: ${wakeLockWanted?"On":"Off"}</button>`:"");
+    el.style.cursor=m.action?"pointer":"default";
+    el.onclick=e=>{
+      if(e.target.closest("[data-wl-toggle]"))return;
+      if(m.action==="alerts"&&typeof enableAlerts==="function")enableAlerts();
+      else if(m.action==="map"){document.body.classList.add("map-full");setTimeout(()=>{if(map){map.invalidateSize();if(myPos)map.setView(myPos,Math.max(map.getZoom(),14));}},60);}
+    };
+    const wl=el.querySelector("[data-wl-toggle]");
+    if(wl)wl.addEventListener("click",e=>{
+      e.stopPropagation();
+      wakeLockWanted=!wakeLockWanted;wakeLockFailed=false;
+      try{localStorage.setItem("rm_wakelock",wakeLockWanted?"1":"0");}catch(err){}
+      syncWakeLock();
+      toast(wakeLockWanted?"Screen will stay on while you're LIVE. Uses more battery.":"Screen can sleep again. Alerts still reach you if on.");
+    });
+  });
+}
+/* Return-to-app recovery: iOS pauses timers/GPS in background, so on
+   foreground / bfcache restore / back online, re-push presence at once,
+   restart GPS watch, re-acquire wake lock, refresh offers + shift. */
+function recoverOnline(reason){
+  if(!user)return;
+  renderLiveStatus();
+  if(document.visibilityState!=="visible")return;
+  startWatching(true);
+  if(live)pushPresence(true,true);
+  syncWakeLock();
+  if(typeof restoreAlertShift==="function")restoreAlertShift().catch(()=>{});
+  pollAll().catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")recoverOnline("visible");
+  else syncWakeLock();
+});
+window.addEventListener("pageshow",e=>{if(e.persisted)recoverOnline("pageshow");});
+window.addEventListener("online",()=>recoverOnline("online"));
+window.addEventListener("offline",()=>renderLiveStatus());
 /* GO LIVE / GO OFFLINE feedback tones (v17): short, quiet, no files.
    Rising two notes = live, falling two notes = offline. Primed inside
    the tap gesture so iOS allows audio; played only after a successful
@@ -1350,8 +1486,9 @@ async function setLive(on,silent){
   const b=$("#btn-golive");
   b.textContent=on?"GO OFFLINE":"GO LIVE";b.classList.toggle("live",on);b.setAttribute("aria-pressed",on);
   clearInterval(heartbeat);
-  if(on){startWatching();await pushPresence(true);heartbeat=setInterval(()=>pushPresence(true),30000);pollAll();if(myPos&&map)recenter();}
-  else{await pushPresence(false);stopSound();stopLiveLocation(true);}
+  if(on){startWatching();await pushPresence(true,true);heartbeat=setInterval(()=>pushPresence(true,true),20000);pollAll();if(myPos&&map)recenter();}
+  else{await pushPresence(false,true);stopSound();stopLiveLocation(true);drawDriverPins([]);}
+  syncWakeLock();renderLiveStatus();
   if(changed&&!silent)playLiveTone(on);
 }
 $("#btn-golive").addEventListener("click",()=>{primeLiveAudio();setLive(!live);});
@@ -1374,9 +1511,10 @@ $("#drawer-home").addEventListener("click",()=>{closeDrawer();document.body.clas
 $("#drawer-drivers").addEventListener("click",async()=>{
   const body=$("#drawer-body");
   body.innerHTML=`<label>Show drivers within<select id="radius-sel"><option value="2">2 km</option><option value="5" selected>5 km</option><option value="10">10 km</option><option value="15">15 km</option><option value="999">All drivers</option></select></label><div id="nearby-list"><p class="small">Loading…</p></div>`;
-  $("#radius-sel").addEventListener("change",e=>renderNearby(Number(e.target.value)));
+  $("#radius-sel").value=String(nearbyRadiusKm);
+  $("#radius-sel").addEventListener("change",e=>{nearbyRadiusKm=Number(e.target.value);renderNearby(nearbyRadiusKm);});
   if(map)map.setZoom(11);
-  renderNearby(5);
+  renderNearby(nearbyRadiusKm);
 });
 $("#drawer-offers").addEventListener("click",()=>{closeDrawer();renderOffers();openSheet("sheet-offers");});
 $("#btn-offers-map").addEventListener("click",()=>{renderOffers();openSheet("sheet-offers");});
@@ -1450,36 +1588,54 @@ async function openHistoryChat(r){
 /* ---------- Nearby drivers ---------- */
 async function fetchNearby(radiusKm){
   if(!sb||!user)return[];
+  /* Presence heartbeat is 20 s while LIVE+open; 150 s stale window
+     means a closed/backgrounded app drops off the map in ~2.5 min
+     instead of haunting it for 15. Alert shift covers closed app. */
   const {data:pres}=await sb.from("presence").select("*").eq("available",true).neq("driver_id",user.id)
-    .gt("updated_at",new Date(Date.now()-15*60*1000).toISOString());
+    .gt("updated_at",new Date(Date.now()-150*1000).toISOString());
   if(!pres||!pres.length)return[];
-  const ids=pres.map(p=>p.driver_id).filter(id=>!hiddenDrivers.has(id));
+  const freshest=new Map();
+  pres.forEach(p=>{
+    if(hiddenDrivers.has(p.driver_id))return;
+    if(p.approx_lat==null||p.approx_lng==null)return;
+    const prev=freshest.get(p.driver_id);
+    if(!prev||new Date(p.updated_at)>new Date(prev.updated_at))freshest.set(p.driver_id,p);
+  });
+  const rows=[...freshest.values()];
+  const ids=rows.map(p=>p.driver_id);
   if(!ids.length)return[];
   const {data:profs}=await sb.from("profiles").select("id,first_name,platform,help_offered,rating,helps_given,photo_data").in("id",ids);
   const byId={};(profs||[]).forEach(p=>byId[p.id]=p);
-  return pres.filter(p=>!hiddenDrivers.has(p.driver_id)).map(p=>({driver_id:p.driver_id,profile:byId[p.driver_id]||{first_name:"Driver"},pos:[p.approx_lat,p.approx_lng],km:distKm(myPos,[p.approx_lat,p.approx_lng])}))
+  return rows.map(p=>({driver_id:p.driver_id,profile:byId[p.driver_id]||{first_name:"Driver"},pos:[p.approx_lat,p.approx_lng],km:distKm(myPos,[p.approx_lat,p.approx_lng]),seenAt:new Date(p.updated_at).getTime()}))
     .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
 }
 async function renderNearby(radiusKm){
   const el=$("#nearby-list");if(!el)return;
   const rows=await fetchNearby(radiusKm);
   el.innerHTML=rows.length?rows.map((d,i)=>
-    `<div class="driver" data-near="${i}" style="cursor:pointer">${avatarHtml(d.profile)}<div class="grow"><strong>${esc(d.profile.first_name)}</strong> <span class="pill">Live</span><div class="small">${esc(d.profile.platform||"")}</div><div class="small">★ ${d.profile.rating||"New"} · ${d.profile.helps_given||0} helps · Can help: ${esc((d.profile.help_offered||[]).join(", ")||"General help")}</div></div><strong>~${d.km.toFixed(1)} km</strong></div>`).join("")
+    `<div class="driver" data-near="${i}" style="cursor:pointer">${avatarHtml(d.profile)}<div class="grow"><strong>${esc(d.profile.first_name)}</strong> <span class="pill">Live</span><div class="small">${esc(d.profile.platform||"")} · seen ${d.seenAt&&Date.now()-d.seenAt<45000?"just now":Math.max(1,Math.round((Date.now()-d.seenAt)/60000))+" min ago"}</div><div class="small">★ ${d.profile.rating||"New"} · ${d.profile.helps_given||0} helps · Can help: ${esc((d.profile.help_offered||[]).join(", ")||"General help")}</div></div><strong>~${d.km.toFixed(1)} km</strong></div>`).join("")
     :`<p class="small">No live drivers within ${radiusKm===999?"any distance":radiusKm+" km"} right now.</p>`;
   el.querySelectorAll("[data-near]").forEach((node,i)=>node.addEventListener("click",()=>openDriverCard(rows[i].profile)));
   drawDriverPins(rows);
 }
 function drawDriverPins(rows){
   if(!map)return;
-  driverLayers.forEach(l=>map.removeLayer(l));driverLayers=[];
   /* Matched driver already has exact live marker; skip their approx nearby pin or they appear twice. */
   const matchedId=(activeRequest&&activeRequest.status==="accepted")?otherDriverId():null;
+  const keep=new Set();
   rows.filter(d=>d.driver_id!==matchedId).forEach(d=>{
+    keep.add(d.driver_id);
+    const existing=driverLayers.get(d.driver_id);
+    if(existing){existing.setLatLng(d.pos);existing._profile=d.profile;return;}
     const icon=L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],
       html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin">${carSvg()}</div><div class="driver-pin-label">${esc(d.profile.first_name)}</div></div>`});
     const m=L.marker(d.pos,{icon}).addTo(map);
-    m.on("click",()=>openDriverCard(d.profile));
-    driverLayers.push(m);
+    m._profile=d.profile;
+    m.on("click",()=>openDriverCard(m._profile));
+    driverLayers.set(d.driver_id,m);
+  });
+  [...driverLayers.entries()].forEach(([id,m])=>{
+    if(!keep.has(id)){map.removeLayer(m);driverLayers.delete(id);}
   });
 }
 function openDriverCard(p,opts){
@@ -2803,16 +2959,18 @@ function renderAlerts(){
   if(!b)return;
   const on=!!alertShift.active;
   const sec=$("#alerts-section");if(sec)sec.classList.toggle("hidden",alertsHomeCardHidden());
-  const dr=$("#drawer-alerts");if(dr)dr.textContent=on?"Available for alerts · On":"Available for alerts";
-  b.textContent=on?"Turn off alerts":"Turn on alerts";
+  const dr=$("#drawer-alerts");if(dr)dr.textContent=on?"Available for alerts · On until "+timeText(alertShift.expires_at):"Available for alerts";
+  const granted=typeof Notification!=="undefined"&&Notification.permission==="granted";
+  b.textContent=on?"Turn off alerts":granted?"Stay reachable when app closed":"Turn on alerts";
   b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
   t.classList.toggle("hidden",!on);
   const paused=on&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
   pz.classList.toggle("hidden",!on);
   pz.textContent=paused?"Resume alerts":"Pause alerts 1 hour";
-  st.textContent=!on?"Alerts are off."
-    :paused?"Alerts paused until "+new Date(alertShift.paused_until).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+". Your shift stays on."
-    :"Alerts are ON until "+new Date(alertShift.expires_at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+". You can close the app.";
+  st.textContent=!on?(granted?"Alerts are off. One tap keeps you reachable for an 8-hour shift, app closed.":"Alerts are off.")
+    :paused?"Alerts paused until "+timeText(alertShift.paused_until)+". Shift stays on until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+")."
+    :"Alerts are ON until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+"). You can close the app.";
+  renderLiveStatus();
 }
 function urlB64ToUint8(b64){
   const pad="=".repeat((4-b64.length%4)%4);
@@ -2984,6 +3142,29 @@ async function disableAlerts(silent){
   renderAlerts();
   if(!silent)toast("Alerts are off. Your nearby area is no longer kept.");
 }
+let alertRenewing=false;
+async function maybeRenewAlertShift(){
+  if(alertRenewing||!sb||!user||!myPos||!alertShift.active||!alertShift.expires_at)return;
+  if(document.visibilityState!=="visible")return;
+  const left=new Date(alertShift.expires_at).getTime()-Date.now();
+  if(left<=0||left>60*60*1000)return;
+  if(alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime())return;
+  if(alertRenewedFor===alertShift.expires_at)return;
+  alertRenewing=true;
+  try{
+    const a=approx(myPos);
+    const {data,error}=await sb.rpc("set_alert_shift",
+      {p_active:true,p_lat:a[0],p_lng:a[1],p_radius_km:ALERT_RADIUS_KM,p_hours:SHIFT_HOURS});
+    const row=Array.isArray(data)?data[0]:data;
+    if(!error&&row){
+      alertRenewedFor=alertShift.expires_at;
+      alertShift={active:true,expires_at:row.expires_at,paused_until:row.paused_until||null};
+      alertAreaAt=Date.now();renderAlerts();
+      toast("Alert shift renewed until "+timeText(row.expires_at)+". You stay reachable.");
+    }
+  }catch(e){}
+  alertRenewing=false;
+}
 async function refreshAlertArea(){
   if(!sb||!user||!myPos||!alertShift.active)return;
   alertAreaAt=Date.now();
@@ -3116,13 +3297,15 @@ async function pollAll(){
     if(sb)sb.rpc("set_alert_shift",{p_active:false}).then(()=>{},()=>{});
     toast("Alert shift ended. Turn alerts on again for your next shift.");
   }
+  maybeRenewAlertShift();
   retryPendingCloses();
   await pollOffers();
   await pollActive();
-  if(live)renderNearby(5).catch(()=>{});else drawDriverPins([]);
+  if(live)renderNearby(nearbyRadiusKm).catch(()=>{});else drawDriverPins([]);
 }
 function startPolling(){
   clearInterval(pollTimer);pollAll();pollTimer=setInterval(pollAll,6000);
+  clearInterval(presenceTimer);presenceTimer=setInterval(()=>{renderLiveStatus();maybeRenewAlertShift();},5000);
 }
 
 /* ---------- Trip-share viewer (no account, token only) ---------- */
