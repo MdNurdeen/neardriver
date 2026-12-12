@@ -178,13 +178,11 @@ textarea{resize:vertical;height:auto;padding:14px 16px}
 .terms-check input{width:23px;height:23px;flex:none;margin:1px 0 0;accent-color:var(--dark)}
 .terms-check a{color:var(--ink);font-weight:700}
 
-/* ---------- home (v54, Noor Dec 12 13:58: map was sticking to
-   the top of the screen) ----------
-   One page, no stacked cards: header, simple plain text info at
-   the top (How RoadMate works, short + alerts status line), map
-   in the middle filling the space with GO LIVE on it, Safety as
-   plain text below, then the bottom tab. No card backgrounds,
-   borders, radii or shadows on home text. */
+/* ---------- home (v58, Noor Dec 12 14:03) ----------
+   One page, no stacked cards: header, map at the TOP with the
+   GO LIVE pill on it, alerts status line, Safety plain text,
+   How RoadMate works plain text at the BOTTOM, then bottom tab.
+   No card backgrounds, borders, radii or shadows on home text. */
 #view-home{display:flex;flex-direction:column;gap:14px;margin-top:0}
 .plain{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .plain>strong{font-size:16px;font-weight:700;letter-spacing:-.01em}
@@ -192,7 +190,7 @@ textarea{resize:vertical;height:auto;padding:14px 16px}
 #map-wrap{
   position:relative;flex:none;
   width:100vw;margin-inline:calc(50% - 50vw);
-  height:min(560px,max(300px,calc(100dvh - 540px)));
+  height:min(640px,max(340px,calc(100dvh - 430px)));
 }
 #map{
   width:100%;height:100%;
@@ -599,7 +597,27 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   box-shadow:0 2px 8px rgba(23,33,29,.24);
 }
 .me-pin-label{color:var(--lemon);letter-spacing:.1em}
-.me-pin.need + .me-pin-label{background:var(--red);color:#fff}
+.me-pin.need + .me-pin-label,.driver-pin.need + .driver-pin-label{background:var(--red);color:#fff}
+/* v58 (Noor): open help request = red pulse rings around the car,
+   own YOU pin and the requester's pin on other drivers' maps.
+   Rings stop once matched (need class only while status open). */
+.pin-pulse{
+  position:absolute;left:50%;top:50%;width:56px;height:38px;margin:-19px 0 0 -28px;
+  border:2.5px solid rgba(217,35,35,.9);border-radius:50%;
+  pointer-events:none;z-index:0;
+  animation:pin-pulse 1.6s ease-out infinite;
+}
+.pin-pulse::after{
+  content:"";position:absolute;inset:-2.5px;border:2.5px solid rgba(217,35,35,.9);
+  border-radius:50%;animation:pin-pulse 1.6s ease-out .8s infinite;
+}
+.me-pin.need svg,.driver-pin.need svg{position:relative;z-index:1}
+.driver-pin.need:after{display:none} /* red rings replace green live dot */
+@keyframes pin-pulse{
+  0%{transform:scale(.72);opacity:.95}
+  70%{opacity:.35}
+  100%{transform:scale(1.5);opacity:0}
+}
 
 /* ---------- turn-by-turn banner + steps (map view only) ---------- */
 #nav-banner{
@@ -809,7 +827,7 @@ body:not(.map-full) #nav-banner{display:none!important}
   #bottom-bar.on::after,#bottom-bar.warn::after{animation:none;left:calc(50% - 36px)}
   #online-sheet{transition:none}
   #nav-banner{transition:none}
-  .live-status.on .dot,.me-pin.need,.call-avatar-wrap.ringing::before,
+  .live-status.on .dot,.pin-pulse,.pin-pulse::after,.call-avatar-wrap.ringing::before,
   .call-avatar-wrap.ringing::after,.call-rec .rec-dot,#btn-go-big::before,#btn-golive:not(.live)::before{animation:none}
   button:active,#btn-go-big:active,#btn-enable-sound:active{transform:none}
   #btn-go-big:active{transform:translateX(-50%)}
@@ -902,15 +920,15 @@ body:not(.map-full) #nav-banner{display:none!important}
     </div>
   </section>
   <section id="view-home" class="hidden">
-    <div class="plain home-intro">
-      <strong>How RoadMate works</strong>
-      <p class="small" style="margin:6px 0 0">Tap <b>GO LIVE</b> on the map so nearby drivers can see you can help — it opens the full map, and the bottom bar keeps showing you are online.<br>Need help? Tap <b>I need help</b>, pick what you need, make an offer. A nearby driver accepts, then you chat or call in the app and live locations connect until it is resolved.</p>
-    </div>
-    <div id="alerts-compact" class="hidden" role="status"><span class="dot" aria-hidden="true"></span><span id="alerts-compact-text"></span></div>
     <div id="map-wrap"><div id="map"></div><button id="btn-go-big" class="hidden" type="button" aria-label="Go live"><span class="go-word">GO</span><span class="live-word">LIVE</span></button></div>
+    <div id="alerts-compact" class="hidden" role="status"><span class="dot" aria-hidden="true"></span><span id="alerts-compact-text"></span></div>
     <div class="plain">
       <strong>Safety first</strong>
       <p class="small" style="margin:6px 0 0">Real emergency? Call 911 first. RoadMate is driver-to-driver help, not emergency services.</p>
+    </div>
+    <div class="plain home-intro">
+      <strong>How RoadMate works</strong>
+      <p class="small" style="margin:6px 0 0">Tap <b>GO LIVE</b> on the map so nearby drivers can see you can help — it opens the full map, and the bottom bar keeps showing you are online.<br>Need help? Tap <b>I need help</b>, pick what you need, make an offer. A nearby driver accepts, then you chat or call in the app and live locations connect until it is resolved.</p>
     </div>
   </section>
   <section id="view-profile" class="card hidden">
@@ -1229,7 +1247,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v57"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v58"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1288,15 +1306,18 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v57 map pins: clean side-view car + name under it, no photo/round
-   profile on the map (Noor). Own pin label YOU; nearby + matched
-   helper pins show that driver's first name. Profile photos remain
-   in header, driver cards, offers, chat and call screens. */
-function driverPinHtml(p,name){
-  return `<div class="pin-wrap"><div class="driver-pin">${carSvg()}</div><div class="driver-pin-label">${esc(name||"Driver")}</div></div>`;
+/* v57/v58 map pins: clean side-view car + name under it, no
+   photo/round profile on the map (Noor). Own pin label YOU;
+   nearby + matched helper pins show that driver's first name.
+   v58: an OPEN help request adds red pulse rings around the car
+   (own YOU pin, and the requester's pin on other drivers' maps)
+   so it is noticeable; rings stop once matched. Profile photos
+   remain in header, driver cards, offers, chat and call screens. */
+function driverPinHtml(p,name,need){
+  return `<div class="pin-wrap"><div class="driver-pin${need?" need":""}">${need?'<span class="pin-pulse" aria-hidden="true"></span>':""}${carSvg()}</div><div class="driver-pin-label">${esc(name||"Driver")}</div></div>`;
 }
 function mePinHtml(need){
-  return `<div class="pin-wrap"><div class="me-pin${need?" need":""}">${carSvg()}</div><div class="me-pin-label">YOU</div></div>`;
+  return `<div class="pin-wrap"><div class="me-pin${need?" need":""}">${need?'<span class="pin-pulse" aria-hidden="true"></span>':""}${carSvg()}</div><div class="me-pin-label">YOU</div></div>`;
 }
 function vehicleText(v){
   if(!v)return "";
@@ -2219,7 +2240,7 @@ function initMap(){
 }
 function setMyMarker(){
   if(!map||!myPos)return;
-  const need=!!activeRequest;
+  const need=!!(activeRequest&&!iAmHelper&&activeRequest.status==="open"&&!requestIsDead(activeRequest));
   const pinKey=need?"need":"me";
   const makeIcon=()=>L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:mePinHtml(need)});
   if(myMarker){
@@ -2839,17 +2860,20 @@ function drawDriverPins(rows){
   rows=spreadNearbyPins(rows);
   /* Matched driver already has exact live marker; skip their approx nearby pin or they appear twice. */
   const matchedId=(activeRequest&&activeRequest.status==="accepted")?otherDriverId():null;
+  /* v58: drivers with an open help request pulse red on the map */
+  const needIds=new Set(visibleOffers().map(o=>o.requester_id));
   const keep=new Set();
   rows.filter(d=>d.driver_id!==matchedId).forEach(d=>{
     keep.add(d.driver_id);
-    const pinKey=d.profile.first_name||"";
+    const need=needIds.has(d.driver_id);
+    const pinKey=(d.profile.first_name||"")+"|"+(need?"need":"live");
     const existing=driverLayers.get(d.driver_id);
     if(existing){
       existing.setLatLng(d.displayPos||d.pos);existing._profile=d.profile;
-      if(existing._pinKey!==pinKey){existing.setIcon(L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name)}));existing._pinKey=pinKey;}
+      if(existing._pinKey!==pinKey){existing.setIcon(L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name,need)}));existing._pinKey=pinKey;}
       return;
     }
-    const m=L.marker(d.displayPos||d.pos,{icon:L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name)})}).addTo(map);
+    const m=L.marker(d.displayPos||d.pos,{icon:L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name,need)})}).addTo(map);
     m._profile=d.profile;m._pinKey=pinKey;
     m.on("click",()=>openDriverCard(m._profile));
     driverLayers.set(d.driver_id,m);
@@ -3121,6 +3145,7 @@ function setNeedHelpButton(){
   }
   b.innerHTML=label+'<span id="chat-badge-top" class="badge-dot hidden">0</span>';
   updateUnreadBadge();
+  if(typeof setMyMarker==="function")setMyMarker();
   if(typeof renderLiveStatus==="function")renderLiveStatus();
 }
 function showActive(){
