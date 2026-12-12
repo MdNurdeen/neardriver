@@ -794,6 +794,14 @@ function render(){head.textContent="Step "+(step+1)+" of 3 — "+titles[step]; g
 back.onclick=()=>{step=Math.max(0,step-1);render()};
 next.onclick=()=>{if(step===0&&!document.getElementById("f-name").value.trim()){toast("Enter your first name.");return;} step=Math.min(2,step+1);render()};
 render();})();
+
+// Login mode
+(function(){const sec=document.getElementById("view-setup");const join=document.getElementById("btn-join");
+const t=document.createElement("button");t.className="btn2";t.textContent="Already registered? Login";t.style.marginTop="10px";join.after(t);
+t.onclick=()=>{const login=t.dataset.login!=="1";t.dataset.login=login?"1":"0";t.textContent=login?"New here? Register":"Already registered? Login";join.textContent=login?"Login":"Register / Login";
+sec.querySelectorAll("label").forEach((l,i)=>{if(i<4)l.style.display=login?"none":""});const o=document.getElementById("my-offers");if(o)o.style.display=login?"none":"";};
+join.addEventListener("click",async()=>{if(t.dataset.login!=="1")return;const email=document.getElementById("f-email").value.trim(),pass=document.getElementById("f-pass").value;if(!sb||!email||!pass)return;const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error){toast("Login failed: "+r.error.message);return;}sbUser=r.data.user;const pr=await sb.from("profiles").select("*").eq("id",sbUser.id).single();if(pr.data){profile={name:pr.data.first_name,platform:pr.data.platform,vehicle:pr.data.vehicle,offers:pr.data.help_offered||[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}show("home");toast("Welcome back.");},true);
+})();
 </script>
 </body>
 </html>
