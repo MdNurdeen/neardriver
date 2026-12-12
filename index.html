@@ -590,7 +590,7 @@ let chatMsgs=new Map(),countedUnread=new Set(),chatPollingFor=null,chatReadOnly=
 let hiddenDrivers=new Set(),pendingPhoto=undefined,myVehicle=null,matchedVehicle=null;
 let reportTarget=null,reportReason="Other",tripShareToken=null,tripMap=null,tripMarker=null,tripTimer=null;
 /* v16 voice call */
-let callState=null,incomingCall=null,callPollTimer=null,callPollFor=null,lastSignalId=0,ringTimer=null,pendingCallView=false;
+let callState=null,incomingCall=null,callPollTimer=null,callPollFor=null,lastSignalId=0,ringTimer=null,ringbackTimer=null,pendingCallView=false;
 let callPollInFlight=false,callPollBackoffTimer=null,lastCallError="";
 let callOutcomeTimer=null,lastCallContext=null,recState=null,lastRecording=null,recordingStopPromise=null;
 const REPORT_REASONS=["Unsafe driving","Harassment or abuse","No-show","Asked for more money","Damage to my vehicle","Other"];
@@ -1241,7 +1241,7 @@ async function pushPresence(on){
 function updateSoundPill(){
   const el=document.getElementById("btn-enable-sound");if(!el)return;
   const blocked=!audioCtx||audioCtx.state!=="running";
-  const needed=(typeof soundTimer!=="undefined"&&soundTimer)||(typeof ringTimer!=="undefined"&&ringTimer);
+  const needed=(typeof soundTimer!=="undefined"&&soundTimer)||(typeof ringTimer!=="undefined"&&ringTimer)||(typeof ringbackTimer!=="undefined"&&ringbackTimer);
   el.classList.toggle("hidden",!(blocked&&needed));
 }
 function primeLiveAudio(){
@@ -1442,7 +1442,7 @@ $("#btn-enable-sound").addEventListener("click",()=>{
     updateSoundPill();
     if(audioCtx&&audioCtx.state==="running"){
       toast("Sound on");
-      if(ringTimer)ringBeep();else if(soundTimer)beep();
+      if(ringTimer)ringBeep();else if(ringbackTimer)ringbackTone();else if(soundTimer)beep();
     }
   };
   if(audioCtx&&audioCtx.state!=="running"&&audioCtx.resume){
@@ -2106,6 +2106,7 @@ function handleCallSignal(sig){
         lastCallError="Stage: applying call answer — "+((e&&e.message)||"invalid answer");
         endCallWithMessage("Call connection failed. Please use chat. ["+lastCallError+"]",{failed:true,title:"Connection failed"});
       });
+    stopRingback();
     setCallPhase("connecting","Connecting…");
     clearTimeout(callState.ringTimeout);
     callState.connectTimeout=setTimeout(()=>{
@@ -2129,25 +2130,112 @@ function flushPendingIce(){
   const queued=callState.pendingIce.splice(0);
   queued.forEach(c=>callState.pc.addIceCandidate(c).catch(()=>{}));
 }
-function ringBeep(){
-  if(navigator.vibrate)navigator.vibrate([400,200,400]);
+/* v25 call sounds: outgoing ringback, incoming ringtone, connected prompt.
+   All tones are generated (no audio files), clearly audible but soft-edged.
+   iOS silent switch / another call holding the audio session can still mute
+   web audio; the tap-to-enable pill is the recovery path. */
+let callToneNodes=[],lastRingAt=0,lastRingbackAt=0,connectedPromptTimer=null;
+function stopCallTones(){
+  const nodes=callToneNodes;callToneNodes=[];
+  nodes.forEach(n=>{
+    try{
+      const t=audioCtx?audioCtx.currentTime:0;
+      n.g.gain.cancelScheduledValues(t);
+      n.g.gain.setTargetAtTime(.0001,t,.015);
+      n.o.stop(t+.06);
+    }catch(e){}
+  });
+}
+function scheduleCallTone(freq,delay,dur,peak,type){
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=audioCtx.currentTime+delay;
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(peak,t+.03);
+  g.gain.setValueAtTime(peak,Math.max(t+.03,t+dur-.07));
+  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(g);g.connect(audioCtx.destination);
+  o.start(t);o.stop(t+dur+.05);
+  const node={o,g};callToneNodes.push(node);
+  o.onended=()=>{callToneNodes=callToneNodes.filter(n=>n!==node);};
+}
+function callAudioReady(retry){
   try{
-    unlockAudio();if(!audioCtx){updateSoundPill();return;}
+    unlockAudio();if(!audioCtx){updateSoundPill();return false;}
     if(audioCtx.state!=="running"){
       updateSoundPill();
       const p=audioCtx.resume();
-      if(p&&p.then)p.then(()=>{updateSoundPill();if(audioCtx.state==="running")ringBeep();}).catch(updateSoundPill);
-      return;
+      if(p&&p.then)p.then(()=>{updateSoundPill();if(audioCtx.state==="running")retry();}).catch(updateSoundPill);
+      return false;
     }
-    [660,880].forEach((f,i)=>{
-      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-      o.frequency.value=f;g.gain.value=.32;o.connect(g);g.connect(audioCtx.destination);
-      o.start(audioCtx.currentTime+i*.28);o.stop(audioCtx.currentTime+i*.28+.24);
-    });
-  }catch(e){}
+    return true;
+  }catch(e){updateSoundPill();return false;}
 }
-function startRinging(){stopRinging();ringBeep();ringTimer=setInterval(ringBeep,2400);}
-function stopRinging(){if(ringTimer){clearInterval(ringTimer);ringTimer=null;}updateSoundPill();}
+function ringBeep(){
+  // Incoming: pleasant melodic phone tune (E5-A5-C#6-A5-E5), loops ~3s.
+  if(navigator.vibrate)navigator.vibrate([400,200,400]);
+  if(Date.now()-lastRingAt<2500)return;
+  if(!callAudioReady(ringBeep))return;
+  lastRingAt=Date.now();
+  [[659.25,0],[880,.24],[1108.7,.48],[880,.78],[659.25,1.08],[880,1.38]].forEach(n=>
+    scheduleCallTone(n[0],n[1],.34,.32,"triangle"));
+}
+function startRinging(){stopRinging();lastRingAt=0;ringBeep();ringTimer=setInterval(ringBeep,3000);updateSoundPill();}
+function stopRinging(){
+  if(ringTimer){clearInterval(ringTimer);ringTimer=null;}
+  if(!ringbackTimer)stopCallTones();
+  updateSoundPill();
+}
+function ringbackTone(){
+  // Outgoing: classic dual-tone ringback (440+480 Hz), 1.6s on, pause, loop.
+  // Quieter than the ringtone, like a real phone earpiece ring.
+  if(Date.now()-lastRingbackAt<3400)return;
+  if(!callAudioReady(ringbackTone))return;
+  lastRingbackAt=Date.now();
+  scheduleCallTone(440,0,1.6,.13,"sine");
+  scheduleCallTone(480,0,1.6,.13,"sine");
+}
+function startRingback(){stopRingback();lastRingbackAt=0;ringbackTone();ringbackTimer=setInterval(ringbackTone,4000);updateSoundPill();}
+function stopRingback(){
+  if(ringbackTimer){clearInterval(ringbackTimer);ringbackTimer=null;}
+  if(!ringTimer)stopCallTones();
+  updateSoundPill();
+}
+function playConnectedChime(){
+  if(!callAudioReady(()=>{}))return;
+  scheduleCallTone(784,0,.28,.26,"triangle");
+  scheduleCallTone(1046.5,.22,.42,.26,"triangle");
+}
+function playConnectedPrompt(){
+  // Once per call, only after ICE connected + timer started (caller+callee).
+  // speechSynthesis on iOS PWA usually works after the Call/Accept tap, but
+  // can silently fail if activation expired; chime+on-screen text fallback.
+  if(!callState||callState.connectedPromptPlayed)return;
+  callState.connectedPromptPlayed=true;
+  setCallStateText("RoadMate call connected");
+  clearTimeout(connectedPromptTimer);
+  connectedPromptTimer=setTimeout(()=>{
+    if(callState&&callState.state==="in-call")
+      setCallStateText(callState.muted?"You are muted":"Connected");
+  },2600);
+  let spoke=false,chimed=false;
+  const chime=()=>{if(!chimed){chimed=true;playConnectedChime();}};
+  try{
+    if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){chime();return;}
+    const u=new SpeechSynthesisUtterance("RoadMate call connected");
+    u.lang="en-CA";u.rate=.95;u.volume=1;
+    const voices=speechSynthesis.getVoices?speechSynthesis.getVoices():[];
+    const v=voices.find(x=>/^en[-_]CA/i.test(x.lang))||voices.find(x=>/^en/i.test(x.lang));
+    if(v)u.voice=v;
+    u.onstart=()=>{spoke=true;};
+    u.onerror=chime;
+    speechSynthesis.speak(u);
+    setTimeout(()=>{if(!spoke&&!speechSynthesis.speaking)chime();},800);
+  }catch(e){chime();}
+}
+function stopConnectedPrompt(){
+  clearTimeout(connectedPromptTimer);connectedPromptTimer=null;
+  try{if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}
+}
 function callContextNow(){
   const name=otherProfile?otherProfile.first_name:"Your matched driver";
   const ctx={name,profile:otherProfile||{first_name:name},
@@ -2417,6 +2505,7 @@ function makePeerConnection(callId,iceServers){
     if(!callState||callState.pc!==pc)return;
     const st=pc.connectionState;
     if(st==="connected"){
+      stopRingback();stopRinging();
       callState.state="in-call";clearTimeout(callState.connectTimeout);clearTimeout(callState.ringTimeout);
       setCallPhase("in-call",callState.muted?"You are muted":"Connected");
       if(!callState.startedAt){
@@ -2426,6 +2515,7 @@ function makePeerConnection(callId,iceServers){
           const sec=Math.floor((Date.now()-callState.startedAt)/1000);
           $("#call-timer").textContent=fmtCallDuration(sec);
         },500);
+        playConnectedPrompt();
       }
     }else if(st==="disconnected"){
       if(callState.state==="in-call")setCallPhase("reconnecting","Reconnecting… keep RoadMate open.");
@@ -2468,6 +2558,7 @@ async function startCall(){
     showCallFailed("Call could not start","The match may have ended, or calling is not switched on yet. Chat still works.",true);
     return;
   }
+  startRingback();
   // Best-effort incoming-call push via the existing push function, so a
   // closed app still rings. In-app ringing works either way.
   try{sb.functions.invoke("push-alerts",{body:{action:"call",requestId:activeRequest.id}}).catch(()=>{});}catch(e){}
@@ -2520,6 +2611,7 @@ function declineIncomingCall(){
   sendCallSignal("decline",null,id);
 }
 function cleanupCall(){
+  stopRingback();stopRinging();stopConnectedPrompt();
   // Recording stops cleanly on hang-up, match end, block and logout; the
   // file is still offered for saving once the recorder flushes.
   if(recState)stopRecording("call-ended").catch(()=>{});
