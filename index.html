@@ -820,6 +820,9 @@ const ex=[...document.querySelectorAll("button")].find(x=>x.textContent.includes
 (function(){const v=document.getElementById("view-profile");const b=document.createElement("button");b.className="btn2";b.textContent="Log out / Switch account";b.style.marginTop="10px";v.appendChild(b);
 b.onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;localStorage.removeItem("nd_profile");profile={name:"Guest Driver",guest:true};show("setup");};
 let seen=new Set();setInterval(()=>{document.querySelectorAll("#open-requests .driver").forEach((el,i)=>{if(i>0)el.remove();});},3000);})();
+
+// Sound alert
+(function(){let last="";setInterval(()=>{const el=document.querySelector("#open-requests .driver");const t=el?el.textContent:"";if(t&&t!==last&&document.getElementById("toggle-avail")?.checked){try{const a=new(window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.6);o.stop(a.currentTime+.6);}catch(e){} if(navigator.vibrate)navigator.vibrate([200,100,200]);}last=t;},4000);})();
 </script>
 </body>
 </html>
