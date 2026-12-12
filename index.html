@@ -826,6 +826,9 @@ setInterval(()=>{const j=document.getElementById("btn-join");if(j&&sbUser&&docum
 // Hide stale list, ignore once
 (function(){const o=document.getElementById("open-requests");if(o)o.style.display="none";
 document.addEventListener("click",e=>{if(e.target.textContent.trim()==="Ignore"||e.target.textContent.trim()==="✕"){const sh=document.getElementById("sheet-incoming");if(sh)sh.classList.add("hidden");}});})();
+
+// Login first gate
+(function(){if(sb)sb.auth.getSession().then(({data})=>{if(!data.session)show("setup");});})();
 </script>
 </body>
 </html>
