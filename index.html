@@ -536,7 +536,7 @@ function openSheet(id){ ["sheet-help","sheet-active","sheet-incoming","sheet-dri
 function closeSheets(){ ["sheet-help","sheet-active","sheet-incoming","sheet-driver"].forEach(s=>$("#"+s).classList.add("hidden")); }
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 let helpActive=false;
-$("#btn-need-help").addEventListener("click",()=>{ if(!helpActive){ $("#help-step1").classList.remove("hidden"); $("#help-step2").classList.add("hidden"); } openSheet(helpActive?"sheet-active":"sheet-help"); });
+$("#btn-need-help").addEventListener("click",()=>{ if(!helpActive && !$("#toggle-avail").checked){ toast("Go live first, then request help."); $("#btn-golive").scrollIntoView({behavior:"smooth",block:"center"}); return; } if(!helpActive){ $("#help-step1").classList.remove("hidden"); $("#help-step2").classList.add("hidden"); } openSheet(helpActive?"sheet-active":"sheet-help"); });
 $("#btn-make-offer").addEventListener("click",()=>{ $("#help-step1").classList.add("hidden"); $("#help-step2").classList.remove("hidden"); });
 $("#btn-back-step1").addEventListener("click",()=>{ $("#help-step2").classList.add("hidden"); $("#help-step1").classList.remove("hidden"); });
 
