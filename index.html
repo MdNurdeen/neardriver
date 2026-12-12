@@ -170,6 +170,7 @@ input,select,textarea{font-size:16px!important}
   <div class="drawer-head"><strong>RoadMate</strong><button id="btn-drawer-close" type="button">✕</button></div>
   <button class="drawer-item" id="drawer-map" type="button">Map</button>
   <button class="drawer-item" id="drawer-drivers" type="button">Drivers near you</button>
+  <button class="drawer-item" id="drawer-offers" type="button">Offers</button>
   <button class="drawer-item" id="drawer-profile" type="button">My profile</button>
   <button class="drawer-item" id="drawer-exit" type="button">Exit full map</button>
   <div id="drawer-body" class="hidden">    <div class="card">
@@ -806,7 +807,7 @@ join.addEventListener("click",async()=>{if(t.dataset.login!=="1")return;const em
 })();
 
 // Edit profile form
-(function(){const v=document.getElementById("view-profile");if(!v)return;const b=document.createElement("button");b.className="btn";b.textContent="✏️";b.title="Edit profile";b.style.cssText="position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#f1fadb;font-size:18px";v.appendChild(b);
+(function(){const v=document.getElementById("view-profile");if(!v)return;v.style.position="relative";const b=document.createElement("button");b.className="btn";b.textContent="✏️";b.title="Edit profile";b.style.cssText="position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:50%;background:#f1fadb;font-size:18px";v.appendChild(b);
 b.onclick=()=>{show("setup");const n=document.getElementById("f-name");if(n)n.value=profile.name||"";};})();
 
 // Edit save without login
@@ -832,6 +833,6 @@ document.addEventListener("click",e=>{if(e.target.textContent.trim()==="Ignore"|
 
 // Show password eye
 (function(){const p=document.getElementById("f-pass");if(!p)return;const b=document.createElement("button");b.type="button";b.textContent="👁 Show password";b.style.cssText="background:none;border:0;color:#4d6b00;font-weight:700;margin:6px 0";p.after(b);b.onclick=()=>{p.type=p.type==="password"?"text":"password";b.textContent=p.type==="password"?"👁 Show password":"🙈 Hide password";};})();
-</script>
+document.getElementById("drawer-offers").onclick=()=>{const o=document.getElementById("open-requests");document.getElementById("drawer-body").classList.remove("hidden");if(o){document.getElementById("drawer-body").appendChild(o);o.style.display="";}pollOpenRequests();};</script>
 </body>
 </html>
