@@ -340,7 +340,7 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 #bottom-bar::after{
   content:"";position:absolute;top:-1px;left:18px;width:72px;height:3px;
-  border-radius:var(--r-pill);background:linear-gradient(90deg,var(--dark),var(--lemon));
+  border-radius:var(--r-pill);background:var(--lemon);
   opacity:0;pointer-events:none;
 }
 #bottom-bar.on::before{background:var(--lemon-soft)}
@@ -640,7 +640,7 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: lime circle + black car (v70, dark ring v72) ----------
+/* ---------- map pins: lime circle + black car (v70, dark ring v72, smaller v73) ----------
    Noor: remove the car outline; put the black car in the centre
    of a round lime profile-style background, with a dark outline
    around the lime circle itself (v72). The YOU / name pill
@@ -651,17 +651,17 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
    drivers are not put on the map: their approximate area stays
    private unless they GO LIVE. An open help request pulses the
    circle and name pill red; no rings or bubbles. */
-.pin-wrap{width:64px;height:62px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.pin-wrap{width:54px;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .me-pin,.driver-pin{
-  position:relative;flex:none;width:52px;height:52px;border-radius:50%;
+  position:relative;flex:none;width:44px;height:44px;border-radius:50%;
   display:grid;place-items:center;overflow:visible;
-  background:var(--lemon);border:3px solid var(--dark);box-shadow:0 3px 10px rgba(23,33,29,.22);
+  background:var(--lemon);border:2.5px solid var(--dark);box-shadow:0 3px 10px rgba(23,33,29,.22);
 }
 .me-pin svg,.driver-pin svg{
-  width:42px;height:19px;display:block;margin:auto;position:relative;z-index:1;
+  width:36px;height:16px;display:block;margin:auto;position:relative;z-index:1;
 }
 .pin-signal{
-  position:absolute;right:1px;top:1px;width:13px;height:13px;z-index:3;
+  position:absolute;right:0;top:0;width:11px;height:11px;z-index:3;
   border-radius:50%;background:var(--green);border:2px solid #fff;
   box-shadow:0 1px 4px rgba(23,33,29,.3);
 }
@@ -672,9 +672,9 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   50%{background:var(--red);transform:scale(1.06)}
 }
 .me-pin-label,.driver-pin-label{
-  background:var(--dark);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.05em;line-height:1.3;
-  padding:2px 8px;border-radius:var(--r-pill);text-align:center;align-self:center;
-  margin:-9px auto 0;white-space:nowrap;
+  background:var(--dark);color:#fff;font-size:9.5px;font-weight:700;letter-spacing:.05em;line-height:1.3;
+  padding:2px 7px;border-radius:var(--r-pill);text-align:center;align-self:center;
+  margin:-8px auto 0;white-space:nowrap;
   box-shadow:0 2px 8px rgba(23,33,29,.24);position:relative;z-index:4;
 }
 .me-pin-label{color:var(--lemon);letter-spacing:.1em}
@@ -1365,7 +1365,7 @@ async function ensureSupabase(){
   })().finally(()=>{sbLoadPromise=null;});
   return sbLoadPromise;
 }
-const APP_VERSION="v72"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v73"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1749,9 +1749,9 @@ function drawOtherMarker(){
   const pinKey=name+"|"+status;
   if(exactMarker){
     exactMarker.setLatLng(otherPos);
-    if(exactMarker._pinKey!==pinKey){exactMarker.setIcon(L.divIcon({className:"",iconSize:[64,62],iconAnchor:[32,26],html:driverPinHtml(otherProfile,name,false,status)}));exactMarker._pinKey=pinKey;}
+    if(exactMarker._pinKey!==pinKey){exactMarker.setIcon(L.divIcon({className:"",iconSize:[54,52],iconAnchor:[27,22],html:driverPinHtml(otherProfile,name,false,status)}));exactMarker._pinKey=pinKey;}
   }else{
-    exactMarker=L.marker(otherPos,{icon:L.divIcon({className:"",iconSize:[64,62],iconAnchor:[32,26],html:driverPinHtml(otherProfile,name,false,status)})}).addTo(map);
+    exactMarker=L.marker(otherPos,{icon:L.divIcon({className:"",iconSize:[54,52],iconAnchor:[27,22],html:driverPinHtml(otherProfile,name,false,status)})}).addTo(map);
     exactMarker._pinKey=pinKey;
   }
   const km=myPos?distKm(myPos,otherPos):null;
@@ -2387,7 +2387,7 @@ function setMyMarker(){
   if(!map||!myPos)return;
   const need=!!(activeRequest&&!iAmHelper&&activeRequest.status==="open"&&!requestIsDead(activeRequest));
   const pinKey=need?"need":"me";
-  const makeIcon=()=>L.divIcon({className:"",iconSize:[64,62],iconAnchor:[32,26],html:mePinHtml(need)});
+  const makeIcon=()=>L.divIcon({className:"",iconSize:[54,52],iconAnchor:[27,22],html:mePinHtml(need)});
   if(myMarker){
     myMarker.setLatLng(myPos);
     if(myMarker._pinKey!==pinKey){myMarker.setIcon(makeIcon());myMarker._pinKey=pinKey;}
@@ -3130,10 +3130,10 @@ function drawDriverPins(rows){
     const existing=driverLayers.get(d.driver_id);
     if(existing){
       existing.setLatLng(d.displayPos||d.pos);existing._profile=d.profile;
-      if(existing._pinKey!==pinKey){existing.setIcon(L.divIcon({className:"",iconSize:[64,62],iconAnchor:[32,26],html:driverPinHtml(d.profile,d.profile.first_name,need,d.status)}));existing._pinKey=pinKey;}
+      if(existing._pinKey!==pinKey){existing.setIcon(L.divIcon({className:"",iconSize:[54,52],iconAnchor:[27,22],html:driverPinHtml(d.profile,d.profile.first_name,need,d.status)}));existing._pinKey=pinKey;}
       return;
     }
-    const m=L.marker(d.displayPos||d.pos,{icon:L.divIcon({className:"",iconSize:[64,62],iconAnchor:[32,26],html:driverPinHtml(d.profile,d.profile.first_name,need,d.status)})}).addTo(map);
+    const m=L.marker(d.displayPos||d.pos,{icon:L.divIcon({className:"",iconSize:[54,52],iconAnchor:[27,22],html:driverPinHtml(d.profile,d.profile.first_name,need,d.status)})}).addTo(map);
     m._profile=d.profile;m._pinKey=pinKey;
     m.on("click",()=>openDriverCard(m._profile));
     driverLayers.set(d.driver_id,m);
@@ -5081,7 +5081,7 @@ async function pollTripShare(token){
   }
   if(tripMap){
     const tripStatus=row.updated_at&&Date.now()-new Date(row.updated_at).getTime()>45000?"offline":"online";
-    const icon=L.divIcon({className:"",iconSize:[64,62],iconAnchor:[32,26],
+    const icon=L.divIcon({className:"",iconSize:[54,52],iconAnchor:[27,22],
       html:driverPinHtml(null,row.first_name,false,tripStatus)});
     if(tripMarker){tripMarker.setLatLng(pos);tripMarker.setIcon(icon);}
     else tripMarker=L.marker(pos,{icon}).addTo(tripMap);
