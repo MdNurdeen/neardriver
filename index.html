@@ -149,6 +149,7 @@ body{background:#151a19}.card{background:#1e2524!important}header{background:rgb
 body.map-full #view-home,body.is-live #view-home{gap:0;padding:0}
 body.map-full #view-home #map,body.is-live #view-home #map{margin:0!important;border:0!important;border-radius:0!important}
 .leaflet-bottom.leaflet-right{bottom:calc(96px + env(safe-area-inset-bottom))!important;right:14px!important}
+#sheet-active .btn{flex:1 1 0!important;min-width:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -463,7 +464,7 @@ $("#btn-golive").addEventListener("touchend",e=>{
   if(dy>40 && t.checked){ if(typeof helpActive!=="undefined" && helpActive){ toast("Finish or cancel your request before going offline."); return; } t.checked=false; t.dispatchEvent(new Event("change")); }
 },{passive:true});
 $("#toggle-avail").addEventListener("change",e=>{
-  const on=e.target.checked;
+  const on=e.target.checked; if(on && !sbUser){ e.target.checked=false; toast("Register or sign in first to go live."); show("profile"); return; }
   const gb=$("#btn-golive");
   gb.textContent = on ? "GO OFFLINE" : "GO LIVE";
   gb.classList.toggle("live",on);
