@@ -1,6 +1,6 @@
 // RoadMate service worker — caches the app shell so it opens fast from the Home Screen.
 // Live location / requests always come from the network, never from cache.
-const CACHE = "roadmate-v32";
+const CACHE = "roadmate-v33";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {

@@ -286,6 +286,33 @@ body.map-full #btn-offers-map{display:block}
 .online-row{background:#fff;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:16px 2px;margin-top:0;gap:14px}
 .online-row-icon{flex:none;width:34px;height:34px;border-radius:50%;background:var(--lemon-soft);color:var(--dark);display:grid;place-items:center;font-size:17px;font-weight:900}
 @media(prefers-reduced-motion:reduce){#bottom-bar.on{animation:none}}
+
+/* v33 Noor screenshots: sliders left, list/menu right in white bottom
+   tab; offline header GO LIVE, online "You're online" + animated
+   blue underline; expanded sheet with red hand GO OFFLINE at bottom.
+   Screenshot icon placement wins over earlier hamburger-bottom-left. */
+#bottom-bar{padding:8px 14px calc(12px + env(safe-area-inset-bottom));min-height:76px}
+#bottom-bar #btn-online-settings,#bottom-bar #btn-menu{position:static;display:flex;flex:none;width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:#111;align-items:center;justify-content:center;padding:0;box-shadow:none}
+#btn-online-centre{justify-content:center;text-align:center;height:60px;padding:4px 2px}
+#btn-online-centre .online-text{text-align:center}
+#btn-online-centre .online-main{font-size:22px;font-weight:800;letter-spacing:-.2px}
+#btn-online-centre .online-sub{font-size:11px;color:var(--muted)}
+#btn-online-centre .online-dot{display:none}
+#btn-online-centre .online-chevron{display:none}
+#btn-online-centre .online-underline{display:block;width:54px;height:3px;border-radius:999px;background:transparent;margin:7px auto 0;overflow:hidden;position:relative}
+#btn-online-centre.on .online-underline{background:#dbeafe}
+#btn-online-centre.on .online-underline::after{content:"";position:absolute;top:0;left:-24px;width:24px;height:100%;border-radius:999px;background:#2563eb;animation:onlineunderline 1.5s ease-in-out infinite}
+#btn-online-centre.warn .online-underline{background:#fde68a}
+@keyframes onlineunderline{0%{left:-24px}55%,100%{left:54px}}
+#online-sheet{display:flex;flex-direction:column;min-height:min(82dvh,720px);max-height:calc(100dvh - 36px);border-radius:22px 22px 0 0;padding-top:14px}
+#online-sheet .grab{display:none}
+#online-sheet h2{font-size:25px;font-weight:800}
+#btn-golive{margin-top:auto;order:2}
+#online-sheet-note{order:1}
+#btn-golive.live{width:auto;align-self:center;background:transparent;color:#d92323;box-shadow:none;border-radius:0;padding:18px 22px 2px;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:17px;letter-spacing:.4px}
+#btn-golive.live .hand-circle{width:86px;height:86px;border-radius:50%;background:#d92323;color:#fff;display:grid;place-items:center;font-size:42px;line-height:1;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px rgba(255,255,255,.65),0 8px 24px rgba(217,35,35,.28)}
+#btn-golive.live:disabled{opacity:.4}
+@media(prefers-reduced-motion:reduce){#btn-online-centre.on .online-underline::after{animation:none;left:15px}}
 </style>
 </head>
 <body>
@@ -296,19 +323,18 @@ body.map-full #btn-offers-map{display:block}
   <button id="btn-profile-icon" class="hidden" type="button" aria-label="My profile">?</button>
 </header>
 <nav id="bottom-bar" class="hidden" aria-label="RoadMate status and menu">
-  <button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button id="btn-online-settings" type="button" aria-label="Online settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   <button id="btn-online-centre" class="off" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet">
-    <span class="online-dot" aria-hidden="true"></span>
-    <span class="online-text"><span class="online-main">You're offline</span><span class="online-sub">Swipe up to go live</span></span>
-    <span class="online-chevron" aria-hidden="true">⌃</span>
+    <span class="online-text"><span class="online-main">GO LIVE</span><span class="online-sub">Tap to show on map · swipe up for options</span><span class="online-underline" aria-hidden="true"></span></span>
   </button>
+  <button id="btn-menu" type="button" aria-label="Menu"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg></button>
 </nav>
 <button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
 <button id="btn-go-big" class="hidden" type="button" aria-label="Go live"><span class="go-word">GO</span><span class="live-word">LIVE</span></button>
 <section id="online-sheet" role="dialog" aria-modal="false" aria-labelledby="online-sheet-title" aria-hidden="true">
   <div class="grab" id="online-grab" aria-hidden="true"></div>
   <button class="x" id="btn-online-close" type="button" aria-label="Close online panel">✕</button>
-  <h2 id="online-sheet-title">You're offline</h2>
+  <h2 id="online-sheet-title">GO LIVE</h2>
   <p class="small" id="online-sheet-sub" style="margin:0"></p>
   <div id="online-sheet-rows"></div>
   <button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button>
@@ -684,7 +710,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v32"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v33"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
@@ -1467,25 +1493,25 @@ function liveStatusModel(){
   const granted=typeof Notification!=="undefined"&&Notification.permission==="granted";
   if(live){
     const fresh=lastPresenceAt&&Date.now()-lastPresenceAt<50000&&navigator.onLine!==false;
-    if(fresh)return{cls:"on",main:"You're LIVE · drivers near you can see you",
+    if(fresh)return{cls:"on",main:"You're online · drivers near you can see you",
       sub:presenceAgeText()+(wakeLockSentinel?" · screen stays on while LIVE (uses more battery)":wakeLockWanted&&wakeLockSupported()&&!wakeLockFailed?" · keeping screen on…":" · screen may sleep — alerts cover you if on")+(shiftOn?" · alerts also ON until "+timeText(alertShift.expires_at):"")};
-    return{cls:"warn",main:"You're LIVE, but connection paused",
+    return{cls:"warn",main:"You're online, but connection paused",
       sub:(navigator.onLine===false?"No internet. ":"")+"Reconnecting… "+presenceAgeText()+". Keep RoadMate open."};
   }
-  if(shiftOn&&paused)return{cls:"warn",main:"Offline on map · alerts paused until "+timeText(alertShift.paused_until),
+  if(shiftOn&&paused)return{cls:"warn",main:"GO LIVE when ready · alerts paused until "+timeText(alertShift.paused_until),
     sub:"Shift stays on until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+"). Resume alerts in the menu."};
-  if(shiftOn)return{cls:"on",main:"Offline on map · alerts ON until "+timeText(alertShift.expires_at),
+  if(shiftOn)return{cls:"on",main:"GO LIVE when ready · alerts ON until "+timeText(alertShift.expires_at),
     sub:remainingText(alertShift.expires_at)+" · reachable when app is closed. GO LIVE to show on map."};
-  if(granted)return{cls:"",main:"You're offline · stay reachable when app is closed",
+  if(granted)return{cls:"",main:"GO LIVE to show on map · stay reachable when app is closed",
     sub:"Tap here to turn alerts on for your shift. Drivers can't see you on the map until you GO LIVE.",action:"alerts"};
-  return{cls:"",main:"You're offline · drivers can't see you",
+  return{cls:"",main:"GO LIVE to show on map · drivers can't see you yet",
     sub:"Tap here, then GO LIVE on the map. Turn on alerts to stay reachable with the app closed.",action:"map"};
 }
 function setOnlineSheet(open){
   onlineSheetOpen=!!open;
   const sheet=$("#online-sheet"),centre=$("#btn-online-centre");
   if(sheet){sheet.classList.toggle("open",onlineSheetOpen);sheet.setAttribute("aria-hidden",String(!onlineSheetOpen));}
-  if(centre)centre.setAttribute("aria-expanded",String(onlineSheetOpen));
+  if(centre)centre.setAttribute("aria-expanded",String(onlineSheetOpen));const settingsBtn=$("#btn-online-settings");if(settingsBtn)settingsBtn.setAttribute("aria-expanded",String(onlineSheetOpen));
   if(onlineSheetOpen)renderLiveStatus();
 }
 function renderLiveStatus(){
@@ -1498,13 +1524,13 @@ function renderLiveStatus(){
   const shiftOn=!!alertShift.active&&alertShift.expires_at&&Date.now()<new Date(alertShift.expires_at).getTime();
   const paused=shiftOn&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
   centre.className=live?(fresh?"on":"warn"):"off";bar.className=centre.className;
-  centre.setAttribute("aria-label",(live?"You're live. ":"You're offline. ")+"Swipe up or tap for online options.");
-  centre.querySelector(".online-main").textContent=live?(fresh?"You're live":"You're live · reconnecting"):"You're offline";
+  centre.setAttribute("aria-label",live?("You're online. Swipe up or tap for online options."):"GO LIVE. Tap to go live, or swipe up for options.");
+  centre.querySelector(".online-main").textContent=live?(fresh?"You're online":"You're online · reconnecting"):"GO LIVE";
   centre.querySelector(".online-sub").textContent=live
     ?presenceAgeText()+" · swipe up to go offline"
-    :shiftOn?(paused?"Alerts paused until "+timeText(alertShift.paused_until):"Alerts ON until "+timeText(alertShift.expires_at)+" · swipe up")
-    :"Swipe up to go live";
-  $("#online-sheet-title").textContent=live?"You're live":"You're offline";
+    :shiftOn?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · tap to go live":"Alerts ON until "+timeText(alertShift.expires_at)+" · tap to go live")
+    :"Tap to show on map · swipe up for options";
+  $("#online-sheet-title").textContent=live?"You're online":"GO LIVE";
   $("#online-sheet-sub").textContent=m.main+". "+m.sub;
   const since=live&&liveSinceAt?"LIVE since "+timeText(liveSinceAt)+" · "+presenceAgeText():"Not shown on the map. Nearby drivers cannot see you or send you offers while offline.";
   const alerts=shiftOn
@@ -1518,7 +1544,8 @@ function renderLiveStatus(){
     +(live?`<div class="online-row"><span class="online-row-icon" aria-hidden="true">☀</span><span class="grow"><strong>Keep screen on</strong><br><span class="small">${wakeLockSentinel?"Screen stays on while you're online (uses more battery).":wakeLockWanted?"Keeping screen on… if your phone allows it.":"Screen may sleep. Alerts still reach you if on."}</span></span><button type="button" class="wl-toggle" data-wl-toggle aria-pressed="${wakeLockWanted}">${wakeLockWanted?"On":"Off"}</button></div>`:"");
   const gb=$("#btn-go-big");if(gb)gb.classList.toggle("hidden",live);
   const go=$("#btn-golive"),blocked=live&&!!activeRequest;
-  go.textContent=live?"GO OFFLINE":"GO LIVE";
+  go.innerHTML=live?'<span class="hand-circle" aria-hidden="true">✋</span><span>GO OFFLINE</span>':"GO LIVE";
+  go.setAttribute("aria-label",live?"Go offline":"Go live");
   go.classList.toggle("live",live);go.setAttribute("aria-pressed",String(live));go.disabled=blocked;
   $("#online-sheet-note").textContent=blocked
     ?"You cannot go offline while a request or match is in process. Finish or resolve it first."
@@ -1607,7 +1634,7 @@ async function setLive(on,silent){
   if(!on){liveSinceAt=0;try{localStorage.removeItem("rm_live_since");}catch(e){}}
   localStorage.setItem("rm_live",on?"1":"0");
   const b=$("#btn-golive");
-  b.textContent=on?"GO OFFLINE":"GO LIVE";b.classList.toggle("live",on);b.setAttribute("aria-pressed",on);
+  b.innerHTML=on?'<span class="hand-circle" aria-hidden="true">✋</span><span>GO OFFLINE</span>':"GO LIVE";b.classList.toggle("live",on);b.setAttribute("aria-pressed",on);
   clearInterval(heartbeat);
   if(on){startWatching();await pushPresence(true,true);heartbeat=setInterval(()=>pushPresence(true,true),20000);pollAll();if(myPos&&map)recenter();}
   else{await pushPresence(false,true);stopSound();stopLiveLocation(true);drawDriverPins([]);}
@@ -1621,10 +1648,12 @@ $("#btn-golive").addEventListener("click",async()=>{
   if(live===target)setOnlineSheet(false);else renderLiveStatus();
 });
 $("#btn-go-big").addEventListener("click",async()=>{primeLiveAudio();await setLive(true);if(live)setOnlineSheet(false);else renderLiveStatus();});
-$("#btn-online-centre").addEventListener("click",()=>{
+$("#btn-online-centre").addEventListener("click",async()=>{
   if(onlineSwipeSuppressClick){onlineSwipeSuppressClick=false;return;}
+  if(!live){primeLiveAudio();await setLive(true);if(live)setOnlineSheet(false);else renderLiveStatus();return;}
   setOnlineSheet(!onlineSheetOpen);
 });
+$("#btn-online-settings").addEventListener("click",()=>setOnlineSheet(!onlineSheetOpen));
 $("#btn-online-close").addEventListener("click",()=>setOnlineSheet(false));
 (function(){
   let startY=null;
