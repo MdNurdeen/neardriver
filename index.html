@@ -583,18 +583,21 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: side-view car + name, no photo pins (v60) ----------
-   Noor: earlier car looked like an ant — too short/tall.
-   Proper sedan proportions now: longer body, lower cabin,
-   clean minimal SOLID side view facing left-to-right, dark body,
-   no heavy outline, subtle glass, simple solid wheels.
-   Name under the car — YOU for own pin, first name for other/
+/* ---------- map pins: side-view car + name, no photo pins (v62) ----------
+   Noor: outline around the whole car. Sleek sedan proportions:
+   longer body, lower cabin, clean minimal SOLID side view facing
+   left-to-right, dark body with a THIN lime outline around the
+   whole body only (no lime background blob), subtle glass,
+   simple solid wheels with no heavy tire outline.
+   Name tight under the car (v62, Noor: YOU/name sat too far
+   from the car) — YOU for own pin, first name for other/
    matched drivers. Profile photos stay in header/cards/chat,
-   never on the map. Car box is 58x48 centred in the 64px wrap;
-   Leaflet anchor [32,24] is the car centre. */
+   never on the map. Car box is 58x30 centred in the 64px wrap
+   (was 58x48: ~13px dead space between wheels and label, now
+   ~4px); Leaflet anchor [32,15] is the car centre. */
 .pin-wrap{width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .me-pin,.driver-pin{
-  position:relative;flex:none;width:58px;height:48px;
+  position:relative;flex:none;width:58px;height:30px;
   display:grid;place-items:center;overflow:visible;
   background:transparent;border:0;box-shadow:none;
 }
@@ -603,13 +606,13 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   filter:drop-shadow(0 2px 3px rgba(23,33,29,.35));
 }
 .driver-pin:after{
-  content:"";position:absolute;right:1px;top:2px;width:11px;height:11px;
+  content:"";position:absolute;right:1px;top:0;width:11px;height:11px;
   border-radius:50%;background:var(--green);border:2px solid #fff;z-index:2;
   box-shadow:0 1px 4px rgba(23,33,29,.3);
 }
 .me-pin-label,.driver-pin-label{
   background:var(--dark);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.05em;line-height:1.3;
-  padding:2px 8px;border-radius:var(--r-pill);text-align:center;align-self:center;margin:0 auto;white-space:nowrap;
+  padding:2px 8px;border-radius:var(--r-pill);text-align:center;align-self:center;margin:-1px auto 0;white-space:nowrap;
   box-shadow:0 2px 8px rgba(23,33,29,.24);
 }
 .me-pin-label{color:var(--lemon);letter-spacing:.1em}
@@ -1266,7 +1269,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v60"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v62"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1325,7 +1328,8 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v60 map pins: longer, lower solid sedan + name under it, no
+/* v62 map pins: longer, lower solid sedan, thin lime outline
+   around the whole body, + name tight under it, no
    photo/round profile on the map (Noor). Own pin label YOU;
    nearby + matched helper pins show that driver's first name.
    v58: an OPEN help request adds red pulse rings around the car
@@ -1641,9 +1645,9 @@ function drawOtherMarker(){
   const pinKey=name;
   if(exactMarker){
     exactMarker.setLatLng(otherPos);
-    if(exactMarker._pinKey!==pinKey){exactMarker.setIcon(L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(otherProfile,name)}));exactMarker._pinKey=pinKey;}
+    if(exactMarker._pinKey!==pinKey){exactMarker.setIcon(L.divIcon({className:"",iconSize:[64,50],iconAnchor:[32,15],html:driverPinHtml(otherProfile,name)}));exactMarker._pinKey=pinKey;}
   }else{
-    exactMarker=L.marker(otherPos,{icon:L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(otherProfile,name)})}).addTo(map);
+    exactMarker=L.marker(otherPos,{icon:L.divIcon({className:"",iconSize:[64,50],iconAnchor:[32,15],html:driverPinHtml(otherProfile,name)})}).addTo(map);
     exactMarker._pinKey=pinKey;
   }
   const km=myPos?distKm(myPos,otherPos):null;
@@ -2218,18 +2222,19 @@ function renderShareTripButtons(){
 
 /* ---------- Map ---------- */
 function carSvg(){return '<svg viewBox="0 0 72 32" aria-hidden="true">'
-  // v60 (Noor): proper sedan proportions — longer body, lower
-  // cabin, long wheelbase — so it reads as a car, not an ant.
-  // Clean minimal solid shapes, no heavy outline/rims.
+  // v61 (Noor): sleek sedan — longer body, lower cabin, long
+  // wheelbase — dark solid with a thin lime outline around the
+  // whole body only. No lime background blob; wheels stay simple
+  // solid shapes with no heavy tire outline/rims.
   +'<ellipse cx="36" cy="28.6" rx="32" ry="1.8" fill="rgba(23,33,29,.16)"/>'
-  +'<path d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4h-8.3a6.8 6.8 0 0 0-13.6 0H23.8a6.8 6.8 0 0 0-13.6 0H3z" fill="#22332c"/>'
+  +'<path d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4h-8.3a6.8 6.8 0 0 0-13.6 0H23.8a6.8 6.8 0 0 0-13.6 0H3z" fill="#22332c" stroke="#b6e62e" stroke-width="1.5" stroke-linejoin="round"/>'
   // low glasshouse split by a body-colour pillar gap (no stroke)
   +'<path d="M22.5 16.1Q27 11.2 33.5 10.7h3v5.4z" fill="#9fb8aa" opacity=".85"/>'
   +'<path d="M38.5 10.7h4.2q6 .6 10.8 5.4h-15z" fill="#9fb8aa" opacity=".85"/>'
   // headlight (front, right) + taillight (rear, left), muted
   +'<path d="M63.5 19.4q3 .8 4.2 2.4l-4.6.4z" fill="#d9e8c8"/>'
   +'<path d="M3.6 20.2l3.8-.7-.4 2.5-3.3-.4z" fill="#c7433a"/>'
-  // simple solid wheels, muted hubs, no outline/rims
+  // simple solid wheels, muted hubs, no tire outline/rims
   +'<circle cx="17" cy="24.6" r="5.2" fill="#101613"/>'
   +'<circle cx="17" cy="24.6" r="1.6" fill="#7d8b82"/>'
   +'<circle cx="54.7" cy="24.6" r="5.2" fill="#101613"/>'
@@ -2259,7 +2264,7 @@ function setMyMarker(){
   if(!map||!myPos)return;
   const need=!!(activeRequest&&!iAmHelper&&activeRequest.status==="open"&&!requestIsDead(activeRequest));
   const pinKey=need?"need":"me";
-  const makeIcon=()=>L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:mePinHtml(need)});
+  const makeIcon=()=>L.divIcon({className:"",iconSize:[64,50],iconAnchor:[32,15],html:mePinHtml(need)});
   if(myMarker){
     myMarker.setLatLng(myPos);
     if(myMarker._pinKey!==pinKey){myMarker.setIcon(makeIcon());myMarker._pinKey=pinKey;}
@@ -2969,10 +2974,10 @@ function drawDriverPins(rows){
     const existing=driverLayers.get(d.driver_id);
     if(existing){
       existing.setLatLng(d.displayPos||d.pos);existing._profile=d.profile;
-      if(existing._pinKey!==pinKey){existing.setIcon(L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name,need)}));existing._pinKey=pinKey;}
+      if(existing._pinKey!==pinKey){existing.setIcon(L.divIcon({className:"",iconSize:[64,50],iconAnchor:[32,15],html:driverPinHtml(d.profile,d.profile.first_name,need)}));existing._pinKey=pinKey;}
       return;
     }
-    const m=L.marker(d.displayPos||d.pos,{icon:L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],html:driverPinHtml(d.profile,d.profile.first_name,need)})}).addTo(map);
+    const m=L.marker(d.displayPos||d.pos,{icon:L.divIcon({className:"",iconSize:[64,50],iconAnchor:[32,15],html:driverPinHtml(d.profile,d.profile.first_name,need)})}).addTo(map);
     m._profile=d.profile;m._pinKey=pinKey;
     m.on("click",()=>openDriverCard(m._profile));
     driverLayers.set(d.driver_id,m);
@@ -4761,7 +4766,7 @@ async function pollTripShare(token){
     tripBaseLayer=tileLayerFor().addTo(tripMap);
   }
   if(tripMap){
-    const icon=L.divIcon({className:"",iconSize:[64,72],iconAnchor:[32,24],
+    const icon=L.divIcon({className:"",iconSize:[64,50],iconAnchor:[32,15],
       html:driverPinHtml(null,row.first_name)});
     if(tripMarker){tripMarker.setLatLng(pos);tripMarker.setIcon(icon);}
     else tripMarker=L.marker(pos,{icon}).addTo(tripMap);
