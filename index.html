@@ -111,10 +111,12 @@ body.map-full #btn-recenter{display:flex}
 .me-pin.need{border-color:var(--red);animation:pulse 1.1s ease-out infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(225,25,0,.55)}100%{box-shadow:0 0 0 26px rgba(225,25,0,0)}}
 #chat-box{position:fixed;inset:0;z-index:3000;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-#chat-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#chat-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;width:100%}
+#sheet-driver,#sheet-report{z-index:3200}
 #chat-list{flex:1;display:flex;flex-direction:column;gap:8px;overflow-y:auto;padding:2px}
-.chatmsg{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:16px;line-height:1.45;border-radius:18px 18px 18px 6px;padding:11px 14px;max-width:82%;align-self:flex-start;word-wrap:break-word}
-.chatmsg.me{align-self:flex-end;background:var(--lemon);color:#000;font-weight:600;border:0;border-radius:18px 18px 6px 18px}
+.chatmsg{background:var(--lemon);color:#000;font-weight:600;border:0;font-size:16px;line-height:1.45;border-radius:18px 18px 18px 6px;padding:11px 14px;max-width:82%;align-self:flex-start;word-wrap:break-word}
+.chatmsg.me{align-self:flex-end;background:#fff;color:var(--ink);font-weight:500;border:1px solid var(--line);border-radius:18px 18px 6px 18px}
+.chatmsg.system{align-self:center;background:var(--sea-soft);color:var(--slate);border:1px solid var(--sea);font-size:13.5px;font-weight:700;text-align:center;border-radius:999px;padding:8px 14px;max-width:92%}
 #chat-input{flex:1;border-radius:999px;margin:0}
 #btn-chat-send{width:auto;background:var(--lemon);color:#000;border-radius:999px;padding:13px 20px;font-weight:900;flex:none}
 .badge-dot{position:absolute;top:-6px;right:-6px;z-index:5;pointer-events:none;background:var(--red);color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
@@ -171,7 +173,7 @@ body.map-full #btn-recenter{display:flex}
 .recording-save .small{color:#cfe0d7}
 .recording-save a{display:block;margin-top:11px;background:var(--lemon);color:#000;text-decoration:none;font-weight:900;border-radius:12px;padding:14px}
 .recording-save button{width:100%;margin-top:9px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:13px}
-#btn-chat-call{width:42px;height:42px;border-radius:50%;background:var(--lemon);color:#000;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+#btn-chat-call{width:42px;height:42px;min-width:42px;border-radius:50%;background:var(--lemon);color:#000;display:flex;align-items:center;justify-content:center;padding:0;flex:0 0 42px;position:relative;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 
 /* v16 terms */
 .disclaimer{background:var(--lemon-soft);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:16px;font-size:13.5px;line-height:1.55}
@@ -547,9 +549,8 @@ body.map-full #btn-recenter{display:flex}
   <div id="chat-head">
     <div id="chat-header-profile" style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;cursor:pointer"><strong style="font-size:18px">Messages</strong></div>
     <button type="button" id="btn-chat-call" class="hidden" aria-label="Call driver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
-    <button type="button" id="btn-close-chat" aria-label="Close chat" style="width:38px;height:38px;border-radius:50%;background:#f2f2f2;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0">✕</button>
+    <button type="button" id="btn-close-chat" aria-label="Close chat" style="width:38px;height:38px;min-width:38px;flex:0 0 38px;border-radius:50%;background:#f2f2f2;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0">✕</button>
   </div>
-  <div id="chat-safety" class="hidden"></div>
   <div id="chat-list"></div>
   <div id="chat-input-row" style="display:flex;gap:8px;margin-top:12px"><input type="text" id="chat-input" placeholder="Message…"><button id="btn-chat-send" type="button">Send</button></div>
 </div>
@@ -1009,7 +1010,7 @@ async function renderBlockedList(){
 }
 function safetyButtonsHtml(otherId,otherName,requestId){
   if(!otherId||!user||otherId===user.id)return "";
-  return `<div class="safety-row">
+  return `<p class="small" style="margin:16px 0 0">Report or block</p><div class="safety-row" style="margin-top:8px">
     <button type="button" data-report="${otherId}" data-report-name="${esc(otherName||"Driver")}" data-report-req="${requestId||""}">Report</button>
     <button type="button" class="danger" data-block="${otherId}" data-block-name="${esc(otherName||"Driver")}">Block</button>
   </div>`;
@@ -1267,11 +1268,7 @@ async function openHistoryChat(r){
   chatReadOnly=true;
   const ch=$("#chat-header-profile");
   ch.innerHTML=`${avatarHtml(r._otherProfile||{first_name:r._otherName})}<div><div style="font-weight:800">${esc(r._otherName)}</div><div class="small">${esc(r.help_type)} · $${esc(r.offer_amount??0)} · ${r.status==="resolved"?"Resolved":"Cancelled"}</div></div>`;
-  ch.onclick=null;
-  const safety=$("#chat-safety");
-  safety.innerHTML=r._otherId?safetyButtonsHtml(r._otherId,r._otherName,r.id):"";
-  safety.classList.toggle("hidden",!r._otherId);
-  wireSafetyButtons(safety);
+  ch.onclick=r._otherId?()=>openDriverCard(r._otherProfile||{id:r._otherId,first_name:r._otherName},{matched:false,safetyRequestId:r.id}):null;
   $("#chat-input-row").classList.add("hidden");
   $("#btn-chat-call").classList.add("hidden");
   $("#chat-list").innerHTML=`<p class="small">Loading chat…</p>`;
@@ -1539,17 +1536,11 @@ function showActive(){
     $("#btn-stop-share-trip").addEventListener("click",stopShareMyTrip);
     renderShareTripButtons();
     $("#btn-open-chat").addEventListener("click",e=>{e.stopPropagation();openChat();});
-    $("#btn-chat-call").classList.remove("hidden");
-    updateUnreadBadge();
-    const ch=$("#chat-header-profile");
-    ch.innerHTML=`${avatarHtml(otherProfile)}<div><div style="font-weight:800">${esc(otherProfile.first_name)}</div><div class="small">★ ${otherProfile.rating||"New"} · ${otherProfile.helps_given||0} helps given</div></div>`;
-    ch.onclick=()=>openDriverCard(otherProfile,{matched:true,safetyRequestId:r.id});
-    const safety=$("#chat-safety");
-    safety.innerHTML=safetyButtonsHtml(otherProfile.id,otherProfile.first_name,r.id);
-    safety.classList.remove("hidden");wireSafetyButtons(safety);
+    updateUnreadBadge();syncChatHeader();
     if(iAmHelper&&r.exact_lat&&!otherPos){otherPos=[r.exact_lat,r.exact_lng];otherPosAt=0;}
     drawOtherMarker();renderLiveLocLine();startLiveLocation();
   }else{
+    syncChatCallButton();
     $("#active-title").textContent="Finding helper…";
     $("#active-sub").textContent=`${r.help_type} · your offer $${r.offer_amount??0} is out to live drivers near you.`;
     $("#active-body").innerHTML="";
@@ -1671,7 +1662,7 @@ function updateUnreadBadge(){
   });
 }
 function addChat(text,me){
-  const el=document.createElement("div");el.className="chatmsg"+(me?" me":"");el.textContent=text;
+  const el=document.createElement("div");el.className="chatmsg"+(/^Recording (started|stopped)\b/.test(text)?" system":me?" me":"");el.textContent=text;
   $("#chat-list").appendChild(el);$("#chat-list").scrollTop=$("#chat-list").scrollHeight;
 }
 function renderChat(){
@@ -1687,19 +1678,30 @@ function markChatRead(){
   const times=[...chatMsgs.values()].map(m=>m.created_at).sort();
   try{localStorage.setItem(k,times.length?times[times.length-1]:new Date().toISOString());}catch(e){}
 }
+function syncChatCallButton(){
+  const cc=$("#btn-chat-call");if(!cc)return;
+  const show=!chatReadOnly&&!!(activeRequest&&activeRequest.status==="accepted");
+  cc.classList.toggle("hidden",!show);
+  cc.style.display=show?"flex":"";
+  cc.setAttribute("aria-hidden",show?"false":"true");
+}
+function syncChatHeader(){
+  const ch=$("#chat-header-profile");
+  if(ch&&activeRequest&&activeRequest.status==="accepted"){
+    const p=otherProfile||{first_name:"Driver"};
+    ch.innerHTML=`${avatarHtml(p)}<div style="min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.first_name||"Driver")}</div><div class="small">★ ${p.rating||"New"} · ${p.helps_given||0} helps given</div></div>`;
+    ch.onclick=otherProfile?()=>openDriverCard(otherProfile,{matched:true,safetyRequestId:activeRequest.id}):null;
+  }
+  syncChatCallButton();
+}
 function openChat(){
   chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");
-  $("#btn-chat-call").classList.toggle("hidden",!(activeRequest&&activeRequest.status==="accepted"));
-  if(activeRequest&&otherProfile){
-    const safety=$("#chat-safety");
-    safety.innerHTML=safetyButtonsHtml(otherProfile.id,otherProfile.first_name,activeRequest.id);
-    safety.classList.remove("hidden");wireSafetyButtons(safety);
-  }
+  syncChatHeader();
   unread=0;updateUnreadBadge();
   $("#chat-box").classList.remove("hidden");
   renderChat();markChatRead();pollMessages();
 }
-$("#btn-close-chat").addEventListener("click",()=>{$("#chat-box").classList.add("hidden");chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");$("#chat-safety").classList.add("hidden");});
+$("#btn-close-chat").addEventListener("click",()=>{$("#chat-box").classList.add("hidden");chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");});
 async function sendChatForRequest(requestId,text,opts){
   if(!sb||!user||!requestId||!text)return false;
   const {data,error}=await sb.from("messages")
@@ -2636,7 +2638,7 @@ async function pollActive(){
     clearActiveRequest(); // button resets to sea-green, pulse stops, exact marker + chat cleared
     toast(data.status==="resolved"?"Resolved — thank you.":"Request "+data.status+".");
     if(data.status==="resolved"&&other)showRatingPrompt(closedId,other.first_name,helpType);
-  }else{setNeedHelpButton();if(data.status==="accepted")startLiveLocation();}
+  }else{setNeedHelpButton();syncChatHeader();if(data.status==="accepted")startLiveLocation();}
 }
 async function restoreActiveRequest(){
   setNeedHelpButton(); // default sea-green "I need help" until a genuinely live request is proven
@@ -2656,7 +2658,7 @@ async function restoreActiveRequest(){
       const {data:op}=await sb.from("profiles").select("*").eq("id",otherId).maybeSingle();
       otherProfile=op;
     }
-    setNeedHelpButton();startChatPolling();if(activeRequest.status==="accepted"){startLiveLocation();loadMatchedVehicle();
+    setNeedHelpButton();startChatPolling();syncChatHeader();if(activeRequest.status==="accepted"){startLiveLocation();loadMatchedVehicle();
       try{tripShareToken=localStorage.getItem("rm_trip_share_"+activeRequest.id);}catch(e){}}
   }else{
     activeRequest=null;iAmHelper=false;otherProfile=null;setNeedHelpButton();
