@@ -156,6 +156,7 @@ body{background:#f6f7f5!important;color:#1d2624}.card{background:#fff!important;
 html,body{overflow-x:hidden;max-width:100vw}*{box-sizing:border-box;min-width:0}main,header,.card,.sheet{max-width:100vw}img,button,input,select,textarea{max-width:100%}
 .chip{background:#f2f2f2!important;color:#1d2624!important;border:1px solid #dbe0dd!important}.chip.sel{background:#1d2624!important;color:#fff!important}
 #view-home .card{background:transparent!important;border:0!important;box-shadow:none!important}
+input,select,textarea{font-size:16px!important}
 </style>
 </head>
 <body>
@@ -801,7 +802,7 @@ render();})();
 const t=document.createElement("button");t.className="btn2";t.textContent="Already registered? Login";t.style.marginTop="10px";join.after(t);
 t.onclick=()=>{const login=t.dataset.login!=="1";t.dataset.login=login?"1":"0";t.textContent=login?"New here? Register":"Already registered? Login";join.textContent=login?"Login":"Register / Login"; join.style.display="";
 sec.querySelectorAll("label").forEach((l,i)=>{l.style.display=login?(i<4?"none":""):""}); sec.querySelectorAll("button").forEach(b=>{if(b.textContent==="Next"||b.textContent==="Back")b.style.display=login?"none":""});const o=document.getElementById("my-offers");if(o)o.style.display=login?"none":"";};
-join.addEventListener("click",async()=>{if(t.dataset.login!=="1")return;const email=document.getElementById("f-email").value.trim(),pass=document.getElementById("f-pass").value;if(!sb||!email||!pass)return;const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error){toast("Login failed: "+r.error.message);return;}sbUser=r.data.user;const pr=await sb.from("profiles").select("*").eq("id",sbUser.id).single();if(pr.data){profile={name:pr.data.first_name,platform:pr.data.platform,vehicle:pr.data.vehicle,offers:pr.data.help_offered||[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}show("home");toast("Welcome back.");},true);
+join.addEventListener("click",async()=>{if(t.dataset.login!=="1")return;const email=document.getElementById("f-email").value.trim(),pass=document.getElementById("f-pass").value;if(!sb||!email||!pass)return;const r=await sb.auth.signInWithPassword({email,password:pass});if(r.error){toast("Login failed: "+r.error.message);return;}sbUser=r.data.user;const pr=await sb.from("profiles").select("*").eq("id",sbUser.id).single();if(!pr.data){const nm=(document.getElementById("f-name")?.value||email.split("@")[0]).trim();await sb.from("profiles").upsert({id:sbUser.id,first_name:nm,platform:"",vehicle:"",help_offered:[]});profile={name:nm,platform:"",vehicle:"",offers:[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}else if(pr.data){profile={name:pr.data.first_name,platform:pr.data.platform,vehicle:pr.data.vehicle,offers:pr.data.help_offered||[],guest:false};localStorage.setItem("nd_profile",JSON.stringify(profile));}show("home");toast("Welcome back.");},true);
 })();
 </script>
 </body>
