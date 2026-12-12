@@ -452,7 +452,8 @@ body.map-full .leaflet-bottom{bottom:calc(88px + env(safe-area-inset-bottom))}
   display:flex;align-items:center;justify-content:center;padding:0;font-size:15px;
 }
 #sheet-offers{z-index:2100;pointer-events:auto}
-#sheet-settings{z-index:2200}
+#sheet-settings{z-index:2200;pointer-events:auto}
+#sheet-settings button,#sheet-settings select{pointer-events:auto;cursor:pointer}
 #sheet-driver,#sheet-report{z-index:3200}
 #sheet-terms{z-index:3700;max-height:calc(100dvh - 36px)}
 #sheet-terms h3{margin:20px 0 6px;font-size:16px;font-weight:700}
@@ -1197,7 +1198,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v49"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v50"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1230,6 +1231,7 @@ let guidanceOn=false,voiceOn=false,routeStepsFailed=false,spokenNavKeys=new Set(
 /* v39: banner dismissal / arrival auto-dismiss, per request */
 let navDismissedFor=null,navArrivedFor=null,navArrivedTimer=null;
 /* v38 settings prefs: alert sound + voice guidance default (on unless turned off) */
+let alertVolume=Math.min(100,Math.max(0,Number(localStorage.getItem("rm_alert_volume"))||80));
 let soundOn=localStorage.getItem("rm_sound")!=="0",voiceDefaultOn=localStorage.getItem("rm_voice_default")!=="0";
 /* v38 navigation app preference (Noor clarification): which app the
    external Directions button opens. RoadMate in-app turn-by-turn
@@ -2551,7 +2553,7 @@ function renderAppSettings(){
     ["apple","Apple Maps","Directions button opens Apple Maps"]
   ];
   body.innerHTML=
-    +`<div class="set-sec"><h3>Navigation app</h3><p class="small" style="margin:0">Which app opens when you tap the Directions button during a match. RoadMate turn-by-turn stays available either way.</p>`
+    `<div class="set-sec"><h3>Navigation app</h3><p class="small" style="margin:0">Which app opens when you tap the Directions button during a match. RoadMate turn-by-turn stays available either way.</p>`
     +`<div class="nav-app-list" role="radiogroup" aria-label="Navigation app">`
     +navOpts.map(([k,label,sub])=>{
       const sel=navApp===k;
@@ -2575,19 +2577,50 @@ function renderAppSettings(){
     +(shiftOn?`<button type="button" class="btn2" data-set-alerts-test>Send test notification</button>`:"")
     +`</div>`
     +setToggleHtml("sound",soundOn,"Alert sound","Offer chime and GO LIVE tone. Vibration stays on either way.")
+    +`<div class="set-row"><span class="grow"><strong>Alert volume</strong><br><span class="small">How loud the offer chime is.</span></span><span id="alert-volume-label" style="font-weight:700;min-width:44px;text-align:right">${alertVolume}%</span></div>`
+    +`<div style="padding:2px 2px 14px"><input id="alert-volume" type="range" min="0" max="100" step="5" value="${alertVolume}" aria-label="Alert volume" style="width:100%;height:48px;accent-color:var(--lemon-deep);pointer-events:auto;touch-action:pan-y"></div>`
     +`<div class="set-actions"><button type="button" class="btn2" data-set-sound-test>Test sound</button></div>`
     +`</div>`
     +`<p class="small" style="margin:18px 0 0;text-align:center">RoadMate ${APP_VERSION} · settings are saved on this phone</p>`;
 
+  body.querySelectorAll("[data-nav-app]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();
+    navApp=b.dataset.navApp;
+    try{localStorage.setItem("rm_nav_app",navApp);}catch(err){}
+    renderAppSettings();
+    toast(navApp==="google"?"Directions will open Google Maps.":navApp==="apple"?"Directions will open Apple Maps.":"Directions stay in RoadMate.");
+  }));
+  body.querySelectorAll("[data-set-toggle]").forEach(b=>b.addEventListener("click",e=>{
+    e.stopPropagation();
+    const key=b.dataset.setToggle;
+    if(key==="wakelock"){wakeLockWanted=!wakeLockWanted;wakeLockFailed=false;try{localStorage.setItem("rm_wakelock",wakeLockWanted?"1":"0");}catch(err){}syncWakeLock();}
+    else if(key==="voice"){voiceDefaultOn=!voiceDefaultOn;try{localStorage.setItem("rm_voice_default",voiceDefaultOn?"1":"0");}catch(err){}}
+    else if(key==="sound"){soundOn=!soundOn;try{localStorage.setItem("rm_sound",soundOn?"1":"0");}catch(err){}}
+    renderAppSettings();
+  }));
+  const radiusSel=body.querySelector("#settings-radius");
+  if(radiusSel)radiusSel.addEventListener("change",e=>{
+    e.stopPropagation();
+    nearbyRadiusKm=Number(e.target.value);
+    try{localStorage.setItem("rm_radius",String(nearbyRadiusKm));}catch(err){}
+    const mainSel=$("#radius-sel");if(mainSel)mainSel.value=String(nearbyRadiusKm);
+    if(live)renderNearby(nearbyRadiusKm).catch(()=>{});
+  });
   const alertsBtn=body.querySelector("[data-set-alerts]");
   if(alertsBtn)alertsBtn.addEventListener("click",e=>{
     e.stopPropagation();
     if(alertShift.active)disableAlerts(false);else enableAlerts();
   });
   const pauseBtn=body.querySelector("[data-set-alerts-pause]");
-  if(pauseBtn)pauseBtn.addEventListener("click",e=>{e.stopPropagation();const b=$("#btn-alerts-pause");if(b)b.click();});
+  if(pauseBtn)pauseBtn.addEventListener("click",e=>{e.stopPropagation();togglePauseAlerts();});
   const testBtn=body.querySelector("[data-set-alerts-test]");
-  if(testBtn)testBtn.addEventListener("click",e=>{e.stopPropagation();const b=$("#btn-alerts-test");if(b)b.click();});
+  if(testBtn)testBtn.addEventListener("click",e=>{e.stopPropagation();sendTestNotification();});
+  const vol=body.querySelector("#alert-volume");
+  if(vol){
+    vol.addEventListener("input",e=>{e.stopPropagation();alertVolume=Number(vol.value);try{localStorage.setItem("rm_alert_volume",String(alertVolume));}catch(err){}const l=body.querySelector("#alert-volume-label");if(l)l.textContent=alertVolume+"%";});
+    vol.addEventListener("change",e=>{e.stopPropagation();if(soundOn){primeLiveAudio();beep();}});
+    vol.addEventListener("click",e=>e.stopPropagation());
+  }
   const soundTest=body.querySelector("[data-set-sound-test]");
   if(soundTest)soundTest.addEventListener("click",e=>{
     e.stopPropagation();
@@ -2789,7 +2822,7 @@ function beep(){
       const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=t0+i*.16;
       o.type="triangle";o.frequency.value=f;
       g.gain.setValueAtTime(0.0001,t);
-      g.gain.exponentialRampToValueAtTime(.38,t+.03);
+      g.gain.exponentialRampToValueAtTime(Math.max(.01,.6*(alertVolume/100)),t+.03);
       g.gain.exponentialRampToValueAtTime(.0001,t+.55);
       o.connect(g);g.connect(audioCtx.destination);
       o.start(t);o.stop(t+.6);
@@ -4271,18 +4304,20 @@ async function enableAlerts(){
   }
 }
 async function disableAlerts(silent){
-  try{
-    const reg=await navigator.serviceWorker.getRegistration(appBasePath());
-    const sub=reg?await reg.pushManager.getSubscription():null;
-    if(sub){
-      if(sb&&user)await sb.rpc("delete_push_subscription",{p_endpoint:sub.endpoint});
-      await sub.unsubscribe().catch(()=>{});
-    }
-  }catch(e){}
-  if(sb&&user)await sb.rpc("set_alert_shift",{p_active:false}).catch(()=>{});
+  // Turn off locally FIRST so the button always works, even if the
+  // service worker or backend cleanup hangs or fails.
   alertShift={active:false,expires_at:null,paused_until:null};
   renderAlerts();pollOffers();
   if(!silent)toast("Alerts are off. Your nearby area is no longer kept.");
+  try{
+    const reg=await withTimeout(navigator.serviceWorker.getRegistration(appBasePath()),3000).catch(()=>null);
+    const sub=reg?await withTimeout(reg.pushManager.getSubscription(),3000).catch(()=>null):null;
+    if(sub){
+      if(sb&&user)await withTimeout(sb.rpc("delete_push_subscription",{p_endpoint:sub.endpoint}),4000).catch(()=>{});
+      await withTimeout(sub.unsubscribe(),3000).catch(()=>{});
+    }
+  }catch(e){}
+  if(sb&&user)await withTimeout(sb.rpc("set_alert_shift",{p_active:false}),4000).catch(()=>{});
 }
 let alertRenewing=false;
 async function maybeRenewAlertShift(){
@@ -4333,7 +4368,7 @@ async function restoreAlertShift(){
   }
 }
 $("#btn-alerts-toggle").addEventListener("click",()=>alertShift.active?disableAlerts(false):enableAlerts());
-$("#btn-alerts-pause").addEventListener("click",async()=>{
+async function togglePauseAlerts(){
   if(!sb||!user||!alertShift.active)return;
   const paused=alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
   const {data,error}=await sb.rpc("pause_alert_shift",{p_minutes:paused?0:60});
@@ -4341,7 +4376,8 @@ $("#btn-alerts-pause").addEventListener("click",async()=>{
   if(error||!row){toast("Could not change pause. Check your connection.");return;}
   alertShift.paused_until=row.paused_until||null;renderAlerts();pollOffers();
   toast(paused?"Alerts resumed.":"Alerts paused for 1 hour. Your shift stays on.");
-});
+}
+$("#btn-alerts-pause").addEventListener("click",togglePauseAlerts);
 async function mergeDeclinedFromNotification(){
   // Android one-tap Decline stores ids on-device (service worker cache);
   // fold them into the ignored set so those offers never re-pop here.
@@ -4358,13 +4394,28 @@ async function mergeDeclinedFromNotification(){
     }
   }catch(e){}
 }
-$("#btn-alerts-test").addEventListener("click",async()=>{
-  if(!sb)return;
+async function sendTestNotification(){
+  if(!sb||!user){toast("Login first, then send a test.");return;}
   toast("Sending test notification…");
-  const {data,error}=await sb.functions.invoke("push-alerts",{body:{action:"test"}});
-  if(error||!data||!data.sent)toast("Test did not go through. Alerts backend may not be finished yet.");
-  else toast("Test sent. It should appear on this phone in a few seconds.");
-});
+  try{
+    // Re-save this phone's subscription first: a missing/stale row is
+    // why the backend reported sent=0 ("backend may not be finished").
+    if(pushSupported()&&Notification.permission==="granted")
+      await withTimeout(ensurePushSubscription(),12000);
+    let res=await sb.functions.invoke("push-alerts",{body:{action:"test"}});
+    if((res.error||!res.data||!res.data.sent)&&pushSupported()&&Notification.permission==="granted"){
+      await withTimeout(ensurePushSubscription(),12000).catch(()=>{});
+      res=await sb.functions.invoke("push-alerts",{body:{action:"test"}});
+    }
+    if(res.error||!res.data||!res.data.sent){
+      const detail=res.error&&res.error.message?" ("+res.error.message+")":res.data&&res.data.error?" ("+res.data.error+")":"";
+      toast("Test did not go through. Turn alerts off and on again, then retry."+detail);
+    }else toast("Test sent. It should appear on this phone in a few seconds.");
+  }catch(e){
+    toast("Test did not go through. "+(e&&e.serverMessage?"("+e.serverMessage+") ":"")+"Close and reopen the Home Screen app, then retry.");
+  }
+}
+$("#btn-alerts-test").addEventListener("click",sendTestNotification);
 function openAlertsPanel(){
   const sec=$("#alerts-section"),body=$("#alerts-panel-body");
   if(sec&&body)body.appendChild(sec);
