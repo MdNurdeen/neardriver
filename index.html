@@ -550,7 +550,7 @@ function endRequest(msg){
   closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
 }
 $("#btn-close-active").addEventListener("click",closeSheets);
-document.addEventListener("click",e=>{ const sh=$("#sheet-active"); if(!sh.classList.contains("hidden") && !sh.contains(e.target) && e.target.id!=="btn-send-help") closeSheets(); });
+["click","touchend"].forEach(ev=>document.addEventListener(ev,e=>{ const sh=$("#sheet-active"); if(!sh.classList.contains("hidden") && !sh.contains(e.target) && e.target.id!=="btn-send-help") closeSheets(); },true));
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
 $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
 
