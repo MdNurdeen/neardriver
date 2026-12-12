@@ -613,8 +613,8 @@ $("#btn-show-update").addEventListener("click",()=>{ $("#update-offer-card").cla
 $("#btn-update-offer").addEventListener("click",async()=>{ const v=$("#update-offer").value.trim(); if(!v) return; $("#help-offer").value=v; if(sb && sbUser && activeRequestId){ await sb.from("help_requests").update({offer:Number(v)}).eq("id",activeRequestId); } addChat("Offer updated to $"+v+" — agreed.",true); toast("Offer updated to $"+v);
   const t=$("#active-title"); t.textContent=t.textContent.replace(/\$[0-9]+(\.[0-9]+)?/,"$"+v);
   $("#btn-update-offer").textContent="Offer updated ✓"; $("#btn-show-update").textContent="Offer updated — $"+v; });
-$("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
-$("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
+$("#btn-cancel-request").addEventListener("click",()=>{ if(!confirm("Cancel this request?")) return; endRequest("Request cancelled. Your exact location is no longer shared."); });
+$("#btn-resolved").addEventListener("click",()=>{ if(!confirm("Resolved? This ends the request and stops live location sharing.")) return; endRequest("Marked resolved. Exact location sharing has ended. Thank you!"); });
 
 // Incoming live request
 let pendingIncoming=null;
