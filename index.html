@@ -168,11 +168,11 @@ input,select,textarea{font-size:16px!important}
 <button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" style="display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div id="drawer" class="hidden">
   <div class="drawer-head"><strong>RoadMate</strong><button id="btn-drawer-close" type="button">✕</button></div>
-  <button class="drawer-item" id="drawer-map" type="button">Map</button>
+  <button class="drawer-item" id="drawer-map" type="button">Home</button>
   <button class="drawer-item" id="drawer-drivers" type="button">Drivers near you</button>
   <button class="drawer-item" id="drawer-offers" type="button">Offers</button>
-  <button class="drawer-item" id="drawer-profile" type="button">My profile</button>
-  <button class="drawer-item" id="drawer-exit" type="button">Exit full map</button>
+  
+  
   <div id="drawer-body" class="hidden">    <div class="card">
       <strong>Drivers near you</strong>
       <div class="small" id="nearby-note">Drivers within 5 km, nearby pins only. Each driver shows what help they can offer. Exact location is shared only after a driver accepts your offer.</div>
@@ -837,6 +837,10 @@ document.getElementById("drawer-offers").onclick=()=>{const o=document.getElemen
 // Profile icon home + login first
 (function(){const h=document.querySelector("header");if(h&&!document.getElementById("btn-profile-icon")){const b=document.createElement("button");b.id="btn-profile-icon";b.textContent=(profile.name||"N")[0].toUpperCase();b.style.cssText="width:38px;height:38px;border-radius:50%;background:#b6e62e;font-weight:800;border:0;margin-left:8px";b.onclick=()=>show("profile");h.appendChild(b);}
 const t=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Already registered"));if(t&&t.dataset.login!=="1")t.click();})();
+
+// Menu offers count + radius
+(function(){const o=document.getElementById("drawer-offers");setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;if(o)o.textContent="Offers"+(n?" ("+n+")":"");},3000);
+const d=document.getElementById("drawer-drivers");if(d)d.onclick=()=>{document.getElementById("drawer").classList.add("hidden");if(map)map.setZoom(11);};})();
 </script>
 </body>
 </html>
