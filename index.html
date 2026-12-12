@@ -270,21 +270,29 @@ body.map-full .leaflet-bottom{bottom:calc(88px + env(safe-area-inset-bottom))}
 }
 #btn-enable-sound:active{transform:translateX(-50%) scale(.98)}
 
-/* GO LIVE pill (Noor: pill, not round; lemon + white) */
+/* GO LIVE pill v45 (Noor: pill, not round; premium dark + lemon dot) */
+#btn-go-big,#btn-golive:not(.live){
+  background:var(--dark);color:#fff;
+  border:1px solid rgba(182,230,46,.55);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 8px 24px rgba(18,27,24,.32),0 2px 10px rgba(147,196,23,.22);
+}
+#btn-go-big::before,#btn-golive:not(.live)::before{
+  content:"";flex:none;width:9px;height:9px;border-radius:50%;
+  background:var(--lemon);box-shadow:0 0 0 4px rgba(182,230,46,.18),0 0 10px rgba(182,230,46,.65);
+  animation:golive-pulse 2.2s ease-in-out infinite;
+}
+@keyframes golive-pulse{0%,100%{box-shadow:0 0 0 3px rgba(182,230,46,.16),0 0 8px rgba(182,230,46,.5)}50%{box-shadow:0 0 0 6px rgba(182,230,46,.08),0 0 14px rgba(182,230,46,.8)}}
 #btn-go-big{
   position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(100px + env(safe-area-inset-bottom));z-index:945;
-  min-width:196px;height:var(--btn-h);min-height:var(--btn-h);border-radius:var(--r-pill);padding:0 32px;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  background:var(--lemon);color:#fff;border:2px solid #fff;
-  box-shadow:0 4px 16px rgba(147,196,23,.30),var(--shadow-float);
+  min-width:196px;height:var(--btn-h);min-height:var(--btn-h);border-radius:var(--r-pill);padding:0 30px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
   -webkit-tap-highlight-color:transparent;
 }
 #btn-go-big .go-word,#btn-go-big .live-word{
-  font-size:16px;font-weight:700;letter-spacing:.10em;line-height:1;
-  color:#fff;text-shadow:0 1px 3px rgba(90,120,0,.45);
+  font-size:15px;font-weight:600;letter-spacing:.14em;line-height:1;color:#fff;
 }
-#btn-go-big:active{background:var(--lemon-deep);transform:translateX(-50%) scale(.97)}
+#btn-go-big:active{background:var(--dark-pressed);transform:translateX(-50%) scale(.97)}
 #btn-go-big.hidden{display:none!important}
 
 /* ---------- bottom tab: status + menu (Noor screenshots) ----------
@@ -380,13 +388,10 @@ body.map-full .leaflet-bottom{bottom:calc(88px + env(safe-area-inset-bottom))}
 #btn-golive{
   order:2;margin-top:auto;width:100%;height:var(--btn-h);min-height:var(--btn-h);
   border-radius:var(--r-pill);padding:var(--btn-pad);
-  background:var(--lemon);color:#fff;
-  font-size:16px;font-weight:700;letter-spacing:.08em;
-  text-shadow:0 1px 3px rgba(90,120,0,.45);
-  box-shadow:0 4px 16px rgba(147,196,23,.30);
-  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:600;letter-spacing:.14em;
+  display:flex;align-items:center;justify-content:center;gap:10px;
 }
-#btn-golive:active{background:var(--lemon-deep)}
+#btn-golive:not(.live):active{background:var(--dark-pressed);transform:scale(.99)}
 #btn-golive.live{
   width:auto;align-self:center;background:transparent;color:var(--red);
   box-shadow:none;text-shadow:none;border-radius:0;padding:20px 22px 2px;
@@ -756,7 +761,7 @@ body:not(.map-full) #nav-banner{display:none!important}
   #online-sheet{transition:none}
   #nav-banner{transition:none}
   .live-status.on .dot,.me-pin.need,.call-avatar-wrap.ringing::before,
-  .call-avatar-wrap.ringing::after,.call-rec .rec-dot{animation:none}
+  .call-avatar-wrap.ringing::after,.call-rec .rec-dot,#btn-go-big::before,#btn-golive:not(.live)::before{animation:none}
   button:active,#btn-go-big:active,#btn-enable-sound:active{transform:none}
   #btn-go-big:active{transform:translateX(-50%)}
   #btn-enable-sound:active{transform:translateX(-50%)}
@@ -1172,7 +1177,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v44"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v45"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
