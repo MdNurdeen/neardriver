@@ -209,6 +209,60 @@ body.map-full #btn-recenter{display:flex}
 #sheet-terms p,#sheet-terms li{font-size:14.5px;line-height:1.6;color:var(--ink)}
 #terms-gate{position:fixed;inset:0;z-index:3600;background:var(--bg);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
 #terms-gate .card{max-width:560px;margin:0 auto}
+
+/* v31 Uber-style bottom bar: hamburger left, animated online centre, offers right */
+main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+#bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:950;display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.14);backdrop-filter:blur(10px)}
+#bottom-bar.hidden{display:none!important}
+#bottom-bar #btn-menu{position:static;display:flex;flex:none;width:48px;height:48px;border-radius:50%;background:var(--bg);color:#111;align-items:center;justify-content:center;padding:0;box-shadow:none;border:1px solid var(--line)}
+#bottom-bar #btn-offers-map{position:static;display:block;flex:none;height:48px;min-height:48px;border-radius:999px;background:#fff;color:var(--ink);padding:0 16px;font-size:15px;font-weight:800;box-shadow:none;border:1px solid var(--line)}
+#btn-online-centre{position:relative;flex:1;min-width:0;height:56px;border-radius:999px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;gap:9px;padding:6px 14px;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent}
+#btn-online-centre .online-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#9aa5a1}
+#btn-online-centre .online-text{min-width:0;text-align:center;line-height:1.15}
+#btn-online-centre .online-main{display:block;font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btn-online-centre .online-sub{display:block;font-size:11.5px;font-weight:700;color:#cfe0d7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+#btn-online-centre .online-chevron{flex:none;font-size:18px;line-height:1;color:var(--lemon)}
+#btn-online-centre.on{background:linear-gradient(110deg,var(--dark) 35%,#3d5a3a 50%,var(--dark) 65%);background-size:220% 100%;animation:onlineshimmer 2.6s linear infinite}
+#btn-online-centre.on .online-dot{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:livepulse 1.8s ease-out infinite}
+#btn-online-centre.on .online-chevron{animation:chevbob 1.6s ease-in-out infinite}
+#btn-online-centre.warn{background:#7a5a12}
+#btn-online-centre.warn .online-dot{background:#f59e0b}
+#btn-online-centre.off{background:#e8ecea;color:var(--muted)}
+#btn-online-centre.off .online-sub{color:var(--muted)}
+#btn-online-centre.off .online-chevron{color:var(--muted)}
+@keyframes onlineshimmer{0%{background-position:120% 0}100%{background-position:-120% 0}}
+@keyframes chevbob{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){#btn-online-centre.on,#btn-online-centre.on .online-dot,#btn-online-centre.on .online-chevron{animation:none}}
+#online-sheet{position:fixed;left:0;right:0;bottom:0;z-index:960;max-width:560px;margin:0 auto;background:#fff;color:var(--ink);border-radius:24px 24px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.32);transform:translateY(112%);transition:transform .32s ease;max-height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain}
+#online-sheet.open{transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){#online-sheet{transition:none}}
+#online-sheet .grab{width:52px;height:5px;border-radius:999px;background:#cfd8d3;margin:2px auto 14px;touch-action:none}
+#online-sheet h2{margin:0 40px 4px 0;font-size:24px}
+#online-sheet .x{float:right;width:36px;height:36px;border-radius:50%;background:#f2f2f2;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0;font-size:16px}
+.online-row{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:10px;font-size:14.5px;line-height:1.45}
+.online-row .grow{flex:1;min-width:0}
+.online-row .wl-toggle{flex:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 12px;font-size:12.5px;font-weight:800;color:var(--ink)}
+#btn-golive{width:100%;border-radius:16px;background:var(--lemon);color:#000;font-size:18px;font-weight:900;letter-spacing:.5px;padding:18px;margin-top:18px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+#btn-golive.live{background:var(--red);color:#fff}
+#btn-golive:disabled{opacity:.45;box-shadow:none}
+#golive-wrap,#live-status-map,#live-status-home{display:none!important}
+body.map-full #btn-recenter{bottom:calc(96px + env(safe-area-inset-bottom))}
+body.map-full .leaflet-bottom{bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:420px){#bottom-bar{gap:8px;padding-left:10px;padding-right:10px}#bottom-bar #btn-offers-map{padding:0 12px;font-size:14px}#btn-online-centre .online-main{font-size:16px}}
+
+/* v31 correction: the bottom tab itself is the online indicator */
+#bottom-bar{transition:background .3s ease}
+#bottom-bar.on{background:linear-gradient(110deg,var(--dark) 35%,#3d5a3a 50%,var(--dark) 65%);background-size:220% 100%;animation:onlineshimmer 2.6s linear infinite;border-top-color:transparent}
+#bottom-bar.warn{background:#7a5a12;border-top-color:transparent}
+#bottom-bar.on #btn-menu,#bottom-bar.warn #btn-menu{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+#bottom-bar.on #btn-offers-map,#bottom-bar.warn #btn-offers-map{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25)}
+#btn-online-centre{background:transparent!important;animation:none!important;justify-content:flex-start;text-align:left;padding:6px 4px;height:56px;border-radius:0;overflow:visible}
+#btn-online-centre .online-text{text-align:left}
+#btn-online-centre.off{color:var(--ink)}
+#btn-online-centre.off .online-sub{color:var(--muted)}
+#bottom-bar.on #btn-online-centre,#bottom-bar.warn #btn-online-centre{color:#fff}
+#bottom-bar.on .online-sub,#bottom-bar.warn .online-sub{color:#d7e8c8}
+@media(prefers-reduced-motion:reduce){#bottom-bar.on{animation:none}}
 </style>
 </head>
 <body>
@@ -218,10 +272,24 @@ body.map-full #btn-recenter{display:flex}
   <button id="btn-need-help" class="hidden" type="button">I need help</button>
   <button id="btn-profile-icon" class="hidden" type="button" aria-label="My profile">?</button>
 </header>
-<button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-<button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
-<div id="live-status-map" class="live-status" role="status" aria-live="polite"></div>
-<div id="golive-wrap"><button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button></div>
+<nav id="bottom-bar" class="hidden" aria-label="RoadMate status and menu">
+  <button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button id="btn-online-centre" class="off" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet">
+    <span class="online-dot" aria-hidden="true"></span>
+    <span class="online-text"><span class="online-main">You're offline</span><span class="online-sub">Swipe up to go live</span></span>
+    <span class="online-chevron" aria-hidden="true">⌃</span>
+  </button>
+  <button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
+</nav>
+<section id="online-sheet" role="dialog" aria-modal="false" aria-labelledby="online-sheet-title" aria-hidden="true">
+  <div class="grab" id="online-grab" aria-hidden="true"></div>
+  <button class="x" id="btn-online-close" type="button" aria-label="Close online panel">✕</button>
+  <h2 id="online-sheet-title">You're offline</h2>
+  <p class="small" id="online-sheet-sub" style="margin:0"></p>
+  <div id="online-sheet-rows"></div>
+  <button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button>
+  <p class="small" id="online-sheet-note" style="margin:12px 0 0;text-align:center"></p>
+</section>
 <button id="btn-enable-sound" class="hidden" type="button">🔔 Tap to enable sound</button>
 <button id="btn-recenter" type="button" aria-label="Bring map back to me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button>
 <div id="scrim" class="hidden"></div>
@@ -275,10 +343,9 @@ body.map-full #btn-recenter{display:flex}
     </div>
   </section>
   <section id="view-home" class="hidden">
-    <div id="live-status-home" class="live-status" role="status" aria-live="polite"></div>
     <div class="plain">
       <strong>How RoadMate works</strong>
-      <p class="small" style="margin:6px 0 0">1. Tap the map, then <b>GO LIVE</b> so nearby drivers can see you can help.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat or call in the app, and live locations connect until resolved.</p>
+      <p class="small" style="margin:6px 0 0">1. Swipe up the bottom bar, then <b>GO LIVE</b> so nearby drivers can see you can help. While you are online the bottom bar keeps saying so.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat or call in the app, and live locations connect until resolved.</p>
     </div>
     <div id="alerts-home-slot"></div>
     <div class="plain" id="alerts-section">
@@ -593,7 +660,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v30"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v31"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
@@ -602,6 +669,7 @@ let user=null,profile=null,map=null,myMarker=null,driverLayers=new Map(),exactMa
 let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterTimer=null;
 /* v30 online clarity: heartbeat freshness, wake lock, recovery */
 let lastPresenceAt=0,lastPresenceCell="",presenceInFlight=false,presenceTimer=null;
+let liveSinceAt=Number(localStorage.getItem("rm_live_since")||0)||0,onlineSheetOpen=false,onlineSwipeSuppressClick=false;
 let wakeLockSentinel=null,wakeLockFailed=false,wakeLockWanted=localStorage.getItem("rm_wakelock")!=="0";
 let nearbyRadiusKm=5,matchFittedFor=null,alertRenewedFor=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
@@ -836,7 +904,7 @@ $$("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 document.addEventListener("click",e=>{
   const open=$$(".sheet:not(.hidden)");
   if(!open.length)return;
-  if(e.target.closest(".sheet")||e.target.closest("#btn-need-help")||e.target.closest("#btn-offers-map")||e.target.closest("#drawer"))return;
+  if(e.target.closest(".sheet")||e.target.closest("#btn-need-help")||e.target.closest("#bottom-bar")||e.target.closest("#online-sheet")||e.target.closest("#drawer"))return;
   if(e.target.closest("#map"))return;
   closeSheets();
 });
@@ -1011,7 +1079,7 @@ function clearLocalAccountState(){
   try{stopLiveLocation(false);}catch(e){}
   [heartbeat,pollTimer,chatTimer,liveLocTimer,callPollTimer,ringTimer,presenceTimer].forEach(t=>{try{clearInterval(t);}catch(e){}});
   heartbeat=pollTimer=chatTimer=liveLocTimer=callPollTimer=ringTimer=presenceTimer=null;
-  live=false;lastPresenceAt=0;lastPresenceCell="";matchFittedFor=null;
+  live=false;liveSinceAt=0;lastPresenceAt=0;lastPresenceCell="";matchFittedFor=null;
   if(wakeLockSentinel){const wl=wakeLockSentinel;wakeLockSentinel=null;try{wl.release();}catch(e){}}
   try{drawDriverPins([]);}catch(e){}activeRequest=null;iAmHelper=false;otherProfile=null;
   openOffers=[];incomingId=null;unread=0;lastMsgId=0;
@@ -1029,7 +1097,7 @@ function clearLocalAccountState(){
     drop.forEach(k=>localStorage.removeItem(k));
   }catch(e){}
   const g=$("#btn-golive");
-  if(g){g.textContent="GO LIVE";g.classList.remove("live");g.setAttribute("aria-pressed","false");}
+  if(g){g.textContent="GO LIVE";g.classList.remove("live");g.disabled=false;g.setAttribute("aria-pressed","false");}
   const cb=$("#chat-box");if(cb)cb.classList.add("hidden");
   const tg=$("#terms-gate");if(tg)tg.classList.add("hidden");
   document.body.classList.remove("map-full");
@@ -1389,30 +1457,58 @@ function liveStatusModel(){
   return{cls:"",main:"You're offline · drivers can't see you",
     sub:"Tap here, then GO LIVE on the map. Turn on alerts to stay reachable with the app closed.",action:"map"};
 }
+function setOnlineSheet(open){
+  onlineSheetOpen=!!open;
+  const sheet=$("#online-sheet"),centre=$("#btn-online-centre");
+  if(sheet){sheet.classList.toggle("open",onlineSheetOpen);sheet.setAttribute("aria-hidden",String(!onlineSheetOpen));}
+  if(centre)centre.setAttribute("aria-expanded",String(onlineSheetOpen));
+  if(onlineSheetOpen)renderLiveStatus();
+}
 function renderLiveStatus(){
-  const m=user?liveStatusModel():null;
-  [["#live-status-home",true],["#live-status-map",false]].forEach(([sel,home])=>{
-    const el=$(sel);if(!el)return;
-    if(!m){el.classList.add("hidden");el.innerHTML="";return;}
-    el.classList.remove("hidden");
-    el.className="live-status "+m.cls;
-    el.innerHTML=`<span class="dot"></span><span class="grow"><strong>${esc(m.main)}</strong><span class="sub2">${esc(m.sub)}</span></span>`
-      +(home&&live?`<button type="button" class="wl-toggle" data-wl-toggle aria-pressed="${wakeLockWanted}">Keep screen on: ${wakeLockWanted?"On":"Off"}</button>`:"");
-    el.style.cursor=m.action?"pointer":"default";
-    el.onclick=e=>{
-      if(e.target.closest("[data-wl-toggle]"))return;
-      if(m.action==="alerts"&&typeof enableAlerts==="function")enableAlerts();
-      else if(m.action==="map"){document.body.classList.add("map-full");setTimeout(()=>{if(map){map.invalidateSize();if(myPos)map.setView(myPos,Math.max(map.getZoom(),14));}},60);}
-    };
-    const wl=el.querySelector("[data-wl-toggle]");
-    if(wl)wl.addEventListener("click",e=>{
-      e.stopPropagation();
-      wakeLockWanted=!wakeLockWanted;wakeLockFailed=false;
-      try{localStorage.setItem("rm_wakelock",wakeLockWanted?"1":"0");}catch(err){}
-      syncWakeLock();
-      toast(wakeLockWanted?"Screen will stay on while you're LIVE. Uses more battery.":"Screen can sleep again. Alerts still reach you if on.");
-    });
+  const bar=$("#bottom-bar"),centre=$("#btn-online-centre"),sheet=$("#online-sheet");
+  if(!bar||!centre||!sheet)return;
+  if(!user){bar.classList.add("hidden");if(onlineSheetOpen)setOnlineSheet(false);return;}
+  bar.classList.remove("hidden");
+  const m=liveStatusModel();
+  const fresh=live&&lastPresenceAt&&Date.now()-lastPresenceAt<50000&&navigator.onLine!==false;
+  const shiftOn=!!alertShift.active&&alertShift.expires_at&&Date.now()<new Date(alertShift.expires_at).getTime();
+  const paused=shiftOn&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
+  centre.className=live?(fresh?"on":"warn"):"off";bar.className=centre.className;
+  centre.setAttribute("aria-label",(live?"You're online. ":"You're offline. ")+"Swipe up or tap for online options.");
+  centre.querySelector(".online-main").textContent=live?(fresh?"You're online":"You're online · reconnecting"):"You're offline";
+  centre.querySelector(".online-sub").textContent=live
+    ?presenceAgeText()+" · swipe up to go offline"
+    :shiftOn?(paused?"Alerts paused until "+timeText(alertShift.paused_until):"Alerts ON until "+timeText(alertShift.expires_at)+" · swipe up")
+    :"Swipe up to go live";
+  $("#online-sheet-title").textContent=live?"You're online":"You're offline";
+  $("#online-sheet-sub").textContent=m.main+". "+m.sub;
+  const since=live&&liveSinceAt?"LIVE since "+timeText(liveSinceAt)+" · "+presenceAgeText():"Not shown on the map. Nearby drivers cannot see you or send you offers while offline.";
+  const alerts=shiftOn
+    ?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · shift until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+")"
+      :"Reachable when app is closed · alerts ON until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+")")
+    :"Alerts are off. Turn them on to stay reachable when RoadMate is closed.";
+  $("#online-sheet-rows").innerHTML=
+    `<div class="online-row"><span class="grow"><strong>${live?"Online now":"Offline now"}</strong><br><span class="small">${esc(since)}</span></span></div>`
+    +`<div class="online-row"><span class="grow"><strong>Alert shift</strong><br><span class="small">${esc(alerts)}</span></span>`
+    +(!shiftOn&&m.action==="alerts"?`<button type="button" class="wl-toggle" data-online-alerts>Turn on</button>`:"")+`</div>`
+    +(live?`<div class="online-row"><span class="grow"><strong>Keep screen on</strong><br><span class="small">${wakeLockSentinel?"Screen stays on while you're online (uses more battery).":wakeLockWanted?"Keeping screen on… if your phone allows it.":"Screen may sleep. Alerts still reach you if on."}</span></span><button type="button" class="wl-toggle" data-wl-toggle aria-pressed="${wakeLockWanted}">${wakeLockWanted?"On":"Off"}</button></div>`:"");
+  const go=$("#btn-golive"),blocked=live&&!!activeRequest;
+  go.textContent=live?"GO OFFLINE":"GO LIVE";
+  go.classList.toggle("live",live);go.setAttribute("aria-pressed",String(live));go.disabled=blocked;
+  $("#online-sheet-note").textContent=blocked
+    ?"You cannot go offline while a request or match is in process. Finish or resolve it first."
+    :live?"Keep RoadMate open while online. Swipe this panel down to keep driving."
+    :"Going live shows your nearby area to drivers near you. Exact location is shared only after a match.";
+  const wl=sheet.querySelector("[data-wl-toggle]");
+  if(wl)wl.addEventListener("click",e=>{
+    e.stopPropagation();
+    wakeLockWanted=!wakeLockWanted;wakeLockFailed=false;
+    try{localStorage.setItem("rm_wakelock",wakeLockWanted?"1":"0");}catch(err){}
+    syncWakeLock();
+    toast(wakeLockWanted?"Screen will stay on while you're online. Uses more battery.":"Screen can sleep again. Alerts still reach you if on.");
   });
+  const al=sheet.querySelector("[data-online-alerts]");
+  if(al)al.addEventListener("click",()=>{if(typeof enableAlerts==="function")enableAlerts();});
 }
 /* Return-to-app recovery: iOS pauses timers/GPS in background, so on
    foreground / bfcache restore / back online, re-push presence at once,
@@ -1478,10 +1574,12 @@ function playLiveTone(on){
 }
 async function setLive(on,silent){
   if(on&&!user){show("auth");toast("Login or register first to go live.");return;}
-  if(!on&&activeRequest){if(!silent)toast("You cannot go offline while a request is in process.");return;}
+  if(!on&&activeRequest){renderLiveStatus();if(!silent)toast("You cannot go offline while a request is in process.");return;}
   const changed=live!==on;
   if(changed&&!silent)primeLiveAudio();
   live=on;
+  if(on&&!liveSinceAt){liveSinceAt=Date.now();try{localStorage.setItem("rm_live_since",String(liveSinceAt));}catch(e){}}
+  if(!on){liveSinceAt=0;try{localStorage.removeItem("rm_live_since");}catch(e){}}
   localStorage.setItem("rm_live",on?"1":"0");
   const b=$("#btn-golive");
   b.textContent=on?"GO OFFLINE":"GO LIVE";b.classList.toggle("live",on);b.setAttribute("aria-pressed",on);
@@ -1491,13 +1589,36 @@ async function setLive(on,silent){
   syncWakeLock();renderLiveStatus();
   if(changed&&!silent)playLiveTone(on);
 }
-$("#btn-golive").addEventListener("click",()=>{primeLiveAudio();setLive(!live);});
-let touchY=null;
-$("#btn-golive").addEventListener("touchstart",e=>{touchY=e.touches[0].clientY;},{passive:true});
-$("#btn-golive").addEventListener("touchend",e=>{
-  if(touchY!==null&&live&&touchY-e.changedTouches[0].clientY>50)setLive(false);
-  touchY=null;
+$("#btn-golive").addEventListener("click",async()=>{
+  primeLiveAudio();
+  const target=!live;
+  await setLive(target);
+  if(live===target)setOnlineSheet(false);else renderLiveStatus();
 });
+$("#btn-online-centre").addEventListener("click",()=>{
+  if(onlineSwipeSuppressClick){onlineSwipeSuppressClick=false;return;}
+  setOnlineSheet(!onlineSheetOpen);
+});
+$("#btn-online-close").addEventListener("click",()=>setOnlineSheet(false));
+(function(){
+  let startY=null;
+  const begin=e=>{startY=(e.touches?e.touches[0]:e).clientY;};
+  const end=(e,openWhenUp)=>{
+    if(startY===null)return;
+    const y=(e.changedTouches?e.changedTouches[0]:e).clientY,dy=startY-y;
+    startY=null;
+    if(Math.abs(dy)>42){onlineSwipeSuppressClick=true;setOnlineSheet(openWhenUp?dy>0:dy<0);setTimeout(()=>onlineSwipeSuppressClick=false,350);}
+  };
+  const centre=$("#btn-online-centre"),grab=$("#online-grab"),sheet=$("#online-sheet");
+  centre.addEventListener("touchstart",begin,{passive:true});
+  centre.addEventListener("touchend",e=>end(e,true),{passive:true});
+  centre.addEventListener("pointerdown",begin);
+  centre.addEventListener("pointerup",e=>end(e,true));
+  [grab].forEach(el=>{
+    el.addEventListener("touchstart",begin,{passive:true});
+    el.addEventListener("touchend",e=>end(e,false),{passive:true});
+  });
+})();
 </script>
 <script>
 "use strict";
