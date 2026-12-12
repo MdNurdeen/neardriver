@@ -136,6 +136,7 @@ body.map-full #btn-recenter{display:flex}
   <button class="drawer-item" id="drawer-home" type="button">Home</button>
   <button class="drawer-item" id="drawer-drivers" type="button">Drivers near you</button>
   <button class="drawer-item" id="drawer-offers" type="button">Offers<span class="count hidden" id="offers-count-drawer">0</span></button>
+  <button class="drawer-item" id="drawer-history" type="button">Help History</button>
   <button class="drawer-item" id="drawer-logout" type="button">Log out / Switch account</button>
   <div id="drawer-body"></div>
 </div>
@@ -207,6 +208,16 @@ body.map-full #btn-recenter{display:flex}
     <button class="btn2" id="btn-install-help" type="button">Add RoadMate to Home Screen</button>
     <p class="small" id="install-text"></p>
     <button class="btn2" id="btn-logout" type="button">Log out / Switch account</button>
+  </section>
+  <section id="view-history" class="card hidden">
+    <button class="btn2" id="btn-back-history" type="button" style="width:auto;padding:10px 18px;margin-bottom:12px">← Back</button>
+    <h2 style="margin:0">Help History</h2>
+    <p class="small">Your completed and cancelled requests. Tap one to see the chat.</p>
+    <div class="grid" style="margin-top:12px">
+      <button class="chip sel" id="hist-tab-helped" type="button">Helped</button>
+      <button class="chip" id="hist-tab-got" type="button">Got help</button>
+    </div>
+    <div id="hist-list" style="margin-top:8px"><p class="small">Loading…</p></div>
   </section>
 </main>
 <div id="sheet-help" class="sheet hidden">
@@ -282,7 +293,7 @@ body.map-full #btn-recenter{display:flex}
     <button type="button" id="btn-close-chat" aria-label="Close chat" style="width:38px;height:38px;border-radius:50%;background:#f2f2f2;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0">✕</button>
   </div>
   <div id="chat-list"></div>
-  <div style="display:flex;gap:8px;margin-top:12px"><input type="text" id="chat-input" placeholder="Message…"><button id="btn-chat-send" type="button">Send</button></div>
+  <div id="chat-input-row" style="display:flex;gap:8px;margin-top:12px"><input type="text" id="chat-input" placeholder="Message…"><button id="btn-chat-send" type="button">Send</button></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -299,6 +310,7 @@ let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=nu
 let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterTimer=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
+let renderedMsgs=new Set(),chatReadOnly=false,histTab="helped",histRows={helped:[],got:[]};
 let ignored=new Set(); try{ignored=new Set(JSON.parse(localStorage.getItem("rm_ignored")||"[]"));}catch(e){}
 try{const p=JSON.parse(localStorage.getItem("rm_last_pos")||"null"); if(p&&p[0])myPos=p;}catch(e){}
 
@@ -307,12 +319,13 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function distKm(a,b){if(!a||!b)return 999;const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180;const x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
 function approx(pos){return [Math.round(pos[0]/0.005)*0.005,Math.round(pos[1]/0.005)*0.005];}
 function show(view){
-  ["auth","home","profile"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
+  ["auth","home","profile","history"].forEach(v=>$("#view-"+v).classList.toggle("hidden",v!==view));
   $("#btn-need-help").classList.toggle("hidden",view!=="home");
   $("#btn-profile-icon").classList.toggle("hidden",view==="auth");
   if(view!=="home")document.body.classList.remove("map-full");
   if(view==="home"&&map)setTimeout(()=>map.invalidateSize(),80);
   if(view==="profile")renderProfile();
+  if(view==="history")loadHistory();
 }
 function openSheet(id){$("#"+id).classList.remove("hidden");}
 function closeSheets(){$$(".sheet").forEach(s=>s.classList.add("hidden"));}
@@ -406,8 +419,16 @@ function renderProfile(){
   if(!profile)return;
   $("#profile-name").textContent=profile.first_name||"My profile";
   $("#profile-body").innerHTML=
-    `<div class="driver"><div class="avatar">${esc((profile.first_name||"?")[0].toUpperCase())}</div><div class="grow"><strong>${esc(profile.first_name)}</strong><div class="small">${esc(profile.platform||"")} · ${esc(profile.vehicle||"Vehicle not added")}</div><div class="small">★ ${profile.rating||"New"} · ${profile.helps_given||0} helps given</div><div class="small">Can help with: ${esc((profile.help_offered||["General help"]).join(", "))}</div></div></div>
+    `<div class="driver"><div class="avatar">${esc((profile.first_name||"?")[0].toUpperCase())}</div><div class="grow"><strong>${esc(profile.first_name)}</strong><div class="small">${esc(profile.platform||"")} · ${esc(profile.vehicle||"Vehicle not added")}</div><div class="small">★ ${profile.rating||"New"} · <span id="helps-given-count">${profile.helps_given||0}</span> helps given</div><div class="small">Can help with: ${esc((profile.help_offered||["General help"]).join(", "))}</div></div></div>
      <p class="small">Privacy: only your nearby area is shown, and only while you are live. Exact location is shared only with the driver on an accepted request.</p>`;
+  refreshHelpsGiven();
+}
+async function refreshHelpsGiven(){
+  if(!sb||!user)return;
+  const {count,error}=await sb.from("help_requests").select("id",{count:"exact",head:true})
+    .eq("helper_id",user.id).eq("status","resolved");
+  const el=$("#helps-given-count");
+  if(!error&&el&&typeof count==="number")el.textContent=count;
 }
 $("#btn-edit-pencil").addEventListener("click",()=>{
   if(!profile)return;
@@ -521,6 +542,69 @@ $("#drawer-drivers").addEventListener("click",async()=>{
 });
 $("#drawer-offers").addEventListener("click",()=>{closeDrawer();renderOffers();openSheet("sheet-offers");});
 $("#btn-offers-map").addEventListener("click",()=>{renderOffers();openSheet("sheet-offers");});
+$("#drawer-history").addEventListener("click",()=>{closeDrawer();document.body.classList.remove("map-full");show("history");});
+$("#btn-back-history").addEventListener("click",()=>show("home"));
+$("#hist-tab-helped").addEventListener("click",()=>{histTab="helped";renderHistory();});
+$("#hist-tab-got").addEventListener("click",()=>{histTab="got";renderHistory();});
+
+/* ---------- Help History ---------- */
+async function loadHistory(){
+  const el=$("#hist-list");if(!el)return;
+  if(!sb||!user){el.innerHTML=`<p class="small">Login to see your help history.</p>`;return;}
+  el.innerHTML=`<p class="small">Loading…</p>`;
+  const {data,error}=await sb.from("help_requests").select("*")
+    .or(`requester_id.eq.${user.id},helper_id.eq.${user.id}`)
+    .in("status",["resolved","cancelled"])
+    .order("created_at",{ascending:false}).limit(100);
+  if(error){el.innerHTML=`<p class="small">Could not load history: ${esc(error.message)}</p>`;return;}
+  const rows=data||[];
+  const otherIds=[...new Set(rows.map(r=>r.requester_id===user.id?r.helper_id:r.requester_id).filter(Boolean))];
+  const names={};
+  if(otherIds.length){
+    const {data:profs}=await sb.from("profiles").select("id,first_name").in("id",otherIds);
+    (profs||[]).forEach(pr=>names[pr.id]=pr.first_name);
+  }
+  rows.forEach(r=>{
+    const otherId=r.requester_id===user.id?r.helper_id:r.requester_id;
+    r._otherName=otherId?(names[otherId]||"Driver"):"No helper";
+  });
+  histRows={
+    helped:rows.filter(r=>r.helper_id===user.id),
+    got:rows.filter(r=>r.requester_id===user.id)
+  };
+  renderHistory();
+}
+function renderHistory(){
+  $("#hist-tab-helped").classList.toggle("sel",histTab==="helped");
+  $("#hist-tab-got").classList.toggle("sel",histTab==="got");
+  const el=$("#hist-list");if(!el)return;
+  const rows=histRows[histTab]||[];
+  if(!rows.length){
+    el.innerHTML=`<p class="small">${histTab==="helped"?"No help given yet. When you help a driver and the request is resolved, it will show here.":"No help received yet. When a driver helps you and the request is resolved, it will show here."}</p>`;
+    return;
+  }
+  el.innerHTML=rows.map((r,i)=>{
+    const when=new Date(r.created_at).toLocaleString("en-CA",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    const status=r.status==="resolved"?"Resolved":"Cancelled";
+    return `<div class="driver" data-hist="${i}" style="cursor:pointer"><div class="avatar">${esc((r._otherName||"?")[0].toUpperCase())}</div><div class="grow"><strong>${esc(r._otherName)}</strong> <span class="pill">${status}</span><div class="small">${esc(r.help_type)} · agreed offer $${esc(r.offer_amount??0)}</div><div class="small">${esc(when)}</div></div></div>`;
+  }).join("");
+  el.querySelectorAll("[data-hist]").forEach(node=>node.addEventListener("click",()=>{
+    const r=rows[Number(node.dataset.hist)];if(r)openHistoryChat(r);
+  }));
+}
+async function openHistoryChat(r){
+  chatReadOnly=true;
+  const ch=$("#chat-header-profile");
+  ch.innerHTML=`<div class="avatar">${esc((r._otherName||"?")[0].toUpperCase())}</div><div><div style="font-weight:800">${esc(r._otherName)}</div><div class="small">${esc(r.help_type)} · $${esc(r.offer_amount??0)} · ${r.status==="resolved"?"Resolved":"Cancelled"}</div></div>`;
+  ch.onclick=null;
+  $("#chat-input-row").classList.add("hidden");
+  $("#chat-list").innerHTML=`<p class="small">Loading chat…</p>`;
+  $("#chat-box").classList.remove("hidden");
+  const {data}=await sb.from("messages").select("*").eq("request_id",r.id).order("created_at",{ascending:true});
+  $("#chat-list").innerHTML="";
+  if(!data||!data.length){$("#chat-list").innerHTML=`<p class="small">No messages in this request.</p>`;return;}
+  data.forEach(m=>addChat(m.body,m.sender_id===user.id));
+}
 
 /* ---------- Nearby drivers ---------- */
 async function fetchNearby(radiusKm){
@@ -631,12 +715,14 @@ $("#btn-ignore").addEventListener("click",()=>{if(incomingId)ignoreOffer(incomin
 $("#btn-accept").addEventListener("click",()=>{if(incomingId)acceptOffer(incomingId);});
 async function acceptOffer(id){
   stopSound();closeSheets();
-  const {data,error}=await sb.from("help_requests")
-    .update({helper_id:user.id,status:"accepted",accepted_at:new Date().toISOString()})
-    .eq("id",id).eq("status","open").select().single();
-  if(error||!data){toast("That offer was already taken or expired.");pollOffers();return;}
-  activeRequest=data;iAmHelper=true;
-  const {data:rp}=await sb.from("profiles").select("*").eq("id",data.requester_id).maybeSingle();
+  // SECURITY DEFINER RPC: RLS blocks a helper directly UPDATE-ing an open
+  // request. POST /rest/v1/rpc/accept_help_request {p_id} with the same
+  // auth headers; empty result = already taken/expired (race-safe).
+  const {data,error}=await sb.rpc("accept_help_request",{p_id:id});
+  const row=Array.isArray(data)?data[0]:data;
+  if(error||!row){toast("That offer was already taken or expired.");pollOffers();return;}
+  activeRequest=row;iAmHelper=true;
+  const {data:rp}=await sb.from("profiles").select("*").eq("id",row.requester_id).maybeSingle();
   otherProfile=rp;
   showActive();startChatPolling();
   toast("Accepted. Exact location is shared with you only. Drive safe.");
@@ -814,12 +900,13 @@ function addChat(text,me){
   $("#chat-list").appendChild(el);$("#chat-list").scrollTop=$("#chat-list").scrollHeight;
 }
 function openChat(){
+  chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");
   unread=0;const b=$("#chat-badge");if(b)b.classList.add("hidden");
   $("#chat-box").classList.remove("hidden");pollMessages();
 }
-$("#btn-close-chat").addEventListener("click",()=>$("#chat-box").classList.add("hidden"));
+$("#btn-close-chat").addEventListener("click",()=>{$("#chat-box").classList.add("hidden");chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");});
 async function sendChat(text){
-  if(!activeRequest||!text)return;
+  if(chatReadOnly||!activeRequest||!text)return;
   const {data,error}=await sb.from("messages")
     .insert({request_id:activeRequest.id,sender_id:user.id,body:text}).select().single();
   if(error){toast("Message failed: "+error.message);return;}
@@ -831,8 +918,8 @@ $("#btn-chat-send").addEventListener("click",async()=>{
 });
 $("#chat-input").addEventListener("keydown",e=>{if(e.key==="Enter")$("#btn-chat-send").click();});
 async function pollMessages(){
-  if(!activeRequest)return;
-  const {data}=await sb.from("messages").select("*").eq("request_id",activeRequest.id).order("id",{ascending:true});
+  if(chatReadOnly||!activeRequest)return;
+  const {data}=await sb.from("messages").select("*").eq("request_id",activeRequest.id).order("created_at",{ascending:true});
   (data||[]).forEach(m=>{
     if(renderedMsgs.has(m.id))return;
     renderedMsgs.add(m.id);
