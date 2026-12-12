@@ -337,7 +337,7 @@ function show(view){
   $("#bottomnav").classList.toggle("hidden",view==="setup");
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===view));
   if(view==="home" && map) setTimeout(()=>map.invalidateSize(),60);
-  if(view==="profile") renderProfile();
+  $("#btn-need-help").style.visibility = view==="home" ? "visible" : "hidden"; if(view==="profile") renderProfile();
 }
 function driverPin(d){
   return L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],
@@ -512,7 +512,7 @@ if(sb){ sb.auth.getSession().then(async({data})=>{
 $("#btn-back-home").addEventListener("click",()=>show("home"));
 $("#btn-edit-profile").addEventListener("click",()=>{
   if(profile){ $("#f-name").value=profile.name; $("#f-platform").value=profile.platform; $("#f-vehicle").value=profile.vehicle; }
-  show("setup");
+  show("setup"); window.scrollTo(0,0); setTimeout(()=>$("#f-email").focus(),100);
 });
 function renderProfile(){
   if(!profile) return;
