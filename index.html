@@ -136,6 +136,11 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
 .golive-wrap strong{margin-top:12px;font-size:16px}
 .golive-wrap .small{margin-top:3px;line-height:1.45;max-width:340px}
 #view-setup,#view-profile{margin:14px}
+#view-home:not(.hidden){display:flex;flex-direction:column;height:calc(100dvh - 74px)}
+#view-home #map{flex:1 1 auto;height:auto!important;min-height:220px}
+#view-home .card{flex:0 0 auto}
+body.map-full #view-home,body.is-live #view-home{height:100dvh}
+body.map-full #view-home #map,body.is-live #view-home #map{flex:1;height:auto!important;min-height:0}
 </style>
 </head>
 <body>
