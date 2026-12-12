@@ -1145,9 +1145,37 @@ async function pushPresence(on){
   const a=approx(myPos);
   await sb.from("presence").upsert({driver_id:user.id,available:on,approx_lat:a[0],approx_lng:a[1],updated_at:new Date().toISOString()});
 }
+/* GO LIVE / GO OFFLINE feedback tones (v17): short, quiet, no files.
+   Rising two notes = live, falling two notes = offline. Primed inside
+   the tap gesture so iOS allows audio; played only after a successful
+   user-initiated state change (never on blocked or automatic changes). */
+function primeLiveAudio(){
+  try{
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+  }catch(e){}
+}
+function playLiveTone(on){
+  try{
+    primeLiveAudio();if(!audioCtx)return;
+    const notes=on?[659.25,880]:[880,587.33],t0=audioCtx.currentTime;
+    notes.forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=t0+i*.13;
+      o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(.07,t+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(t);o.stop(t+.17);
+    });
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(on?[40]:[20,40,20]);}catch(e){}
+}
 async function setLive(on,silent){
   if(on&&!user){show("auth");toast("Login or register first to go live.");return;}
   if(!on&&activeRequest){if(!silent)toast("You cannot go offline while a request is in process.");return;}
+  const changed=live!==on;
+  if(changed&&!silent)primeLiveAudio();
   live=on;
   localStorage.setItem("rm_live",on?"1":"0");
   const b=$("#btn-golive");
@@ -1155,6 +1183,7 @@ async function setLive(on,silent){
   clearInterval(heartbeat);
   if(on){startWatching();await pushPresence(true);heartbeat=setInterval(()=>pushPresence(true),30000);pollAll();if(myPos&&map)recenter();}
   else{await pushPresence(false);stopSound();stopLiveLocation(true);}
+  if(changed&&!silent)playLiveTone(on);
 }
 $("#btn-golive").addEventListener("click",()=>setLive(!live));
 let touchY=null;
