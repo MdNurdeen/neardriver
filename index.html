@@ -178,17 +178,19 @@ textarea{resize:vertical;height:auto;padding:14px 16px}
 .terms-check input{width:23px;height:23px;flex:none;margin:1px 0 0;accent-color:var(--dark)}
 .terms-check a{color:var(--ink);font-weight:700}
 
-/* ---------- home ---------- */
-#view-home{display:flex;flex-direction:column;gap:12px}
-.plain{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);
-  padding:16px 18px;box-shadow:var(--shadow-card);
-}
+/* ---------- home (v46, Noor Dec 12 13:45: map at the top,
+   not stacked rounded sections) ----------
+   One page: header, full-bleed map filling the space, alerts as
+   one compact line, then How it works / Safety as plain text.
+   No card backgrounds, borders, radii or shadows on home. */
+#view-home{display:flex;flex-direction:column;gap:18px;margin-top:-16px}
+.plain{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .plain>strong{font-size:16px;font-weight:700;letter-spacing:-.01em}
 #map{
-  height:46vh;min-height:300px;border-radius:var(--r-xl);
-  border:1px solid var(--line);z-index:1;overflow:hidden;
-  box-shadow:var(--shadow-card);background:#e9ede6;
+  width:100vw;margin-inline:calc(50% - 50vw);
+  height:min(640px,max(320px,calc(100dvh - 470px)));
+  border:0;border-radius:0;z-index:1;overflow:hidden;
+  box-shadow:none;background:#e9ede6;
 }
 .leaflet-tile-pane{filter:saturate(.55) brightness(1.06) contrast(.94)}
 .leaflet-control-attribution{font-size:8px!important;line-height:1.3;background:rgba(255,255,255,.55)!important;color:#8a8a8a!important;padding:0 4px!important}
@@ -202,8 +204,8 @@ textarea{resize:vertical;height:auto;padding:14px 16px}
 #btn-alerts-toggle.on{background:var(--lemon);color:var(--dark);border-color:var(--lemon)}
 #btn-alerts-test{width:auto;height:var(--btn-h-sm);min-height:var(--btn-h-sm);padding:var(--btn-pad);margin-top:12px}
 #alerts-compact{
-  display:flex;align-items:center;gap:10px;min-height:var(--btn-h-sm);padding:8px 16px;
-  border:1px solid #dcecb8;border-radius:var(--r-pill);background:var(--lemon-soft);
+  display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;
+  border:0;border-radius:0;background:none;
   font-size:13px;font-weight:600;color:var(--dark);
 }
 #alerts-compact .dot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--lemon-deep)}
@@ -233,9 +235,9 @@ textarea{resize:vertical;height:auto;padding:14px 16px}
 body.map-full header{display:contents}
 body.map-full header>*:not(#btn-need-help){display:none!important}
 body.map-full main{padding:0;max-width:none}
-body.map-full #view-home{padding:0;gap:0;height:100dvh;overflow:hidden}
+body.map-full #view-home{padding:0;gap:0;margin-top:0;height:100dvh;overflow:hidden}
 body.map-full #view-home .plain,body.map-full #view-home .live-status,body.map-full #alerts-compact{display:none}
-body.map-full #map{height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
+body.map-full #map{width:100%;margin-inline:0;height:100dvh;min-height:0;border:0;border-radius:0;box-shadow:none}
 body.map-full #btn-need-help{
   position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:900;
   margin-left:0;box-shadow:var(--shadow-float);
@@ -853,12 +855,12 @@ body:not(.map-full) #nav-banner{display:none!important}
     </div>
   </section>
   <section id="view-home" class="hidden">
+    <div id="map"></div>
+    <div id="alerts-compact" class="hidden" role="status"><span class="dot" aria-hidden="true"></span><span id="alerts-compact-text"></span></div>
     <div class="plain">
       <strong>How RoadMate works</strong>
       <p class="small" style="margin:6px 0 0">1. Tap the big <b>GO LIVE</b> button so nearby drivers can see you can help. It opens the full map. While you are online the bottom bar keeps saying so.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat or call in the app, and live locations connect until resolved.</p>
     </div>
-    <div id="alerts-compact" class="hidden" role="status"><span class="dot" aria-hidden="true"></span><span id="alerts-compact-text"></span></div>
-    <div id="map"></div>
     <div class="plain">
       <strong>Safety first</strong>
       <p class="small" style="margin:6px 0 0">Real emergency? Call 911 first. RoadMate is driver-to-driver help, not emergency services.</p>
@@ -1177,7 +1179,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v45"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v46"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
