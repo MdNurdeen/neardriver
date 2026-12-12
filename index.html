@@ -640,9 +640,10 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: lime circle + black car (v70) ----------
+/* ---------- map pins: lime circle + black car (v70, dark ring v72) ----------
    Noor: remove the car outline; put the black car in the centre
-   of a round lime profile-style background. The YOU / name pill
+   of a round lime profile-style background, with a dark outline
+   around the lime circle itself (v72). The YOU / name pill
    overlaps the bottom of the circle by about half its height.
    Nearby drivers carry a signal dot at the top of the circle:
    green = online/live, grey = offline/stale where a pin is
@@ -654,7 +655,7 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
 .me-pin,.driver-pin{
   position:relative;flex:none;width:52px;height:52px;border-radius:50%;
   display:grid;place-items:center;overflow:visible;
-  background:var(--lemon);border:0;box-shadow:0 3px 10px rgba(23,33,29,.22);
+  background:var(--lemon);border:3px solid var(--dark);box-shadow:0 3px 10px rgba(23,33,29,.22);
 }
 .me-pin svg,.driver-pin svg{
   width:42px;height:19px;display:block;margin:auto;position:relative;z-index:1;
@@ -1364,7 +1365,7 @@ async function ensureSupabase(){
   })().finally(()=>{sbLoadPromise=null;});
   return sbLoadPromise;
 }
-const APP_VERSION="v70"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v72"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1831,9 +1832,26 @@ function show(view){
   if(view==="history")loadHistory();
 }
 function syncOffersButtons(){const open=!$("#sheet-offers").classList.contains("hidden");["#btn-offers-map","#drawer-offers"].forEach(sel=>{const b=$(sel);if(b)b.setAttribute("aria-expanded",String(open));});}
-function closeOffersPanel(){$("#sheet-offers").classList.add("hidden");syncOffersButtons();}
+/* v71 (Noor: refreshing made "Offers near you" stick/pop up for no
+   reason). A push tap opens ./?view=offers&request=... and that route
+   stayed in the URL forever: closing the panel did not clear it and
+   refresh preserved every query param, so each reload re-ran the push
+   intent and reopened Offers. The route is now consumed once and
+   stripped from the URL; only a fresh push tap or tapping Offers
+   opens the panel again. */
+function clearOffersRoute(){
+  try{
+    const url=new URL(location.href);
+    if(url.searchParams.get("view")!=="offers")return;
+    url.searchParams.delete("view");
+    url.searchParams.delete("action");
+    url.searchParams.delete("request");
+    history.replaceState(history.state,"",url.href);
+  }catch(e){}
+}
+function closeOffersPanel(){$("#sheet-offers").classList.add("hidden");clearOffersRoute();syncOffersButtons();}
 function openSheet(id){$("#"+id).classList.remove("hidden");if(id==="sheet-offers")syncOffersButtons();}
-function closeSheets(){const ap=$("#sheet-alerts");if(ap&&!ap.classList.contains("hidden")&&typeof closeAlertsPanel==="function")closeAlertsPanel();try{const rs=$("#sheet-rating");if(rs&&!rs.classList.contains("hidden")&&ratingFor){dismissRating(ratingFor);ratingFor=null;}}catch(e){}$$(".sheet").forEach(s=>{if(!s.classList.contains("call-sheet"))s.classList.add("hidden");});syncOffersButtons();}
+function closeSheets(){const ap=$("#sheet-alerts");if(ap&&!ap.classList.contains("hidden")&&typeof closeAlertsPanel==="function")closeAlertsPanel();try{const rs=$("#sheet-rating");if(rs&&!rs.classList.contains("hidden")&&ratingFor){dismissRating(ratingFor);ratingFor=null;}}catch(e){}$$(".sheet").forEach(s=>{if(!s.classList.contains("call-sheet"))s.classList.add("hidden");});clearOffersRoute();syncOffersButtons();}
 $$("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 document.addEventListener("click",e=>{
   const open=$$(".sheet:not(.hidden)");
@@ -4630,6 +4648,7 @@ async function forceReloadNewestApp(targetVersion,manual){
   try{sessionStorage.setItem("rm_update_attempt",targetVersion||APP_VERSION);}catch(e){}
   await clearRoadMateShellCaches().catch(()=>{});
   await activateWaitingServiceWorker(manual?6000:4500).catch(()=>null);
+  clearOffersRoute();
   const url=new URL(location.href);
   url.searchParams.set("rm_refresh",String(Date.now()));
   if(targetVersion)url.searchParams.set("rmv",targetVersion);
@@ -5086,9 +5105,14 @@ function startTripViewer(token){
   try{
     if(q.get("view")==="call"){pendingCallView=true;}
     if(q.get("view")==="offers"){
-      pendingOffers=true;
-      const act=q.get("action"),rid=q.get("request");
-      if(rid)pendingNotifAction={action:(act==="accept"||act==="ignore")?act:null,requestId:rid};
+      const navEntry=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];
+      const isReload=navEntry&&navEntry.type==="reload";
+      if(!isReload){
+        pendingOffers=true;
+        const act=q.get("action"),rid=q.get("request");
+        if(rid)pendingNotifAction={action:(act==="accept"||act==="ignore")?act:null,requestId:rid};
+      }
+      clearOffersRoute();
     }
   }catch(e){}
   if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",async e=>{

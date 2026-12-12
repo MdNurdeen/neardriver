@@ -4,7 +4,7 @@
 // network-first with cache:"no-store", install precaches bypassing HTTP
 // cache, activation claims clients immediately, and version/refresh
 // probes always bypass cache so a stuck app can discover the newest build.
-const CACHE = "roadmate-v70";
+const CACHE = "roadmate-v72";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 async function fetchNoStore(url) {
