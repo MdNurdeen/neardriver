@@ -71,6 +71,7 @@ body.map-full #btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-
 body.map-full #golive-wrap{display:flex}
 #btn-golive{pointer-events:auto;border-radius:999px;background:var(--lemon);color:#000;font-size:16px;font-weight:900;letter-spacing:.4px;padding:16px 40px;box-shadow:0 4px 16px rgba(0,0,0,.28)}
 #btn-golive.live{background:var(--red);color:#fff}
+#btn-enable-sound{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3000;border-radius:999px;background:var(--lemon);color:#000;font-size:15px;font-weight:900;padding:12px 22px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
 #btn-recenter{display:none;position:fixed;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.22);align-items:center;justify-content:center;padding:0;color:#80868b}
 body.map-full #btn-recenter{display:flex}
 #btn-recenter svg{width:24px;height:24px}
@@ -205,6 +206,7 @@ body.map-full #btn-recenter{display:flex}
 <button id="btn-menu" type="button" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <button id="btn-offers-map" type="button">Offers<span class="count hidden" id="offers-count-map">0</span></button>
 <div id="golive-wrap"><button id="btn-golive" type="button" aria-pressed="false">GO LIVE</button></div>
+<button id="btn-enable-sound" class="hidden" type="button">🔔 Tap to enable sound</button>
 <button id="btn-recenter" type="button" aria-label="Bring map back to me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="ring" cx="12" cy="12" r="7.5"/><circle class="dot" cx="12" cy="12" r="2.6"/></svg></button>
 <div id="scrim" class="hidden"></div>
 <div id="drawer" class="hidden">
@@ -1236,11 +1238,27 @@ async function pushPresence(on){
    Rising two notes = live, falling two notes = offline. Primed inside
    the tap gesture so iOS allows audio; played only after a successful
    user-initiated state change (never on blocked or automatic changes). */
+function updateSoundPill(){
+  const el=document.getElementById("btn-enable-sound");if(!el)return;
+  const blocked=!audioCtx||audioCtx.state!=="running";
+  const needed=(typeof soundTimer!=="undefined"&&soundTimer)||(typeof ringTimer!=="undefined"&&ringTimer);
+  el.classList.toggle("hidden",!(blocked&&needed));
+}
 function primeLiveAudio(){
   try{
     audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended")audioCtx.resume();
+    if(audioCtx.state!=="running"){
+      const p=audioCtx.resume();
+      if(p&&p.then)p.then(updateSoundPill).catch(updateSoundPill);
+    }
+    // Silent blip inside the tap gesture: this is what actually unlocks
+    // audio on iOS; resume() alone often leaves the context suspended.
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    g.gain.value=0.0001;o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+.01);
+    audioCtx.onstatechange=updateSoundPill;
   }catch(e){}
+  updateSoundPill();
 }
 function playLiveTone(on){
   try{
@@ -1272,7 +1290,7 @@ async function setLive(on,silent){
   else{await pushPresence(false);stopSound();stopLiveLocation(true);}
   if(changed&&!silent)playLiveTone(on);
 }
-$("#btn-golive").addEventListener("click",()=>setLive(!live));
+$("#btn-golive").addEventListener("click",()=>{primeLiveAudio();setLive(!live);});
 let touchY=null;
 $("#btn-golive").addEventListener("touchstart",e=>{touchY=e.touches[0].clientY;},{passive:true});
 $("#btn-golive").addEventListener("touchend",e=>{
@@ -1416,16 +1434,36 @@ function openDriverCard(p,opts){
 }
 
 /* ---------- Offers (incoming requests) ---------- */
-function unlockAudio(){
-  try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();}catch(e){}
-}
+function unlockAudio(){primeLiveAudio();}
 document.addEventListener("pointerdown",unlockAudio,{once:false});
+$("#btn-enable-sound").addEventListener("click",()=>{
+  primeLiveAudio();
+  const done=()=>{
+    updateSoundPill();
+    if(audioCtx&&audioCtx.state==="running"){
+      toast("Sound on");
+      if(ringTimer)ringBeep();else if(soundTimer)beep();
+    }
+  };
+  if(audioCtx&&audioCtx.state!=="running"&&audioCtx.resume){
+    const p=audioCtx.resume();if(p&&p.then)p.then(done).catch(done);else done();
+  }else done();
+});
 function beep(){
   // Clear, professional three-note alert chime (G5-B5-E6), soft attack and
   // decay so it carries without sounding harsh. Loops with a pause until
   // the offer is accepted, declined, or the driver goes offline.
+  if(navigator.vibrate)navigator.vibrate([250,100,250]);
   try{
-    unlockAudio();if(!audioCtx)return;
+    unlockAudio();if(!audioCtx){updateSoundPill();return;}
+    if(audioCtx.state!=="running"){
+      // iOS kept audio suspended (no tap yet, or another call held the
+      // session): retry resume every loop and show the enable pill.
+      updateSoundPill();
+      const p=audioCtx.resume();
+      if(p&&p.then)p.then(()=>{updateSoundPill();if(audioCtx.state==="running")beep();}).catch(updateSoundPill);
+      return;
+    }
     const t0=audioCtx.currentTime+.02;
     [784,988,1319].forEach((f,i)=>{
       const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=t0+i*.16;
@@ -1437,10 +1475,9 @@ function beep(){
       o.start(t);o.stop(t+.6);
     });
   }catch(e){}
-  if(navigator.vibrate)navigator.vibrate([250,100,250]);
 }
 function startSound(){if(!soundTimer){beep();soundTimer=setInterval(beep,2800);}}
-function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null;}}
+function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null;}updateSoundPill();}
 function visibleOffers(){return openOffers.filter(o=>o.requester_id!==user.id&&!hiddenDrivers.has(o.requester_id)&&!isClosedLocally(o.id));}
 function updateOfferCounts(){
   const n=live?visibleOffers().length:0;
@@ -1900,9 +1937,61 @@ function startChatPolling(){
    poll_call_signals): only the two participants of an accepted request
    can signal, blocked pairs cannot call, and nothing works before accept
    or after resolve/cancel. No phone numbers are ever shared. Public
-   STUN only for now: most home/mobile networks connect directly, but
-   some strict networks may need a TURN relay later. */
+   ICE servers (STUN + short-lived Cloudflare TURN relay credentials)
+   are fetched per call from the turn-credentials Edge Function, which
+   holds the TURN secret server-side; the client never sees it. If the
+   fetch fails, calls fall back to public STUN only. */
 const CALL_STUN=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];
+let iceCache={servers:null,at:0},iceFetchInFlight=null;
+function normalizeIceServers(data){
+  let list=data&&data.iceServers;
+  if(list&&!Array.isArray(list))list=[list];
+  if(!Array.isArray(list))return null;
+  const out=[];
+  for(const e of list){
+    if(!e)continue;
+    let urls=Array.isArray(e.urls)?e.urls:[e.urls];
+    urls=urls.filter(u=>typeof u==="string"&&!/:(53)(\?|$)/.test(u));
+    if(!urls.length)continue;
+    const entry={urls};
+    if(e.username)entry.username=e.username;
+    if(e.credential)entry.credential=e.credential;
+    out.push(entry);
+  }
+  return out.length?out:null;
+}
+async function fetchIceServers(){
+  if(iceCache.servers&&Date.now()-iceCache.at<10*60*1000)return iceCache.servers;
+  if(iceFetchInFlight)return iceFetchInFlight;
+  iceFetchInFlight=(async()=>{
+    try{
+      if(!sb)throw new Error("no backend");
+      const {data:sess}=await sb.auth.getSession();
+      const token=sess&&sess.session&&sess.session.access_token;
+      if(!token)throw new Error("not signed in");
+      const ctl=("AbortController" in window)?new AbortController():null;
+      const timer=ctl?setTimeout(()=>ctl.abort(),4000):null;
+      let r;
+      try{
+        r=await fetch(SB_URL+"/functions/v1/turn-credentials",{
+          method:"POST",
+          headers:{apikey:SB_KEY,Authorization:"Bearer "+token,"Content-Type":"application/json"},
+          body:"{}",
+          signal:ctl?ctl.signal:undefined});
+      }finally{if(timer)clearTimeout(timer);}
+      if(!r.ok)throw new Error("turn-credentials "+r.status);
+      const servers=normalizeIceServers(await r.json());
+      const hasTurn=servers&&servers.some(e=>e.urls.some(u=>u.startsWith("turn:")||u.startsWith("turns:")));
+      if(!hasTurn)throw new Error("no TURN in ICE config");
+      iceCache={servers,at:Date.now()};
+      return servers;
+    }catch(e){
+      console.warn("TURN fetch failed, STUN only:",e&&e.message);
+      return CALL_STUN;
+    }finally{iceFetchInFlight=null;}
+  })();
+  return iceFetchInFlight;
+}
 const CALL_RING_TIMEOUT_MS=30000;
 function callSupported(){
   return typeof RTCPeerConnection!=="undefined"
@@ -2021,7 +2110,7 @@ function handleCallSignal(sig){
     clearTimeout(callState.ringTimeout);
     callState.connectTimeout=setTimeout(()=>{
       if(callState&&callState.state!=="in-call")
-        endCallWithMessage("Call could not connect on this network. Some networks need a relay RoadMate does not have yet. Please use chat.",{failed:true,title:"Connection failed"});
+        endCallWithMessage("Call could not connect on this network. Please use chat, or call again.",{failed:true,title:"Connection failed"});
     },20000);
   }else if(sig.kind==="ice"&&sig.payload&&sig.payload.candidate){
     if(callState.pc.remoteDescription)
@@ -2041,18 +2130,24 @@ function flushPendingIce(){
   queued.forEach(c=>callState.pc.addIceCandidate(c).catch(()=>{}));
 }
 function ringBeep(){
+  if(navigator.vibrate)navigator.vibrate([400,200,400]);
   try{
-    unlockAudio();if(!audioCtx)return;
+    unlockAudio();if(!audioCtx){updateSoundPill();return;}
+    if(audioCtx.state!=="running"){
+      updateSoundPill();
+      const p=audioCtx.resume();
+      if(p&&p.then)p.then(()=>{updateSoundPill();if(audioCtx.state==="running")ringBeep();}).catch(updateSoundPill);
+      return;
+    }
     [660,880].forEach((f,i)=>{
       const o=audioCtx.createOscillator(),g=audioCtx.createGain();
       o.frequency.value=f;g.gain.value=.32;o.connect(g);g.connect(audioCtx.destination);
       o.start(audioCtx.currentTime+i*.28);o.stop(audioCtx.currentTime+i*.28+.24);
     });
   }catch(e){}
-  if(navigator.vibrate)navigator.vibrate([400,200,400]);
 }
 function startRinging(){stopRinging();ringBeep();ringTimer=setInterval(ringBeep,2400);}
-function stopRinging(){if(ringTimer){clearInterval(ringTimer);ringTimer=null;}}
+function stopRinging(){if(ringTimer){clearInterval(ringTimer);ringTimer=null;}updateSoundPill();}
 function callContextNow(){
   const name=otherProfile?otherProfile.first_name:"Your matched driver";
   const ctx={name,profile:otherProfile||{first_name:name},
@@ -2084,7 +2179,7 @@ function showIncomingCall(){
   $("#call-incoming-sub").textContent="is calling you about your "+(ctx.help||"accepted")+" request.";
   hideCallOutcome();
   openSheet("sheet-call-incoming");
-  startRinging();
+  startRinging();fetchIceServers();
   clearTimeout(incomingCall.timeout);
   incomingCall.timeout=setTimeout(()=>{
     if(incomingCall){const id=incomingCall.id;hideIncomingCall(null);sendCallSignal("decline",{reason:"no-answer"},id);
@@ -2307,8 +2402,8 @@ function playRemoteAudio(){
   });
   else if(btn)btn.classList.add("hidden");
 }
-function makePeerConnection(callId){
-  const pc=new RTCPeerConnection({iceServers:CALL_STUN});
+function makePeerConnection(callId,iceServers){
+  const pc=new RTCPeerConnection({iceServers:iceServers||CALL_STUN});
   pc.onicecandidate=e=>{
     if(e.candidate)sendCallSignal("ice",{candidate:e.candidate.toJSON?e.candidate.toJSON():e.candidate},callId);
   };
@@ -2336,7 +2431,7 @@ function makePeerConnection(callId){
       if(callState.state==="in-call")setCallPhase("reconnecting","Reconnecting… keep RoadMate open.");
       else setCallPhase("connecting","Connecting…");
     }else if(st==="failed"){
-      endCallWithMessage("Call could not connect on this network. Some networks need a relay RoadMate does not have yet. Please use chat.",{failed:true,title:"Connection failed"});
+      endCallWithMessage("Call could not connect on this network. Please use chat, or call again.",{failed:true,title:"Connection failed"});
     }else if(st==="closed"&&callState.state==="in-call"){
       endCallWithMessage("Call ended.",{title:"Call ended"});
     }
@@ -2359,7 +2454,7 @@ async function startCall(){
   try{stream=await getMicStream();}
   catch(e){showCallFailed("Microphone unavailable",callFallbackMessage(e),true);return;}
   const callId=newCallId();
-  const pc=makePeerConnection(callId);
+  const pc=makePeerConnection(callId,await fetchIceServers());
   stream.getTracks().forEach(t=>pc.addTrack(t,stream));
   callState={id:callId,role:"caller",state:"calling",pc,stream,pendingIce:[],muted:false,startedAt:0};
   showCallSheet("Ringing "+(otherProfile.first_name||"driver")+"…","calling");
@@ -2397,7 +2492,7 @@ async function acceptIncomingCall(){
     return;
   }
   hideIncomingCall(null);lastCallError="";
-  const pc=makePeerConnection(inc.id);
+  const pc=makePeerConnection(inc.id,await fetchIceServers());
   stream.getTracks().forEach(t=>pc.addTrack(t,stream));
   callState={id:inc.id,role:"callee",state:"connecting",pc,stream,pendingIce:inc.ice.slice(),muted:false,startedAt:0};
   showCallSheet("Connecting…","connecting");
@@ -2415,7 +2510,7 @@ async function acceptIncomingCall(){
   }
   callState.connectTimeout=setTimeout(()=>{
     if(callState&&callState.id===inc.id&&callState.state!=="in-call")
-      endCallWithMessage("Call could not connect on this network. Some networks need a relay RoadMate does not have yet. Please use chat.",{failed:true,title:"Connection failed"});
+      endCallWithMessage("Call could not connect on this network. Please use chat, or call again.",{failed:true,title:"Connection failed"});
   },20000);
 }
 function declineIncomingCall(){
