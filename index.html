@@ -574,7 +574,7 @@ function beep(){
 }
 function startSound(){if(!soundTimer){beep();soundTimer=setInterval(beep,2000);}}
 function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null;}}
-function visibleOffers(){return openOffers.filter(o=>o.requester_id!==user.id);}
+function visibleOffers(){return openOffers.filter(o=>o.requester_id!==user.id&&!isClosedLocally(o.id));}
 function updateOfferCounts(){
   const n=live?visibleOffers().length:0;
   ["offers-count-map","offers-count-drawer"].forEach(id=>{
@@ -734,14 +734,36 @@ $("#btn-update-offer").addEventListener("click",async()=>{
   setTimeout(()=>$("#btn-update-offer").textContent="Update offer",2200);
   showActive();toast("Offer updated to $"+v);
 });
+function rememberClosed(id){
+  try{
+    const a=JSON.parse(localStorage.getItem("rm_closed_ids")||"[]");
+    if(!a.includes(id))a.push(id);
+    localStorage.setItem("rm_closed_ids",JSON.stringify(a.slice(-100)));
+  }catch(e){}
+}
+function isClosedLocally(id){
+  try{return JSON.parse(localStorage.getItem("rm_closed_ids")||"[]").includes(id);}catch(e){return false;}
+}
 async function closeRequest(status,msg){
   if(!activeRequest)return;
   if(!confirm(status==="resolved"?"Resolved? This ends the request.":"Cancel this request?"))return;
-  const {error}=await sb.from("help_requests")
-    .update({status,closed_at:new Date().toISOString()}).eq("id",activeRequest.id);
-  if(error){toast("Could not close request: "+error.message);return;}
+  const id=activeRequest.id;
+  const btn=status==="resolved"?$("#btn-resolved"):$("#btn-cancel-request");
+  if(btn){btn.disabled=true;btn.textContent=status==="resolved"?"Resolving…":"Cancelling…";}
+  let res=await sb.from("help_requests")
+    .update({status,closed_at:new Date().toISOString()}).eq("id",id).select().single();
+  if(res.error&&/closed_at/i.test(res.error.message||"")){
+    // Live DB may lack closed_at; status alone is what matters.
+    res=await sb.from("help_requests").update({status}).eq("id",id).select().single();
+  }
+  if(btn){btn.disabled=false;btn.textContent=status==="resolved"?"Resolved — thank you":"Cancel request";}
+  if(res.error||!res.data||res.data.status!==status){
+    toast("Could not close request"+(res.error?": "+res.error.message:". Please try again."));
+    return;
+  }
+  rememberClosed(id);
   activeRequest=null;otherProfile=null;iAmHelper=false;unread=0;renderedMsgs.clear();
-  clearInterval(chatTimer);
+  clearInterval(chatTimer);stopSound();
   if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;}
   $("#chat-box").classList.add("hidden");$("#chat-list").innerHTML="";
   closeSheets();setNeedHelpButton();setMyMarker();toast(msg);pollAll();
@@ -794,8 +816,9 @@ function startChatPolling(){
 /* ---------- Polling / restore ---------- */
 async function pollActive(){
   if(!activeRequest||!sb)return;
-  const {data}=await sb.from("help_requests").select("*").eq("id",activeRequest.id).maybeSingle();
-  if(!data)return;
+  const reqId=activeRequest.id;
+  const {data}=await sb.from("help_requests").select("*").eq("id",reqId).maybeSingle();
+  if(!data||!activeRequest||activeRequest.id!==reqId)return;
   const was=activeRequest.status;
   activeRequest=data;
   if(data.status==="accepted"&&was!=="accepted"&&!iAmHelper){
@@ -814,7 +837,7 @@ async function restoreActiveRequest(){
     .in("status",["open","accepted"]).gte("created_at",cutoff)
     .order("created_at",{ascending:false}).limit(1);
   const fresh=data&&data.length&&Date.now()-new Date(data[0].created_at).getTime()<30*60*1000
-    &&["open","accepted"].includes(data[0].status);
+    &&["open","accepted"].includes(data[0].status)&&!isClosedLocally(data[0].id);
   if(fresh){
     activeRequest=data[0];iAmHelper=activeRequest.helper_id===user.id;
     const otherId=iAmHelper?activeRequest.requester_id:activeRequest.helper_id;
