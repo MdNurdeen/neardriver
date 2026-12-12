@@ -1,6 +1,6 @@
 // RoadMate service worker — caches the app shell so it opens fast from the Home Screen.
 // Live location / requests always come from the network, never from cache.
-const CACHE = "roadmate-v42";
+const CACHE = "roadmate-v43";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -33,7 +33,13 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let data = { title: "RoadMate", body: "A driver near you needs help.", url: "./?view=offers" };
   try { data = { ...data, ...e.data.json() }; } catch (_) {}
-  e.waitUntil(self.registration.showNotification(data.title, {
+  // v43: also tell any open RoadMate window to poll offers now, so an
+  // alerts-on (not live) driver sees the offer in-app, not only as a banner.
+  const pingClients = clients.matchAll({ type: "window", includeUncontrolled: true })
+    .then((list) => list.forEach((c) => c.postMessage({
+      type: "push-offer", requestId: data.requestId || null, kind: data.kind || null
+    }))).catch(() => {});
+  e.waitUntil(Promise.all([pingClients, self.registration.showNotification(data.title, {
     body: data.body,
     icon: "icon.svg",
     badge: "icon.svg",
@@ -51,7 +57,7 @@ self.addEventListener("push", (e) => {
       { action: "ignore", title: "Decline" }
     ] : [],
     data: { url: data.url || "./?view=offers", requestId: data.requestId || null, kind: data.kind || null }
-  }));
+  })]));
 });
 
 self.addEventListener("notificationclick", (e) => {
