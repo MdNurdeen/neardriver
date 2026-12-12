@@ -578,12 +578,12 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v27"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v28"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
 const OFFER_TYPES=["General help","Jump start","Booster cables","Booster pack","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help"];
-let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=null;
+let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=null,routeLine=null;
 let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterTimer=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
@@ -681,6 +681,10 @@ function drawOtherMarker(){
   if(exactMarker){exactMarker.setLatLng(otherPos);exactMarker.setIcon(icon);}
   else exactMarker=L.marker(otherPos,{icon}).addTo(map);
   const km=myPos?distKm(myPos,otherPos):null;
+  if(myPos){ /* v28: visible route line between the two drivers */
+    if(routeLine)routeLine.setLatLngs([myPos,otherPos]);
+    else routeLine=L.polyline([myPos,otherPos],{color:"#26302e",weight:4,opacity:.85,dashArray:"2 8",lineCap:"round"}).addTo(map);
+  }
   exactMarker.bindPopup(esc(name)+(km!=null&&km<999?" · "+km.toFixed(1)+" km away":""));
 }
 function renderLiveLocLine(){
@@ -731,7 +735,7 @@ function stopLiveLocation(clearServer){
   const reqId=liveLocFor||(activeRequest&&activeRequest.id);
   clearInterval(liveLocTimer);liveLocTimer=null;liveLocFor=null;
   otherPos=null;otherPosAt=0;lastSentLocAt=0;lastSentLocPos=null;
-  if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;}
+  if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;} if(routeLine&&map){map.removeLayer(routeLine);routeLine=null;}
   if(clearServer&&sb&&user&&reqId){
     try{sb.rpc("clear_request_location",{p_request:reqId}).then(()=>{},()=>{});}catch(e){}
   }
@@ -1630,7 +1634,7 @@ function clearActiveRequest(){
   activeRequest=null;otherProfile=null;iAmHelper=false;unread=0;
   chatMsgs.clear();countedUnread.clear();chatPollingFor=null;updateUnreadBadge();
   clearInterval(chatTimer);chatTimer=null;stopSound();
-  if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;}
+  if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;} if(routeLine&&map){map.removeLayer(routeLine);routeLine=null;}
   const cb=$("#chat-box");if(cb)cb.classList.add("hidden");
   closeSheets();setNeedHelpButton();setMyMarker();
 }
@@ -1669,10 +1673,11 @@ function showActive(){
        <span id="chat-badge" class="badge-dot ${unread?"":"hidden"}">${unread}</span></button></div>
        <p class="small" id="matched-vehicle-line" style="margin-top:10px">${matchedVehicle&&vehicleText(matchedVehicle)?"Vehicle: "+esc(vehicleText(matchedVehicle)):""}</p>
        <p class="small" id="live-loc-line" style="margin-top:6px"></p>
+       ${iAmHelper?`<a class="btn" id="btn-directions" href="${r.exact_lat?directionsUrl(r.exact_lat,r.exact_lng):"#"}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:10px;font-size:16px;padding:14px">➤ Directions to ${esc(otherProfile.first_name)}</a>`:""}
        <button class="btn2" id="btn-share-trip" type="button" style="margin-top:10px">Share my trip</button>
        <button class="btn2 hidden" id="btn-stop-share-trip" type="button" style="margin-top:10px;color:var(--red);border-color:rgba(225,25,0,.35)">Stop sharing my trip</button>
        <p class="small">Share my trip sends a link that shows only your live location, only while this request is accepted. It stops by itself when the request ends.</p>
-       ${iAmHelper?`<a class="btn" id="btn-directions" href="${r.exact_lat?directionsUrl(r.exact_lat,r.exact_lng):"#"}" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:8px">Directions to ${esc(otherProfile.first_name)}</a>`:""}`;
+`;
     $("#helper-row").addEventListener("click",e=>{
       if(e.target.closest("#btn-open-chat"))return;
       openDriverCard(otherProfile,{matched:true,safetyRequestId:r.id});
