@@ -569,10 +569,11 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: side-view car + name, no photo pins (v57) ----------
-   Noor: top-down car barely reads as a car — clean premium SIDE
-   view facing left-to-right instead: dark sedan body, lime
-   outline/details, name under the car — YOU for own pin, first
+/* ---------- map pins: side-view car + name, no photo pins (v59) ----------
+   Noor: v57 side car had too much outline around tires/car.
+   Clean minimal SOLID side-view sedan facing left-to-right:
+   dark body, thin/no outline, subtle glass, simple solid wheels
+   (no lime rims), name under the car — YOU for own pin, first
    name for other/matched drivers. Profile photos stay in
    header/cards/chat, never on the map. Car box is 52x48 centred
    in the 64px wrap; Leaflet anchor [32,24] is the car centre. */
@@ -1247,7 +1248,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v58"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v59"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1306,7 +1307,7 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v57/v58 map pins: clean side-view car + name under it, no
+/* v59 map pins: minimal solid side-view car + name under it, no
    photo/round profile on the map (Noor). Own pin label YOU;
    nearby + matched helper pins show that driver's first name.
    v58: an OPEN help request adds red pulse rings around the car
@@ -2199,24 +2200,22 @@ function renderShareTripButtons(){
 
 /* ---------- Map ---------- */
 function carSvg(){return '<svg viewBox="0 0 64 38" aria-hidden="true">'
-  // clean premium side-view sedan, facing right (left-to-right):
-  // dark body, lime outline/details, one glass band, simple wheels
-  +'<ellipse cx="32" cy="33.5" rx="27" ry="2.6" fill="rgba(23,33,29,.18)"/>'
-  +'<path d="M4 26.5Q3.6 21.5 8 20.2l9.5-2.4Q21 11.5 28.5 10.6h7Q43 11.4 48 17.4l8.6 2.2q4.4 1.2 4.4 5v1.9H52a7.2 7.2 0 0 0-14.4 0H26.4a7.2 7.2 0 0 0-14.4 0H4z" fill="#1e2a26" stroke="#b6e62e" stroke-width="1.7" stroke-linejoin="round"/>'
-  // glass band (windshield, side windows, rear glass in one shape)
-  +'<path d="M20.5 17.6Q23.8 12.9 29 12.4h6.2q5.6.7 9.4 5.2z" fill="#a8c3b4" opacity=".92"/>'
-  +'<path d="M31.8 12.5v5.1" stroke="#1e2a26" stroke-width="1.6"/>'
-  // door line + handle, side crease
-  +'<path d="M33.5 19.5v6.8M37 21.4h4.2" fill="none" stroke="rgba(182,230,46,.55)" stroke-width="1.2" stroke-linecap="round"/>'
-  +'<path d="M7 23.6q24 2.2 50-.4" fill="none" stroke="rgba(182,230,46,.35)" stroke-width="1.1" stroke-linecap="round"/>'
-  // headlight (front, right) + taillight (rear, left)
-  +'<path d="M56.5 21.6q2.6.7 3.4 2.2l-3.8.5z" fill="#e6ffb0"/>'
-  +'<path d="M4.6 21.8l3.4-.6-.4 2.4-3-.4z" fill="#e0483e"/>'
-  // wheels: dark tyre, lime rim ring, hub
-  +'<circle cx="19.2" cy="26.6" r="6" fill="#141c19" stroke="#b6e62e" stroke-width="1.5"/>'
-  +'<circle cx="19.2" cy="26.6" r="2.4" fill="none" stroke="#b6e62e" stroke-width="1.3"/>'
-  +'<circle cx="44.8" cy="26.6" r="6" fill="#141c19" stroke="#b6e62e" stroke-width="1.5"/>'
-  +'<circle cx="44.8" cy="26.6" r="2.4" fill="none" stroke="#b6e62e" stroke-width="1.3"/>'
+  // v59 (Noor): minimal solid side-view sedan, facing right.
+  // No lime outline/rims — dark solid body, subtle glass,
+  // simple solid wheels with muted hubs. Premium, not cartoon.
+  +'<ellipse cx="32" cy="33.5" rx="26" ry="2.4" fill="rgba(23,33,29,.16)"/>'
+  +'<path d="M4 26.5Q3.6 21.5 8 20.2l9.5-2.4Q21 11.5 28.5 10.6h7Q43 11.4 48 17.4l8.6 2.2q4.4 1.2 4.4 5v1.9H52a7.2 7.2 0 0 0-14.4 0H26.4a7.2 7.2 0 0 0-14.4 0H4z" fill="#22332c"/>'
+  // subtle glass band, one thin dark pillar
+  +'<path d="M20.5 17.6Q23.8 12.9 29 12.4h6.2q5.6.7 9.4 5.2z" fill="#9fb8aa" opacity=".85"/>'
+  +'<path d="M31.8 12.5v5.1" stroke="#22332c" stroke-width="1.4"/>'
+  // headlight (front, right) + taillight (rear, left), muted
+  +'<path d="M56.5 21.6q2.6.7 3.4 2.2l-3.8.5z" fill="#d9e8c8"/>'
+  +'<path d="M4.6 21.8l3.4-.6-.4 2.4-3-.4z" fill="#c7433a"/>'
+  // simple solid wheels, muted hub, no outline/rims
+  +'<circle cx="19.2" cy="26.6" r="5.8" fill="#101613"/>'
+  +'<circle cx="19.2" cy="26.6" r="1.9" fill="#7d8b82"/>'
+  +'<circle cx="44.8" cy="26.6" r="5.8" fill="#101613"/>'
+  +'<circle cx="44.8" cy="26.6" r="1.9" fill="#7d8b82"/>'
   +'</svg>';}
 function initMap(){
   if(map||typeof L==="undefined")return;
