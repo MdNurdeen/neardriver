@@ -544,6 +544,18 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   width:auto;height:var(--btn-h-sm);min-height:var(--btn-h-sm);background:var(--bg);color:var(--ink);
   border:1px solid var(--line);border-radius:var(--r-pill);padding:var(--btn-pad);font-size:var(--btn-font);font-weight:600;flex:none;
 }
+/* v69 Offers card (Noor screenshot): profile + clean text lines on
+   top, Accept/Decline as a full-width row below — never squeezed
+   beside the text or cut off at the sheet edge. */
+.offer-row{display:block;padding:16px 0}
+.offer-main{display:flex;align-items:center;gap:14px;min-width:0}
+.offer-main .avatar{width:56px;height:56px;font-size:20px}
+.offer-text{flex:1;min-width:0}
+.offer-name{font-size:17px;font-weight:750;line-height:1.25;overflow-wrap:anywhere}
+.offer-help{margin-top:2px;font-size:15px;font-weight:650;line-height:1.35}
+.offer-distance{margin-top:3px;line-height:1.4;overflow-wrap:anywhere}
+.offer-actions{display:flex;gap:10px;margin-top:14px}
+.offer-actions .accept-btn,.offer-actions .ignore-btn{flex:1;width:auto;height:52px;min-height:52px;padding:0 16px}
 .safety-row{display:flex;gap:10px;margin-top:14px}
 .safety-row button{flex:1;height:var(--btn-h-sm);min-height:var(--btn-h-sm);padding:var(--btn-pad);border-radius:var(--r-pill);background:#fff;border:1px solid var(--line);color:var(--ink);font-size:var(--btn-font);font-weight:600}
 .safety-row button.danger{color:var(--red);border-color:rgba(217,35,35,.35);background:rgba(217,35,35,.05)}
@@ -1124,7 +1136,7 @@ body:not(.map-full) #nav-banner{display:none!important}
 <div id="sheet-offers" class="sheet hidden">
   <button class="x" type="button" data-close aria-label="Close">✕</button>
   <h2>Offers near you</h2>
-  <p class="small">Live help requests from nearby drivers. Declined offers stay here while they are still available, in case you change your mind — they only leave when taken, cancelled, or expired. Declining is silent — the other driver is never told, and it never affects your rating.</p>
+  <p class="small">Help requests from drivers near you. Declining is silent and never affects your rating. A declined offer stays here while it is still available.</p>
   <div id="offers-list"></div>
 </div>
 <div id="sheet-driver" class="sheet hidden">
@@ -1349,7 +1361,7 @@ async function ensureSupabase(){
   })().finally(()=>{sbLoadPromise=null;});
   return sbLoadPromise;
 }
-const APP_VERSION="v68"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v69"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -2539,23 +2551,24 @@ function renderLiveStatus(){
   const since=live&&liveSinceAt?"LIVE since "+timeText(liveSinceAt):"Not shown on the map. Nearby drivers cannot see you or send you offers while offline.";
   const alerts=shiftOn
     ?(paused?`Alerts paused · <span class="alert-countdown" data-alert-pause-countdown>${countdownText(alertShift.paused_until)}</span> of pause · shift <span class="alert-countdown" data-alert-countdown>${countdownText(alertShift.expires_at)}</span> (until ${timeText(alertShift.expires_at)})`
-      :`Reachable when app is closed · alerts ON · <span class="alert-countdown" data-alert-countdown>${countdownText(alertShift.expires_at)}</span> (until ${timeText(alertShift.expires_at)})`)
-    :"Alerts are off. Turn them on to stay reachable when RoadMate is closed.";
+      :`Alerts are on. You can receive help requests while the app is closed. <span class="alert-countdown" data-alert-countdown>${countdownText(alertShift.expires_at)}</span> left, until ${timeText(alertShift.expires_at)}.`)
+    :"Alerts are off. Turn them on if you want to receive help requests while RoadMate is closed.";
   const alertTimer=shiftOn?`<div class="alert-shift-timer" role="timer" aria-label="Alert shift time remaining"><span class="timer-label">${paused?"Alerts paused":"Alert shift remaining"}</span><span class="timer-value" ${paused?"data-alert-pause-countdown":"data-alert-countdown"}>${countdownText(paused?alertShift.paused_until:alertShift.expires_at)}</span><div class="alert-shift-bar" role="progressbar" aria-label="Alert shift time left" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(alertShiftBarPct())}"><div class="bar-fill" data-alert-bar style="width:${alertShiftBarPct().toFixed(2)}%"></div></div><span class="timer-sub">${paused?`pause left · shift <span data-alert-countdown>${countdownText(alertShift.expires_at)}</span> · until ${timeText(alertShift.expires_at)}`:"until "+timeText(alertShift.expires_at)}</span></div>`:"";
   $("#online-sheet-rows").innerHTML=
     `<div class="online-row"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="grow"><strong>${live?"Live now":"Offline now"}</strong><br><span class="small">${esc(since)}</span></span></div>`
     +`<button type="button" class="online-row online-row-btn" data-alert-shift-open aria-expanded="${alertShiftSectionOpen}" aria-controls="alert-shift-panel"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="grow"><strong>Alert shift</strong><br><span class="small">${alerts}</span>${shiftOn?`<span class="alert-shift-bar-row" aria-hidden="true" style="display:block"><span class="bar-fill" data-alert-bar style="display:block;width:${alertShiftBarPct().toFixed(2)}%"></span></span>`:""}</span><span class="online-row-chevron" aria-hidden="true">⌄</span></button>`
     +(alertShiftSectionOpen?`<div class="alert-shift-panel" id="alert-shift-panel">
       <h3>How Alert shift works</h3>
-      <p class="lead">Reachable for help offers with the app closed — without showing live on the map.</p>
+      <p class="lead">Alert shift lets RoadMate notify you about nearby help requests even when the app is closed. You will not appear live on the map.</p>
       <ul class="alert-shift-points">
-        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span><span><strong>Reachable, app closed</strong><span class="pt-sub">Nearby help offer → notification on your phone. Tap to open it.</span></span></li>
-        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span><span><strong>Area only, about 500 m</strong><span class="pt-sub">Matches offers within ~5 km. Not on the map unless you GO LIVE.</span></span></li>
-        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><strong>8-hour shift</strong><span class="pt-sub">Turns off by itself. Opening RoadMate near the end renews it.</span></span></li>
-        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg></span><span><strong>Accept = go live</strong><span class="pt-sub">Exact location only to the matched driver, only till the request ends.</span></span></li>
-        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/></svg></span><span><strong>You're in control</strong><span class="pt-sub">Pause alerts 1 hour, or turn Alert shift off anytime.</span></span></li>
-        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6v5c0 4.6 3 7.7 7 9.5 4-1.8 7-4.9 7-9.5V6l-7-2.5z"/><path d="m9.3 11.8 2 2 3.4-3.8"/></svg></span><span><strong>Private</strong><span class="pt-sub">No exact location on shift. Declining is silent. iPhone: Home Screen + notifications on.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span><span><strong>You can close the app</strong><span class="pt-sub">If a driver within about 5 km asks for help, RoadMate will send a notification to your phone. Tap the notification to open the request.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span><span><strong>Your exact location stays private</strong><span class="pt-sub">RoadMate only keeps your approximate area. Your location is rounded to an area of about 500 metres, so other drivers cannot see exactly where you are.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><strong>It runs for 8 hours</strong><span class="pt-sub">Alert shift turns off automatically after 8 hours. If you open RoadMate near the end of the shift, it may renew for another 8 hours.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg></span><span><strong>You are not shown on the map</strong><span class="pt-sub">Other drivers will not see you on the map while only Alert shift is on. You appear on the map only when you tap GO LIVE.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/></svg></span><span><strong>Accepting shares your exact location</strong><span class="pt-sub">If you accept a request, you will go live and your exact location will be shared only with that driver, only until the request ends.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6v5c0 4.6 3 7.7 7 9.5 4-1.8 7-4.9 7-9.5V6l-7-2.5z"/><path d="m9.3 11.8 2 2 3.4-3.8"/></svg></span><span><strong>Pause or turn it off anytime</strong><span class="pt-sub">You can pause alerts for 1 hour or turn Alert shift off at any time. Declining a request is silent and never affects your rating.</span></span></li>
       </ul>
+      <p class="small" style="margin:10px 0 0">On iPhone, add RoadMate to your Home Screen and allow notifications so alerts can reach you when the app is closed.</p>
       ${alertTimer}
       <p class="alert-shift-status">${alerts}</p>
       <div class="alert-shift-actions">
@@ -2831,7 +2844,7 @@ function renderAppSettings(){
   const alertsText=shiftOn
     ?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · shift until "+timeText(alertShift.expires_at)
       :"Alerts ON until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+"). You can close the app.")
-    :"Alerts are off. Turn them on to stay reachable when RoadMate is closed.";
+    :"Alerts are off. Turn them on if you want to receive help requests while RoadMate is closed.";
   const navOpts=[
     ["roadmate","RoadMate in-app","Turn-by-turn directions inside RoadMate"],
     ["google","Google Maps","Directions button opens Google Maps"],
@@ -3266,9 +3279,7 @@ function renderOffers(){
     +(ownOpenOffer&&!rows.length?`<p class="small">Your own open request is not shown as an offer here — other drivers see it in their Offers.</p>`:"");
   el.innerHTML=rows.length?notes+rows.map(o=>{
     const declined=ignored.has(o.id);
-    return `<div class="driver">${avatarHtml(o._requester||{first_name:o.help_type})}<div class="grow"><strong>${o._requester?esc(o._requester.first_name)+" · ":""}${esc(o.help_type)}</strong> · offer $${esc(o.offer_amount??0)}${declined?` <span class="pill">Declined — still available</span>`:""}<div class="small">${kmText(o.km)}${o.note?" · "+esc(o.note):""}${declined?" · You can still accept it":""}</div></div>
-     <button class="accept-btn" type="button" data-accept="${o.id}">Accept</button>
-     ${declined?"":`<button class="ignore-btn" type="button" data-ignore="${o.id}">Decline</button>`}</div>`;
+    return `<div class="driver offer-row"><div class="offer-main">${avatarHtml(o._requester||{first_name:o.help_type})}<div class="offer-text"><div class="offer-name">${o._requester?esc(o._requester.first_name):"Nearby driver"}</div><div class="offer-help">${esc(o.help_type)} · $${esc(o.offer_amount??0)} offer</div><div class="small offer-distance">${kmText(o.km)}${o.note?" · "+esc(o.note):""}${declined?` · <span class="pill">Declined — still available</span>`:""}</div></div></div><div class="offer-actions"><button class="accept-btn" type="button" data-accept="${o.id}">Accept</button>${declined?"":`<button class="ignore-btn" type="button" data-ignore="${o.id}">Decline</button>`}</div></div>`;
   }).join("")
     :notes||`<p class="small">No offers near you right now.</p>`;
   el.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",()=>acceptOffer(b.dataset.accept)));
