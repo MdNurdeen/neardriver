@@ -547,8 +547,8 @@ $("#btn-send-help").addEventListener("click",async()=>{
     $("#active-title").textContent=`${d.name} accepted your $${offer} offer`;
     $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away and driving toward you. You can now see each other's exact live location — only you two.`;
     showExactPair(d);
-    $("#active-body").innerHTML=`<div class="driver"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Accepted</span><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><button class="btn" id="btn-open-chat" style="width:auto;background:#06c167;color:#000;border-radius:999px;padding:11px 18px;font-weight:800">Chat</button></div>`;
-    $("#btn-resolved").classList.remove("hidden"); const oc=$("#btn-open-chat"); if(oc) oc.addEventListener("click",()=>{ $("#chat-box").classList.remove("hidden"); $("#btn-need-help").style.visibility="hidden"; });
+    $("#active-body").innerHTML=`<div class="driver" id="helper-row" style="cursor:pointer"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Accepted</span><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><button class="btn" id="btn-open-chat" style="width:auto;background:#06c167;color:#000;border-radius:999px;padding:11px 18px;font-weight:800">Chat</button></div>`;
+    $("#btn-resolved").classList.remove("hidden"); const hr=$("#helper-row"); if(hr) hr.addEventListener("click",e=>{ if(e.target.id!=="btn-open-chat") openDriverCard(d); }); const oc=$("#btn-open-chat"); if(oc) oc.addEventListener("click",()=>{ $("#chat-box").classList.remove("hidden"); $("#btn-need-help").style.visibility="hidden"; });
     addChat(`Hi, I accepted your ${selectedHelp.toLowerCase()} request. On my way — stay somewhere safe.`,false);
     toast(`${d.name} accepted your request.`);
   },3500);
