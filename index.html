@@ -578,7 +578,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v28"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v29"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
@@ -589,6 +589,8 @@ let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
 let alertShift={active:false,expires_at:null,paused_until:null},alertAreaAt=0,pendingOffers=false,pendingNotifAction=null;
 let otherPos=null,otherPosAt=0,liveLocTimer=null,lastSentLocAt=0,lastSentLocPos=null,liveLocFor=null;
+/* v29 road route (OSRM, keyless) */
+let roadRoute=null,routeFetchSeq=0,routeFetchInFlight=false,lastRouteAttemptAt=0;
 let chatMsgs=new Map(),countedUnread=new Set(),chatPollingFor=null,chatReadOnly=false,histTab="helped",histRows={helped:[],got:[]};
 /* v15 trust & safety */
 let hiddenDrivers=new Set(),pendingPhoto=undefined,myVehicle=null,matchedVehicle=null;
@@ -673,6 +675,60 @@ async function sendMyExactLocation(force){
   lastSentLocAt=now;lastSentLocPos=[myPos[0],myPos[1]];
   try{await sb.rpc("update_request_location",{p_request:activeRequest.id,p_lat:myPos[0],p_lng:myPos[1]});}catch(e){}
 }
+function clearRoadRoute(){roadRoute=null;routeFetchSeq++;routeFetchInFlight=false;lastRouteAttemptAt=0;}
+function validRoadRoute(){
+  return roadRoute&&activeRequest&&roadRoute.reqId===activeRequest.id&&roadRoute.coords&&roadRoute.coords.length>1?roadRoute:null;
+}
+function drawRouteLine(){
+  if(!map||!myPos||!otherPos)return;
+  const rr=validRoadRoute();
+  const latlngs=rr?rr.coords:[myPos,otherPos];
+  const style=rr
+    ?{color:"#26302e",weight:5,opacity:.92,dashArray:null,lineCap:"round",lineJoin:"round"}
+    :{color:"#26302e",weight:4,opacity:.85,dashArray:"2 8",lineCap:"round",lineJoin:"round"};
+  if(routeLine){routeLine.setLatLngs(latlngs);routeLine.setStyle(style);}
+  else routeLine=L.polyline(latlngs,style).addTo(map);
+}
+async function maybeFetchRoadRoute(){
+  if(!activeRequest||activeRequest.status!=="accepted"||!myPos||!otherPos)return;
+  if(routeFetchInFlight)return;
+  const now=Date.now(),rr=validRoadRoute();
+  const moved=rr?Math.max(distKm(myPos,rr.from),distKm(otherPos,rr.to)):999;
+  const sinceAttempt=now-lastRouteAttemptAt;
+  /* Refetch when either driver moved >~50 m (throttled to 5 s), or
+     refresh a stale route every ~15 s. Failed attempts retry at 15 s. */
+  const due=(!rr&&sinceAttempt>=15000)||(moved>0.05&&sinceAttempt>=5000)||(rr&&now-rr.at>=15000&&sinceAttempt>=15000);
+  if(!due)return;
+  const reqId=activeRequest.id,from=[myPos[0],myPos[1]],to=[otherPos[0],otherPos[1]];
+  const seq=++routeFetchSeq;
+  routeFetchInFlight=true;lastRouteAttemptAt=now;
+  try{
+    const url="https://router.project-osrm.org/route/v1/driving/"
+      +from[1]+","+from[0]+";"+to[1]+","+to[0]
+      +"?overview=full&geometries=geojson&steps=false";
+    const ctl=("AbortController" in window)?new AbortController():null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),6000):null;
+    let res;
+    try{res=await fetch(url,ctl?{signal:ctl.signal}:undefined);}
+    finally{if(timer)clearTimeout(timer);}
+    if(!res.ok)throw new Error("osrm "+res.status);
+    const data=await res.json();
+    const route=data&&data.code==="Ok"&&data.routes&&data.routes[0];
+    const coords=route&&route.geometry&&route.geometry.coordinates;
+    if(!route||!Array.isArray(coords)||coords.length<2)throw new Error("osrm no route");
+    if(seq!==routeFetchSeq||!activeRequest||activeRequest.id!==reqId)return;
+    roadRoute={reqId,from,to,at:Date.now(),
+      coords:[from,...coords.map(c=>[c[1],c[0]]),to],
+      distKm:route.distance/1000,durMin:route.duration/60};
+    drawRouteLine();renderLiveLocLine();drawOtherMarker();
+  }catch(e){
+    /* Keep last cached road route if we have one; otherwise the
+       dashed straight line stays as fallback. Retry throttled above. */
+    drawRouteLine();
+  }finally{
+    if(seq===routeFetchSeq)routeFetchInFlight=false;
+  }
+}
 function drawOtherMarker(){
   if(!map||!otherPos)return;
   const name=otherProfile?otherProfile.first_name:(iAmHelper?"Driver who needs help":"Helper");
@@ -681,11 +737,9 @@ function drawOtherMarker(){
   if(exactMarker){exactMarker.setLatLng(otherPos);exactMarker.setIcon(icon);}
   else exactMarker=L.marker(otherPos,{icon}).addTo(map);
   const km=myPos?distKm(myPos,otherPos):null;
-  if(myPos){ /* v28: visible route line between the two drivers */
-    if(routeLine)routeLine.setLatLngs([myPos,otherPos]);
-    else routeLine=L.polyline([myPos,otherPos],{color:"#26302e",weight:4,opacity:.85,dashArray:"2 8",lineCap:"round"}).addTo(map);
-  }
-  exactMarker.bindPopup(esc(name)+(km!=null&&km<999?" · "+km.toFixed(1)+" km away":""));
+  if(myPos){drawRouteLine();maybeFetchRoadRoute();}
+  const rr=validRoadRoute();
+  exactMarker.bindPopup(esc(name)+(rr?" · "+rr.distKm.toFixed(1)+" km by road":(km!=null&&km<999?" · "+km.toFixed(1)+" km away":"")));
 }
 function renderLiveLocLine(){
   const el=$("#live-loc-line");if(!el)return;
@@ -700,7 +754,9 @@ function renderLiveLocLine(){
   const km=myPos?distKm(myPos,otherPos):null;
   const stale=otherPosAt&&Date.now()-otherPosAt>30000;
   let txt=(iAmHelper?name+" is ":""+name+" is coming — ");
-  if(km!=null&&km<999)txt+=km.toFixed(1)+" km away · "+etaText(km)+" · ";
+  const rr=validRoadRoute();
+  if(rr)txt+=rr.distKm.toFixed(1)+" km by road · about "+Math.max(1,Math.round(rr.durMin))+" min driving · ";
+  else if(km!=null&&km<999)txt+=km.toFixed(1)+" km away · "+etaText(km)+" · ";
   txt+=ageText(otherPosAt);
   if(stale)txt+=" — may be paused or the app is closed";
   el.textContent=txt;
@@ -734,7 +790,7 @@ function startLiveLocation(){
 function stopLiveLocation(clearServer){
   const reqId=liveLocFor||(activeRequest&&activeRequest.id);
   clearInterval(liveLocTimer);liveLocTimer=null;liveLocFor=null;
-  otherPos=null;otherPosAt=0;lastSentLocAt=0;lastSentLocPos=null;
+  otherPos=null;otherPosAt=0;lastSentLocAt=0;lastSentLocPos=null;clearRoadRoute();
   if(exactMarker&&map){map.removeLayer(exactMarker);exactMarker=null;} if(routeLine&&map){map.removeLayer(routeLine);routeLine=null;}
   if(clearServer&&sb&&user&&reqId){
     try{sb.rpc("clear_request_location",{p_request:reqId}).then(()=>{},()=>{});}catch(e){}
