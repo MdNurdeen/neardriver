@@ -205,8 +205,8 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
   <h2>What do you need?</h2>
   <p class="small">No need to go live first. Nearby drivers who offer this help get your request and your offer. Exact locations are shared both ways only with the driver who accepts.</p>
   <div class="grid" id="help-types"></div>
-  <label style="display:block;background:#0a2e1c;border:2px solid #06c167;border-radius:14px;padding:12px;box-sizing:border-box;max-width:100%;overflow:hidden;margin:12px 0;font-size:16px;font-weight:700;color:#fff">You will pay the helper
-<span style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:28px;font-weight:800;color:#3ddc84">$</span><input type="text" inputmode="decimal" id="help-offer" value="20" style="width:110px;font-size:28px;font-weight:800;text-align:center;color:#3ddc84;margin:0"></span>
+  <label style="display:block;background:linear-gradient(135deg,#06c167,#04a857);border:0;border-radius:18px;padding:16px;box-sizing:border-box;max-width:100%;overflow:hidden;margin:14px 0;font-size:16px;font-weight:700;color:#000;box-shadow:0 8px 24px rgba(6,193,103,.35);text-align:center">You will pay the helper
+<span style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:28px;font-weight:800;color:#000">$</span><input type="text" inputmode="decimal" id="help-offer" value="20" style="width:110px;font-size:28px;font-weight:800;text-align:center;color:#000;background:#fff;margin:0"></span>
 <span class="small" style="display:block;margin-top:6px;font-weight:400">Change the amount if you want to offer more or less.</span></label>
   <label>Short note (optional)<textarea id="help-note" rows="2" placeholder="e.g. Battery dead, I have no cables"></textarea></label>
   <div style="height:14px"></div>
@@ -224,6 +224,12 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
   <div id="chat-box" class="hidden">
     <div id="chat-list"></div>
     <div class="row"><input type="text" id="chat-input" placeholder="Message…" style="margin:0"><button class="btn" id="btn-chat-send" style="width:auto">Send</button></div>
+  </div>
+  <div style="background:#06c167;border-radius:18px;padding:14px;margin-top:14px;text-align:center;color:#000">
+    <div style="font-weight:800">Agreed offer</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:4px;margin-top:8px"><span style="font-size:26px;font-weight:800">$</span><input type="text" inputmode="decimal" id="update-offer" value="20" style="width:100px;font-size:26px;font-weight:800;text-align:center;color:#000;background:#fff;margin:0"></div>
+    <button class="btn" id="btn-update-offer" style="background:#000;color:#fff;margin-top:10px">Update offer</button>
+    <div class="small" style="color:#063d22;margin-top:6px">If the helper asks for a different amount, update it here to agree.</div>
   </div>
   <div style="height:14px"></div>
   <button class="btn-green hidden" id="btn-resolved">✅ &nbsp;Resolved — thank you</button>
@@ -486,7 +492,7 @@ $("#btn-need-help").addEventListener("click",()=>openSheet(helpActive?"sheet-act
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
   const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
-  helpActive=true; $("#btn-need-help").textContent="Help requested"; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
+  helpActive=true; $("#btn-need-help").textContent="Help requested"; $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
   if(map && myPos && !helpPulse) helpPulse=L.marker(myPos,{interactive:false,icon:L.divIcon({className:"",iconSize:[70,70],iconAnchor:[35,57],html:'<div class="help-pulse"></div>'})}).addTo(map);
   openSheet("sheet-active");
   if(sb && sbUser){ sendLiveRequest(); return; }
@@ -555,6 +561,7 @@ function endRequest(msg){
 }
 $("#btn-close-active").addEventListener("click",closeSheets);
 ["click","touchend"].forEach(ev=>document.addEventListener(ev,e=>{ ["sheet-active","sheet-help"].forEach(id=>{ const sh=$("#"+id); if(!sh.classList.contains("hidden") && !sh.contains(e.target) && e.target.id!=="btn-send-help" && e.target.id!=="btn-need-help") closeSheets(); }); },true));
+$("#btn-update-offer").addEventListener("click",async()=>{ const v=$("#update-offer").value.trim(); if(!v) return; $("#help-offer").value=v; if(sb && sbUser && activeRequestId){ await sb.from("help_requests").update({offer:Number(v)}).eq("id",activeRequestId); } addChat("Offer updated to $"+v+" — agreed.",true); toast("Offer updated to $"+v); });
 $("#btn-cancel-request").addEventListener("click",()=>endRequest("Request cancelled. Your exact location is no longer shared."));
 $("#btn-resolved").addEventListener("click",()=>endRequest("Marked resolved. Exact location sharing has ended. Thank you!"));
 
