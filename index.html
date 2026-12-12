@@ -808,6 +808,9 @@ join.addEventListener("click",async()=>{if(t.dataset.login!=="1")return;const em
 // Edit profile form
 (function(){const v=document.getElementById("view-profile");if(!v)return;const b=document.createElement("button");b.className="btn";b.textContent="Edit profile information";b.style.cssText="background:#b6e62e;color:#000;font-weight:800;margin:12px 0";v.appendChild(b);
 b.onclick=()=>{show("setup");const n=document.getElementById("f-name");if(n)n.value=profile.name||"";};})();
+
+// Edit save without login
+(function(){const join=document.getElementById("btn-join");join.addEventListener("click",async e=>{if(!sbUser)return;e.stopImmediatePropagation();const nm=document.getElementById("f-name")?.value.trim();if(nm){profile.name=nm;profile.guest=false;localStorage.setItem("nd_profile",JSON.stringify(profile));await sb.from("profiles").upsert({id:sbUser.id,first_name:nm,platform:profile.platform||"",vehicle:profile.vehicle||"",help_offered:profile.offers||[]});}show("profile");toast("Profile saved.");},true);})();
 </script>
 </body>
 </html>
