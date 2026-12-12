@@ -111,13 +111,16 @@ header #btn-need-help:not(.hidden)+#btn-profile-icon{margin-left:0}
 [data-refresh-app]:disabled{opacity:.65}
 .drawer-refresh{gap:10px}
 
-/* I need help: dark pill in header on home; floating top-right on full map */
+/* I need help (v67, Noor: still a bit too big): sleek dark pill,
+   same uniform 48px height as Offers/profile but natural width —
+   no forced 128px min-width, tighter padding. Floating top-right
+   on full map. */
 #btn-need-help{
   position:relative;margin-left:auto;flex:none;
   display:inline-flex;align-items:center;justify-content:center;
-  height:var(--btn-h-sm);min-height:var(--btn-h-sm);min-width:128px;
+  height:var(--btn-h-sm);min-height:var(--btn-h-sm);min-width:0;
   border-radius:var(--r-pill);background:var(--dark);color:var(--lemon);
-  padding:var(--btn-pad);font-size:var(--btn-font);font-weight:var(--btn-weight);white-space:nowrap;text-align:center;
+  padding:0 16px;font-size:14.5px;font-weight:var(--btn-weight);white-space:nowrap;text-align:center;
 }
 #btn-need-help:active{background:var(--dark-pressed)}
 #btn-need-help.searching{background:var(--lemon-soft);color:var(--dark);box-shadow:inset 0 0 0 1px var(--dark)}
@@ -126,7 +129,7 @@ header #btn-need-help:not(.hidden)+#btn-profile-icon{margin-left:0}
   header{gap:6px;padding-left:10px;padding-right:10px}
   .logo{width:34px;height:34px}h1{font-size:17px}.sub{display:none}
   #btn-refresh{width:38px;height:38px}
-  #btn-need-help{padding:0 13px;font-size:13.5px;min-width:104px}
+  #btn-need-help{padding:0 12px;font-size:13.5px;min-width:0}
 }
 
 /* ---------- layout / cards / forms ---------- */
@@ -570,38 +573,48 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   height:var(--btn-h-sm);display:inline-flex;align-items:center;justify-content:center;
   padding:var(--btn-pad);font-size:var(--btn-font);font-weight:700;text-decoration:none;text-align:center;
 }
-/* request help: two separate steps (v51, Noor Dec 12 13:54: do NOT squeeze
-   all steps onto one page). Step 1: compact help options, all visible in
-   the card at once + clear Next button. Step 2: offer + Back + Request. */
-#sheet-help{padding:16px 16px 0;max-height:calc(100dvh - 16px)}
-#sheet-help h2{font-size:21px;margin:2px 56px 0 0}
-#sheet-help .emergency-row{margin:10px 0 0;padding:8px 10px;gap:10px;border-radius:var(--r-md)}
-#sheet-help .emergency-row p{font-size:12.5px;line-height:1.35}
-#sheet-help .emergency-call{height:40px;min-height:40px;padding:0 14px;font-size:14px}
-.req-label{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.req-label span{width:22px;height:22px;border-radius:50%;background:var(--dark);color:var(--lemon);display:grid;place-items:center;font-size:12px;flex:none}
-#sheet-help .grid{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:0}
-#sheet-help .chip{height:48px;min-height:48px;padding:0 6px;font-size:13.5px;border-radius:16px}
-#sheet-help .req-field{margin-top:8px}
-#sheet-help .req-field input{height:48px;margin-top:0}
-#help-note{height:48px;margin-top:8px}
-#sheet-help .offer-card{margin:14px 0 0;padding:20px 16px;border-radius:var(--r-lg);text-align:center}
+/* request help (v67, Noor: smart design, not squeezed): two
+   separate spacious steps, never squeezed together on one page.
+   Step 1 choose help only: General help full width, the rest
+   two-across with room to breathe, note, clear Next. Step 2 make
+   an offer only: big amount, equal offer chips, Back + Request.
+   No shadow around the Make an offer / Request buttons or card. */
+#sheet-help{padding:20px 20px 0;max-height:calc(100dvh - 16px)}
+#sheet-help h2{font-size:24px;margin:4px 56px 0 0}
+.req-progress{display:flex;gap:6px;margin:14px 0 18px}
+.req-progress span{flex:1;height:4px;border-radius:var(--r-pill);background:var(--line)}
+.req-progress span.on{background:var(--lemon-deep)}
+#sheet-help .emergency-row{margin:0;padding:10px 12px;gap:12px;border-radius:var(--r-lg)}
+#sheet-help .emergency-row p{font-size:13px;line-height:1.4}
+#sheet-help .emergency-call{height:44px;min-height:44px;padding:0 16px;font-size:14px}
+.req-label{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.req-label span{width:24px;height:24px;border-radius:50%;background:var(--dark);color:var(--lemon);display:grid;place-items:center;font-size:12px;flex:none}
+#sheet-help .grid{grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+#sheet-help .chip{height:54px;min-height:54px;padding:0 12px;font-size:14.5px;border-radius:18px}
+#help-types .chip:first-child{grid-column:1/-1}
+#sheet-help .req-field{margin-top:10px}
+#sheet-help .req-field input{height:52px;margin-top:0}
+#help-note{height:52px;margin-top:10px}
+#sheet-help .offer-card{margin:18px 0 0;padding:30px 20px 24px;border-radius:var(--r-xl);text-align:center;box-shadow:none}
 #sheet-help .offer-card .amt{margin:0;justify-content:center}
-#sheet-help .offer-card .amt span{font-size:36px}
-#sheet-help .offer-card input{width:96px;font-size:36px}
-#sheet-help .amt-chips{margin:14px 0 0;justify-content:center}
-#sheet-help .amt-chips button{height:48px;min-height:48px;padding:0 18px}
-.req-summary{margin:10px 0 0;font-size:14.5px;font-weight:600;color:var(--ink)}
+#sheet-help .offer-card .amt span{font-size:44px}
+#sheet-help .offer-card input{width:112px;font-size:44px}
+#sheet-help .amt-chips{margin:20px 0 0;justify-content:center;gap:10px}
+#sheet-help .amt-chips button{flex:1;height:52px;min-height:52px;padding:0 12px}
+.req-summary{margin:14px 0 0;padding:14px 16px;border-radius:var(--r-lg);background:var(--lemon-soft);font-size:15px;font-weight:600;color:var(--ink)}
 .req-summary .small{font-weight:500}
-.req-step-note{margin:12px 0 0}
-.req-actions{position:sticky;bottom:0;display:flex;gap:10px;margin:14px -16px 0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
-.req-actions .btn2{flex:1}
-.req-actions .btn{flex:2}
+.req-step-note{margin:14px 0 0;text-align:center}
+.req-actions{position:sticky;bottom:0;display:flex;gap:10px;margin:20px -20px 0;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.req-actions .btn2{flex:1;box-shadow:none}
+.req-actions .btn{flex:2;box-shadow:none}
+#btn-req-next,#btn-send-help{box-shadow:none}
 @media(max-height:700px){
-  #sheet-help h2{font-size:19px}
-  .req-label{margin:10px 0 6px}
-  #sheet-help .chip{height:44px;min-height:44px}
-  #sheet-help .offer-card{padding:14px}
+  #sheet-help{padding-top:16px}
+  #sheet-help h2{font-size:21px}
+  .req-progress{margin:10px 0 12px}
+  .req-label{margin:14px 0 8px}
+  #sheet-help .chip{height:48px;min-height:48px}
+  #sheet-help .offer-card{padding:20px 16px 16px}
 }
 .stars{display:flex;gap:4px;justify-content:center;margin:16px 0}
 .stars button{background:none;font-size:40px;line-height:1;padding:6px;color:#ccd6cf}
@@ -613,9 +626,10 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: side-view car + name, no photo pins (v62) ----------
-   Sleek longer/lower sedan with thin lime outline around the whole
-   car, simple solid wheels, name tight under the car — YOU for own
+/* ---------- map pins: side-view car + name, no photo pins (v67) ----------
+   Sleek longer/lower sedan, thin lime outline around body+tires
+   together as one silhouette, simple solid wheels, name tight
+   under the car — YOU for own
    pin, first name for other/matched drivers. An open help request
    gets a red pulse around the car on everyone's map. Profile photos
    stay in header/cards/chat, never on the map. */
@@ -1033,6 +1047,7 @@ body:not(.map-full) #nav-banner{display:none!important}
   <div id="req-step1">
     <div class="eyebrow">Step 1 of 2 &middot; Choose help</div>
     <h2>What do you need?</h2>
+    <div class="req-progress" aria-hidden="true"><span class="on"></span><span></span></div>
     <div class="emergency-row"><p><strong>Real emergency?</strong> Call 911 first &mdash; RoadMate is driver-to-driver help, not emergency services.</p><a class="emergency-call" href="tel:911">Call 911</a></div>
     <div class="req-label"><span>1</span>Choose help</div>
     <div class="grid" id="help-types"></div>
@@ -1046,6 +1061,7 @@ body:not(.map-full) #nav-banner{display:none!important}
   <div id="req-step2" class="hidden">
     <div class="eyebrow">Step 2 of 2 &middot; Make an offer</div>
     <h2>Make an offer</h2>
+    <div class="req-progress" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
     <p class="req-summary" id="req-summary"></p>
     <div class="req-label"><span>2</span>Your offer to the helper</div>
     <div class="offer-card">
@@ -1330,7 +1346,7 @@ async function ensureSupabase(){
   })().finally(()=>{sbLoadPromise=null;});
   return sbLoadPromise;
 }
-const APP_VERSION="v66"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v67"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1389,8 +1405,8 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v62 map pins: longer, lower solid sedan, thin lime outline
-   around the whole body, + name tight under it, no
+/* v67 map pins: longer, lower solid sedan, thin lime outline
+   around body+tires as one silhouette, + name tight under it, no
    photo/round profile on the map (Noor). Own pin label YOU;
    nearby + matched helper pins show that driver's first name.
    v58: an OPEN help request adds red pulse rings around the car
@@ -2288,12 +2304,12 @@ function renderShareTripButtons(){
 
 /* ---------- Map ---------- */
 function carSvg(){return '<svg viewBox="0 0 72 32" aria-hidden="true">'
-  // v61 (Noor): sleek sedan — longer body, lower cabin, long
-  // wheelbase — dark solid with a thin lime outline around the
-  // whole body only. No lime background blob; wheels stay simple
-  // solid shapes with no heavy tire outline/rims.
+  // v67 (Noor): sleek sedan — longer body, lower cabin, long
+  // wheelbase — dark solid; the thin lime outline traces body
+  // AND tires together as one single silhouette on the outside
+  // (not body-only, not separate tire rings, no lime blob).
   +'<ellipse cx="36" cy="28.6" rx="32" ry="1.8" fill="rgba(23,33,29,.16)"/>'
-  +'<path d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4h-8.3a6.8 6.8 0 0 0-13.6 0H23.8a6.8 6.8 0 0 0-13.6 0H3z" fill="#22332c" stroke="#b6e62e" stroke-width="1.5" stroke-linejoin="round"/>'
+  +'<path d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4h-8.3a6.8 6.8 0 0 0-13.6 0H23.8a6.8 6.8 0 0 0-13.6 0H3z" fill="#22332c"/>'
   // low glasshouse split by a body-colour pillar gap (no stroke)
   +'<path d="M22.5 16.1Q27 11.2 33.5 10.7h3v5.4z" fill="#9fb8aa" opacity=".85"/>'
   +'<path d="M38.5 10.7h4.2q6 .6 10.8 5.4h-15z" fill="#9fb8aa" opacity=".85"/>'
@@ -2305,6 +2321,10 @@ function carSvg(){return '<svg viewBox="0 0 72 32" aria-hidden="true">'
   +'<circle cx="17" cy="24.6" r="1.6" fill="#7d8b82"/>'
   +'<circle cx="54.7" cy="24.6" r="5.2" fill="#101613"/>'
   +'<circle cx="54.7" cy="24.6" r="1.6" fill="#7d8b82"/>'
+  // single outside silhouette: over the roof/body, down the front,
+  // around the bottom of each tire (r5.2 at cx17 / cx54.7, cy24.6),
+  // so body+tires read as one outlined shape
+  +'<path d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4H59.9a5.2 5.2 0 0 1-10.4 0H22.2a5.2 5.2 0 0 1-10.4 0H3z" fill="none" stroke="#b6e62e" stroke-width="1.5" stroke-linejoin="round"/>'
   +'</svg>';}
 function initMap(){
   if(map||typeof L==="undefined")return;
@@ -3273,8 +3293,8 @@ $$(".amt-chips button").forEach(b=>b.addEventListener("click",()=>{
 $("#help-offer").addEventListener("input",e=>{
   $$(".amt-chips button").forEach(x=>x.classList.toggle("sel",x.dataset.amt===e.target.value.trim()));
 });
-/* Two separate steps (v51): step 1 choose help, step 2 make an offer.
-   Never both squeezed onto one page. */
+/* Two separate spacious steps (v67): step 1 choose help, step 2
+   make an offer. Never both squeezed onto one page. */
 function showReqStep(n){
   $("#req-step1").classList.toggle("hidden",n!==1);
   $("#req-step2").classList.toggle("hidden",n!==2);
