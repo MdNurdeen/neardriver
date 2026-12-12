@@ -97,6 +97,19 @@ h1,.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 #btn-profile-icon img{width:100%;height:100%;object-fit:cover;object-position:center center;display:block}
 header #btn-need-help:not(.hidden)+#btn-profile-icon{margin-left:0}
+/* v60 refresh (Noor): visible header button + same action in menu.
+   Reloads live data and checks for an app update without logging
+   out or changing live/offline state; icon spins while working. */
+#btn-refresh{
+  margin-left:auto;width:40px;height:40px;flex:none;border-radius:50%;
+  background:transparent;color:var(--ink);display:grid;place-items:center;padding:0;
+}
+#btn-refresh:active{background:var(--lemon-soft)}
+#btn-refresh svg,.drawer-refresh svg{width:21px;height:21px;display:block}
+#btn-refresh+ #btn-need-help{margin-left:0}
+[data-refresh-app].refreshing svg{animation:sp .8s linear infinite}
+[data-refresh-app]:disabled{opacity:.65}
+.drawer-refresh{gap:10px}
 
 /* I need help: dark pill in header on home; floating top-right on full map */
 #btn-need-help{
@@ -110,9 +123,10 @@ header #btn-need-help:not(.hidden)+#btn-profile-icon{margin-left:0}
 #btn-need-help.searching{background:var(--lemon-soft);color:var(--dark);box-shadow:inset 0 0 0 1px var(--dark)}
 #btn-need-help.matched{background:var(--lemon);color:var(--dark)}
 @media(max-width:420px){
-  header{gap:8px;padding-left:12px;padding-right:12px}
+  header{gap:6px;padding-left:10px;padding-right:10px}
   .logo{width:34px;height:34px}h1{font-size:17px}.sub{display:none}
-  #btn-need-help{padding:0 16px;font-size:14px;min-width:116px}
+  #btn-refresh{width:38px;height:38px}
+  #btn-need-help{padding:0 13px;font-size:13.5px;min-width:104px}
 }
 
 /* ---------- layout / cards / forms ---------- */
@@ -569,22 +583,23 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   max-width:528px;margin:0 auto;pointer-events:none;box-shadow:var(--shadow-float);
 }
 
-/* ---------- map pins: side-view car + name, no photo pins (v59) ----------
-   Noor: v57 side car had too much outline around tires/car.
-   Clean minimal SOLID side-view sedan facing left-to-right:
-   dark body, thin/no outline, subtle glass, simple solid wheels
-   (no lime rims), name under the car — YOU for own pin, first
-   name for other/matched drivers. Profile photos stay in
-   header/cards/chat, never on the map. Car box is 52x48 centred
-   in the 64px wrap; Leaflet anchor [32,24] is the car centre. */
+/* ---------- map pins: side-view car + name, no photo pins (v60) ----------
+   Noor: earlier car looked like an ant — too short/tall.
+   Proper sedan proportions now: longer body, lower cabin,
+   clean minimal SOLID side view facing left-to-right, dark body,
+   no heavy outline, subtle glass, simple solid wheels.
+   Name under the car — YOU for own pin, first name for other/
+   matched drivers. Profile photos stay in header/cards/chat,
+   never on the map. Car box is 58x48 centred in the 64px wrap;
+   Leaflet anchor [32,24] is the car centre. */
 .pin-wrap{width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .me-pin,.driver-pin{
-  position:relative;flex:none;width:52px;height:48px;
+  position:relative;flex:none;width:58px;height:48px;
   display:grid;place-items:center;overflow:visible;
   background:transparent;border:0;box-shadow:none;
 }
 .me-pin svg,.driver-pin svg{
-  width:50px;height:30px;display:block;margin:auto;
+  width:56px;height:25px;display:block;margin:auto;
   filter:drop-shadow(0 2px 3px rgba(23,33,29,.35));
 }
 .driver-pin:after{
@@ -603,7 +618,7 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
    own YOU pin and the requester's pin on other drivers' maps.
    Rings stop once matched (need class only while status open). */
 .pin-pulse{
-  position:absolute;left:50%;top:50%;width:56px;height:38px;margin:-19px 0 0 -28px;
+  position:absolute;left:50%;top:50%;width:62px;height:34px;margin:-17px 0 0 -31px;
   border:2.5px solid rgba(217,35,35,.9);border-radius:50%;
   pointer-events:none;z-index:0;
   animation:pin-pulse 1.6s ease-out infinite;
@@ -828,6 +843,7 @@ body:not(.map-full) #nav-banner{display:none!important}
   #bottom-bar.on::after,#bottom-bar.warn::after{animation:none;left:calc(50% - 36px)}
   #online-sheet{transition:none}
   #nav-banner{transition:none}
+  [data-refresh-app].refreshing svg{animation:none}
   .live-status.on .dot,.pin-pulse,.pin-pulse::after,.call-avatar-wrap.ringing::before,
   .call-avatar-wrap.ringing::after,.call-rec .rec-dot,#btn-go-big::before,#btn-golive:not(.live)::before{animation:none}
   button:active,#btn-go-big:active,#btn-enable-sound:active{transform:none}
@@ -840,13 +856,14 @@ body:not(.map-full) #nav-banner{display:none!important}
 <header>
   <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#26302e"/><path d="M256 452S104 322 104 196a152 152 0 1 1 304 0C408 322 256 452 256 452z" fill="#b6e62e"/><circle cx="256" cy="196" r="86" fill="#26302e"/><path d="M196 252l28-62c3-7 10-12 18-12h28c8 0 15 5 18 12l28 62h14v34h-28v-16H212v16h-28v-34h12zm34-14h52l-18-42h-16l-18 42z" fill="#fff"/><circle cx="222" cy="262" r="11" fill="#b6e62e"/><circle cx="290" cy="262" r="11" fill="#b6e62e"/></svg>
   <div><h1>RoadMate<span class="app-version"></span></h1><div class="sub">Drivers helping drivers</div></div>
+  <button id="btn-refresh" type="button" data-refresh-app aria-label="Refresh RoadMate" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button>
   <button id="btn-need-help" class="hidden" type="button">I need help</button>
   <button id="btn-profile-icon" class="hidden" type="button" aria-label="My profile">?</button>
 </header>
 <nav id="bottom-bar" class="hidden" aria-label="RoadMate status and menu">
   <button id="btn-online-settings" type="button" aria-label="App settings" aria-haspopup="dialog" aria-controls="sheet-settings"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
   <button id="btn-online-centre" class="off" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="online-sheet">
-    <span class="online-text"><span class="online-main">You're offline</span><span class="online-sub">Tap GO LIVE · swipe up for options</span><span class="online-underline" aria-hidden="true"></span></span>
+    <span class="online-text"><span class="online-main">You're offline</span><span class="online-sub">Tap GO LIVE on map · swipe up for options</span><span class="online-underline" aria-hidden="true"></span></span>
   </button>
   <button id="btn-menu" type="button" aria-label="Menu"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/></svg></button>
 </nav>
@@ -878,6 +895,7 @@ body:not(.map-full) #nav-banner{display:none!important}
   <button class="drawer-item" id="drawer-history" type="button">Help History</button>
   <button class="drawer-item" id="drawer-alerts" type="button">Available for alerts</button>
   <button class="drawer-item" id="drawer-settings" type="button">App Settings</button>
+  <button class="drawer-item drawer-refresh" id="drawer-refresh" type="button" data-refresh-app><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg><span>Refresh RoadMate</span></button>
   <button class="drawer-item" id="drawer-logout" type="button">Log out / Switch account</button>
   <div id="drawer-body"></div>
 </div>
@@ -1248,7 +1266,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v59"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v60"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1307,7 +1325,7 @@ function avatarHtml(p,style){
   if(validPhoto(p))return `<div class="avatar"${style?` style="${style}"`:""}><img src="${p.photo_data}" alt="${esc(name)}"></div>`;
   return `<div class="avatar"${style?` style="${style}"`:""}>${esc(name[0].toUpperCase())}</div>`;
 }
-/* v59 map pins: minimal solid side-view car + name under it, no
+/* v60 map pins: longer, lower solid sedan + name under it, no
    photo/round profile on the map (Noor). Own pin label YOU;
    nearby + matched helper pins show that driver's first name.
    v58: an OPEN help request adds red pulse rings around the car
@@ -2199,23 +2217,23 @@ function renderShareTripButtons(){
 }
 
 /* ---------- Map ---------- */
-function carSvg(){return '<svg viewBox="0 0 64 38" aria-hidden="true">'
-  // v59 (Noor): minimal solid side-view sedan, facing right.
-  // No lime outline/rims — dark solid body, subtle glass,
-  // simple solid wheels with muted hubs. Premium, not cartoon.
-  +'<ellipse cx="32" cy="33.5" rx="26" ry="2.4" fill="rgba(23,33,29,.16)"/>'
-  +'<path d="M4 26.5Q3.6 21.5 8 20.2l9.5-2.4Q21 11.5 28.5 10.6h7Q43 11.4 48 17.4l8.6 2.2q4.4 1.2 4.4 5v1.9H52a7.2 7.2 0 0 0-14.4 0H26.4a7.2 7.2 0 0 0-14.4 0H4z" fill="#22332c"/>'
-  // subtle glass band, one thin dark pillar
-  +'<path d="M20.5 17.6Q23.8 12.9 29 12.4h6.2q5.6.7 9.4 5.2z" fill="#9fb8aa" opacity=".85"/>'
-  +'<path d="M31.8 12.5v5.1" stroke="#22332c" stroke-width="1.4"/>'
+function carSvg(){return '<svg viewBox="0 0 72 32" aria-hidden="true">'
+  // v60 (Noor): proper sedan proportions — longer body, lower
+  // cabin, long wheelbase — so it reads as a car, not an ant.
+  // Clean minimal solid shapes, no heavy outline/rims.
+  +'<ellipse cx="36" cy="28.6" rx="32" ry="1.8" fill="rgba(23,33,29,.16)"/>'
+  +'<path d="M3 24.6Q2.4 19.8 7 18.8l11-1.7Q24.5 9.8 34 9h9Q52.5 9.7 58.5 16.2l7.5 1.8q3.8 1 3.8 4.2v2.4h-8.3a6.8 6.8 0 0 0-13.6 0H23.8a6.8 6.8 0 0 0-13.6 0H3z" fill="#22332c"/>'
+  // low glasshouse split by a body-colour pillar gap (no stroke)
+  +'<path d="M22.5 16.1Q27 11.2 33.5 10.7h3v5.4z" fill="#9fb8aa" opacity=".85"/>'
+  +'<path d="M38.5 10.7h4.2q6 .6 10.8 5.4h-15z" fill="#9fb8aa" opacity=".85"/>'
   // headlight (front, right) + taillight (rear, left), muted
-  +'<path d="M56.5 21.6q2.6.7 3.4 2.2l-3.8.5z" fill="#d9e8c8"/>'
-  +'<path d="M4.6 21.8l3.4-.6-.4 2.4-3-.4z" fill="#c7433a"/>'
-  // simple solid wheels, muted hub, no outline/rims
-  +'<circle cx="19.2" cy="26.6" r="5.8" fill="#101613"/>'
-  +'<circle cx="19.2" cy="26.6" r="1.9" fill="#7d8b82"/>'
-  +'<circle cx="44.8" cy="26.6" r="5.8" fill="#101613"/>'
-  +'<circle cx="44.8" cy="26.6" r="1.9" fill="#7d8b82"/>'
+  +'<path d="M63.5 19.4q3 .8 4.2 2.4l-4.6.4z" fill="#d9e8c8"/>'
+  +'<path d="M3.6 20.2l3.8-.7-.4 2.5-3.3-.4z" fill="#c7433a"/>'
+  // simple solid wheels, muted hubs, no outline/rims
+  +'<circle cx="17" cy="24.6" r="5.2" fill="#101613"/>'
+  +'<circle cx="17" cy="24.6" r="1.6" fill="#7d8b82"/>'
+  +'<circle cx="54.7" cy="24.6" r="5.2" fill="#101613"/>'
+  +'<circle cx="54.7" cy="24.6" r="1.6" fill="#7d8b82"/>'
   +'</svg>';}
 function initMap(){
   if(map||typeof L==="undefined")return;
@@ -2376,14 +2394,14 @@ function renderLiveStatus(){
   const paused=shiftOn&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
   centre.className=req?"on":live?(fresh?"on":"warn"):"off";bar.className=centre.className;
   centre.setAttribute("aria-label",req?(req.main+". "+req.sub+". Swipe up for options.")
-    :live?("You're online. Swipe up or tap for online options."):"You're offline. Tap to go live, or swipe up for options.");
+    :live?("You're online. Swipe up or tap for online options."):"You're offline. Tap for options, or tap the GO LIVE button on the map to go live.");
   centre.querySelector(".online-main").textContent=req?req.main
     :live?(fresh?"You're online":"You're online · reconnecting"):"You're offline";
   centre.querySelector(".online-sub").textContent=req
     ?req.sub+(live&&!fresh?" · reconnecting":"")
     :live?presenceAgeText()+" · swipe up to go offline"
     :shiftOn?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · tap GO LIVE":"Alerts ON until "+timeText(alertShift.expires_at)+" · tap GO LIVE")
-    :"Tap GO LIVE · swipe up for options";
+    :"Tap GO LIVE on map · swipe up for options";
   $("#online-sheet-title").textContent=req?req.main:live?"You're online":"You're offline";
   $("#online-sheet-sub").textContent=req
     ?req.sub+". You cannot go offline while a request or match is in process — finish or resolve it first."
@@ -2518,12 +2536,15 @@ $("#btn-golive").addEventListener("click",async()=>{
   if(!live)setOnlineSheet(false);else renderLiveStatus();
 });
 $("#btn-go-big").addEventListener("click",goLiveAndOpenMap);
-$("#btn-online-centre").addEventListener("click",async()=>{
+/* v60 (Noor): tapping the bottom tab while offline must NOT go
+   live — it only opens/closes the options sheet. Going live is
+   only the GO LIVE button (on the map, or in this sheet).
+   Online: tap/swipe up still opens the sheet with GO OFFLINE. */
+$("#btn-online-centre").addEventListener("click",()=>{
   if(onlineSwipeSuppressClick){onlineSwipeSuppressClick=false;return;}
   if(bottomRequestStatus()&&typeof showActive==="function"){
     setOnlineSheet(false);showActive();return;
   }
-  if(!live){await goLiveAndOpenMap();return;}
   setOnlineSheet(!onlineSheetOpen);
 });
 $("#btn-nav-close").addEventListener("click",()=>{
@@ -2739,6 +2760,85 @@ function renderAppSettings(){
   if(sheet&&keepScroll)sheet.scrollTop=keepScroll;
 }
 $("#drawer-settings").addEventListener("click",e=>{e.stopPropagation();openAppSettings();});
+/* v60 refresh (Noor): header + menu refresh button. Reloads live
+   data in place and checks for a new app version. Login session
+   (Supabase storage) and live/offline state (rm_live) are never
+   cleared; if an update is found the page reloads once and
+   enterApp restores the same login + live state. Icon spins and
+   buttons disable while it works; no silent dead tap. */
+let refreshingApp=false;
+async function refreshRoadMate(){
+  if(refreshingApp)return;
+  refreshingApp=true;
+  const btns=$$("[data-refresh-app]");
+  btns.forEach(b=>{b.disabled=true;b.classList.add("refreshing");b.setAttribute("aria-busy","true");});
+  const wasLive=live;
+  let reloading=false;
+  const delay=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+    try{localStorage.setItem("rm_live",wasLive?"1":"0");}catch(e){}
+    if(user){
+      startWatching(true);
+      if(wasLive)await withTimeout(pushPresence(true,true),6000).catch(()=>{});
+      await withTimeout(pollAll(),10000).catch(()=>{});
+      if(typeof restoreAlertShift==="function")await withTimeout(restoreAlertShift(),6000).catch(()=>{});
+      renderLiveStatus();
+      if(typeof renderAlerts==="function")renderAlerts();
+      if(map)setTimeout(()=>map.invalidateSize(),60);
+    }
+    let updateReady=false;
+    if("serviceWorker" in navigator){
+      const hadController=!!navigator.serviceWorker.controller;
+      let controllerChanged=false;
+      const onControllerChange=()=>{controllerChanged=true;};
+      if(hadController)navigator.serviceWorker.addEventListener("controllerchange",onControllerChange);
+      try{
+        const reg=await withTimeout(registerServiceWorker(),5000).catch(()=>null);
+        if(reg){
+          await withTimeout(reg.update(),7000).catch(()=>{});
+          const worker=reg.waiting||reg.installing;
+          if(worker){
+            if(reg.waiting){try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}}
+            const deadline=Date.now()+6000;
+            while(Date.now()<deadline&&!controllerChanged
+              &&worker.state!=="activated"&&worker.state!=="redundant"){
+              if(worker.state==="installed"&&reg.waiting){
+                try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}
+              }
+              await delay(200);
+            }
+            updateReady=hadController&&(controllerChanged||worker.state==="activated");
+          }else if(hadController){
+            await delay(350);
+            updateReady=controllerChanged;
+          }
+        }
+      }finally{
+        if(hadController)navigator.serviceWorker.removeEventListener("controllerchange",onControllerChange);
+      }
+    }
+    // State must be exactly as before the tap.
+    try{localStorage.setItem("rm_live",wasLive?"1":"0");}catch(e){}
+    if(updateReady){
+      reloading=true;
+      toast("Update found — refreshing RoadMate…");
+      setTimeout(()=>location.reload(),400);
+      return;
+    }
+    toast(wasLive?"Refreshed — you're up to date and still online.":"Refreshed — you're up to date.");
+  }catch(e){
+    toast("Could not refresh. Check your connection and tap Refresh again.");
+  }finally{
+    if(!reloading){
+      refreshingApp=false;
+      btns.forEach(b=>{b.disabled=false;b.classList.remove("refreshing");b.removeAttribute("aria-busy");});
+      renderLiveStatus();
+    }
+  }
+}
+$$("[data-refresh-app]").forEach(b=>b.addEventListener("click",e=>{
+  e.stopPropagation();refreshRoadMate();
+}));
 renderAppSettings();
 
 /* ---------- Help History ---------- */
