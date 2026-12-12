@@ -1,6 +1,6 @@
 // RoadMate service worker — caches the app shell so it opens fast from the Home Screen.
 // Live location / requests always come from the network, never from cache.
-const CACHE = "roadmate-v12";
+const CACHE = "roadmate-v13";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -28,19 +28,82 @@ self.addEventListener("fetch", (e) => {
   );
 });
 
-// Push notifications (help requests) — wired up when the backend sends them.
+// Push notifications (v13 alert shifts). Payload carries help type, offer
+// and approximate distance only — never exact coordinates.
 self.addEventListener("push", (e) => {
-  let data = { title: "RoadMate", body: "A driver near you needs help." };
+  let data = { title: "RoadMate", body: "A driver near you needs help.", url: "./?view=offers" };
   try { data = { ...data, ...e.data.json() }; } catch (_) {}
   e.waitUntil(self.registration.showNotification(data.title, {
     body: data.body,
     icon: "icon.svg",
     badge: "icon.svg",
-    data: { url: data.url || "./" }
+    tag: data.requestId ? "roadmate-request-" + data.requestId : "roadmate-alert",
+    renotify: true,
+    vibrate: [200, 100, 200],
+    // Android/Chrome show Accept/Decline buttons on the notification.
+    // iOS Home Screen web apps ignore actions: tapping opens RoadMate
+    // straight on that offer with Accept/Ignore ready inside.
+    actions: data.requestId ? [
+      { action: "accept", title: "Accept" },
+      { action: "ignore", title: "Decline" }
+    ] : [],
+    data: { url: data.url || "./?view=offers", requestId: data.requestId || null }
   }));
 });
 
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
-  e.waitUntil(clients.openWindow(e.notification.data.url || "./"));
+  // Accept/Ignore buttons (Android/Chrome) or plain tap (iOS). The service
+  // worker has no signed-in session, so it never accepts by itself: it
+  // hands the action + request id to the app, which runs the secure
+  // accept_help_request RPC with the driver's auth.
+  const action = e.action === "accept" || e.action === "ignore" ? e.action : null;
+  const requestId = e.notification.data.requestId || null;
+  let path = e.notification.data.url || "./?view=offers";
+  if (action && requestId) {
+    path = "./?view=offers&action=" + action + "&request=" + encodeURIComponent(requestId);
+  } else if (requestId) {
+    path = "./?view=offers&request=" + encodeURIComponent(requestId);
+  }
+  const target = new URL(path, self.registration.scope).href;
+  if (action === "ignore") {
+    // One-tap silent decline: do NOT open the app (driver may be on a trip).
+    // Remember the declined id on-device so it never re-pops; nothing is
+    // sent to the server, so the requester is never told who declined.
+    e.waitUntil((async () => {
+      try {
+        const cache = await caches.open("roadmate-declined");
+        const prev = await cache.match("declined");
+        const list = prev ? await prev.json().catch(() => []) : [];
+        if (requestId && !list.includes(requestId)) list.push(requestId);
+        await cache.put("declined", new Response(JSON.stringify(list.slice(-200)),
+          { headers: { "Content-Type": "application/json" } }));
+      } catch (_) {}
+      const list = await clients.matchAll({ type: "window", includeUncontrolled: true });
+      list.forEach((c) => c.postMessage({ type: "notification-action", action, requestId }));
+    })());
+    return;
+  }
+  e.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+          client.postMessage({ type: "notification-action", action, requestId });
+          return client.focus();
+        }
+      }
+      return clients.openWindow(target);
+    })
+  );
+});
+
+// If the push service rotates this device's subscription, tell any open
+// RoadMate window to re-save it; if none is open, the app re-saves on its
+// next launch while a shift is active (restoreAlertShift).
+self.addEventListener("pushsubscriptionchange", (e) => {
+  e.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      list.forEach((client) => client.postMessage({ type: "push-resubscribe" }));
+    })
+  );
 });

@@ -118,6 +118,10 @@ body.map-full #btn-recenter{display:flex}
 #btn-chat-send{width:auto;background:var(--lemon);color:#000;border-radius:999px;padding:13px 20px;font-weight:900;flex:none}
 .badge-dot{position:absolute;top:-6px;right:-6px;z-index:5;pointer-events:none;background:var(--red);color:#fff;font-size:11px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 #chat-badge-top{left:-6px;right:auto}
+.alerts-row{display:flex;align-items:center;gap:12px;margin-top:10px}
+#btn-alerts-toggle{flex:none;border-radius:999px;background:#fff;color:var(--ink);border:1px solid var(--line);padding:13px 18px;font-size:15px}
+#btn-alerts-toggle.on{background:var(--lemon);color:#000;border-color:var(--lemon)}
+#btn-alerts-test{width:auto;padding:11px 16px;margin-top:10px}
 .stars{display:flex;gap:6px;justify-content:center;margin:14px 0}.stars button{background:none;font-size:38px;line-height:1;padding:4px;color:#c9d4d0}.stars button.sel{color:#f5b301}
 </style>
 </head>
@@ -139,6 +143,7 @@ body.map-full #btn-recenter{display:flex}
   <button class="drawer-item" id="drawer-drivers" type="button">Drivers near you</button>
   <button class="drawer-item" id="drawer-offers" type="button">Offers<span class="count hidden" id="offers-count-drawer">0</span></button>
   <button class="drawer-item" id="drawer-history" type="button">Help History</button>
+  <button class="drawer-item" id="drawer-alerts" type="button">Available for alerts</button>
   <button class="drawer-item" id="drawer-logout" type="button">Log out / Switch account</button>
   <div id="drawer-body"></div>
 </div>
@@ -182,6 +187,16 @@ body.map-full #btn-recenter{display:flex}
     <div class="plain">
       <strong>How RoadMate works</strong>
       <p class="small" style="margin:6px 0 0">1. Tap the map, then <b>GO LIVE</b> so nearby drivers can see you can help.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat, and live locations connect until resolved.</p>
+    </div>
+    <div class="plain" id="alerts-section">
+      <strong>Available for alerts</strong>
+      <p class="small" style="margin:6px 0 0">Turn this on for your shift and you can close RoadMate. If a driver near you asks for help you can give, your phone gets a notification. Only your nearby area (about 500 m) is kept while alerts are on, it turns off by itself after 8 hours, and you are not shown on the map unless you also GO LIVE. On iPhone, alerts only work after you add RoadMate to your Home Screen (Share, then Add to Home Screen) and allow notifications; tapping a notification opens that offer here with Accept and Decline ready. On Android, the notification itself has Accept and Decline buttons — Decline is one tap, silent, and never affects your rating. Busy on a trip? Pause alerts for an hour without turning your shift off.</p>
+      <div class="alerts-row">
+        <button id="btn-alerts-toggle" type="button" aria-pressed="false">Turn on alerts</button>
+        <span class="small" id="alerts-status">Alerts are off.</span>
+      </div>
+      <button class="btn2 hidden" id="btn-alerts-pause" type="button" style="width:auto;padding:11px 16px;margin-top:10px">Pause alerts 1 hour</button>
+      <button class="btn2 hidden" id="btn-alerts-test" type="button">Send test notification</button>
     </div>
     <div id="map"></div>
     <div class="plain">
@@ -274,7 +289,7 @@ body.map-full #btn-recenter{display:flex}
 <div id="sheet-offers" class="sheet hidden">
   <button class="x" type="button" data-close aria-label="Close">✕</button>
   <h2>Offers near you</h2>
-  <p class="small">Live help requests from nearby drivers. Ignored offers stay here, they will not pop up again.</p>
+  <p class="small">Live help requests from nearby drivers. Declined offers stay here quietly. Declining is silent — the other driver is never told, and it never affects your rating.</p>
   <div id="offers-list"></div>
 </div>
 <div id="sheet-driver" class="sheet hidden">
@@ -287,7 +302,7 @@ body.map-full #btn-recenter{display:flex}
   <p class="small">Exact location is shown only if you accept.</p>
   <button class="btn" id="btn-accept" type="button">Accept — I can help</button>
   <div style="height:10px"></div>
-  <button class="btn2" id="btn-ignore" type="button">Ignore</button>
+  <button class="btn2" id="btn-ignore" type="button" style="padding:18px;font-size:17px">Decline</button>
 </div>
 <div id="sheet-rating" class="sheet hidden">
   <h2 id="rating-title">Rate your driver</h2>
@@ -324,6 +339,7 @@ let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=nu
 let myPos=null,watchId=null,live=false,heartbeat=null,pollTimer=null,autoCenterTimer=null;
 let selectedHelp="General help",activeRequest=null,iAmHelper=false,otherProfile=null;
 let openOffers=[],incomingId=null,unread=0,lastMsgId=0,chatTimer=null,soundTimer=null,audioCtx=null;
+let alertShift={active:false,expires_at:null,paused_until:null},alertAreaAt=0,pendingOffers=false,pendingNotifAction=null;
 let chatMsgs=new Map(),countedUnread=new Set(),chatPollingFor=null,chatReadOnly=false,histTab="helped",histRows={helped:[],got:[]};
 let ignored=new Set(); try{ignored=new Set(JSON.parse(localStorage.getItem("rm_ignored")||"[]"));}catch(e){}
 try{const p=JSON.parse(localStorage.getItem("rm_last_pos")||"null"); if(p&&p[0])myPos=p;}catch(e){}
@@ -394,8 +410,22 @@ async function enterApp(){
   show("home"); initMap(); startWatching();
   activeRequest=null;setNeedHelpButton();
   await restoreActiveRequest();
-  if(localStorage.getItem("rm_live")==="1")await setLive(true,true);
+  await restoreAlertShift();
+  mergeDeclinedFromNotification();
+  // Clear notifications whose 30-minute request has already expired.
+  if("serviceWorker" in navigator)navigator.serviceWorker.getRegistration().then(async reg=>{
+    if(!reg||!reg.getNotifications)return;
+    (await reg.getNotifications()).forEach(n=>{
+      if(n.tag&&n.tag.startsWith("roadmate-request-")&&Date.now()-n.timestamp>30*60*1000)n.close();
+    });
+  }).catch(()=>{});
+  if(localStorage.getItem("rm_live")==="1"||pendingOffers)await setLive(true,true);
   startPolling();
+  if(pendingOffers){
+    pendingOffers=false;
+    await pollOffers();renderOffers();openSheet("sheet-offers");
+    if(pendingNotifAction){const a=pendingNotifAction;pendingNotifAction=null;handleNotificationAction(a.action,a.requestId);}
+  }
 }
 $("#btn-login").addEventListener("click",async()=>{
   const email=$("#login-email").value.trim(),pass=$("#login-pass").value;
@@ -418,6 +448,7 @@ $("#btn-register").addEventListener("click",async()=>{
 });
 async function logout(){
   if(activeRequest){toast("Finish or cancel your active request before logging out.");return;}
+  if(alertShift.active)await disableAlerts(true);
   await setLive(false,true);
   if(sb)await sb.auth.signOut();
   user=null;profile=null;localStorage.removeItem("rm_live");
@@ -512,6 +543,7 @@ function startWatching(){
     try{localStorage.setItem("rm_last_pos",JSON.stringify(myPos));}catch(e){}
     setMyMarker();
     if(live)pushPresence(true);
+    if(alertShift.active&&Date.now()-alertAreaAt>5*60*1000)refreshAlertArea();
   },()=>{},{enableHighAccuracy:true,maximumAge:10000});
 }
 async function pushPresence(on){
@@ -714,7 +746,7 @@ function renderOffers(){
   el.innerHTML=rows.length?rows.map(o=>
     `<div class="driver"><div class="avatar">${esc((o.help_type||"?")[0])}</div><div class="grow"><strong>${esc(o.help_type)}</strong> · offer $${esc(o.offer_amount??0)}<div class="small">~${o.km.toFixed(1)} km away${o.note?" · "+esc(o.note):""}</div></div>
      <button class="accept-btn" type="button" data-accept="${o.id}">Accept</button>
-     <button class="ignore-btn" type="button" data-ignore="${o.id}">Ignore</button></div>`).join("")
+     <button class="ignore-btn" type="button" data-ignore="${o.id}">Decline</button></div>`).join("")
     :`<p class="small">No offers near you right now.</p>`;
   el.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",()=>acceptOffer(b.dataset.accept)));
   el.querySelectorAll("[data-ignore]").forEach(b=>b.addEventListener("click",()=>ignoreOffer(b.dataset.ignore)));
@@ -1042,6 +1074,175 @@ function startChatPolling(){
   pollMessages();chatTimer=setInterval(pollMessages,2000);
 }
 
+
+/* Notification Accept/Ignore: runs in the signed-in app, so Accept goes
+   through the same secure accept_help_request RPC as the in-app button.
+   The service worker never accepts on its own (it has no auth session). */
+function handleNotificationAction(action,requestId){
+  if(!requestId||!action)return; // plain tap: offer sheet is already open
+  if(action==="ignore"){ignoreOffer(requestId);toast("Declined quietly. The other driver is not told.");return;}
+  if(action==="accept"){
+    if(activeRequest){toast("Finish your current request first.");return;}
+    if(!visibleOffers().some(o=>o.id===requestId)){
+      toast("That offer is no longer available near you.");pollOffers();return;
+    }
+    acceptOffer(requestId);
+  }
+}
+
+/* ---------- Available for alerts (push shift mode, v13) ---------- */
+const SHIFT_HOURS=8,ALERT_RADIUS_KM=5;
+function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}
+function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
+function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
+function renderAlerts(){
+  const b=$("#btn-alerts-toggle"),st=$("#alerts-status"),t=$("#btn-alerts-test"),pz=$("#btn-alerts-pause");
+  if(!b)return;
+  const on=!!alertShift.active;
+  b.textContent=on?"Turn off alerts":"Turn on alerts";
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
+  t.classList.toggle("hidden",!on);
+  const paused=on&&alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
+  pz.classList.toggle("hidden",!on);
+  pz.textContent=paused?"Resume alerts":"Pause alerts 1 hour";
+  st.textContent=!on?"Alerts are off."
+    :paused?"Alerts paused until "+new Date(alertShift.paused_until).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+". Your shift stays on."
+    :"Alerts are ON until "+new Date(alertShift.expires_at).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+". You can close the app.";
+}
+function urlB64ToUint8(b64){
+  const pad="=".repeat((4-b64.length%4)%4);
+  const raw=atob((b64+pad).replace(/-/g,"+").replace(/_/g,"/"));
+  return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
+}
+async function ensurePushSubscription(){
+  const cfg=await fetch(SB_URL+"/functions/v1/push-alerts?action=config",
+    {headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if(!cfg||!cfg.publicKey)throw new Error("not-configured");
+  const reg=await navigator.serviceWorker.register("sw.js");
+  await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(cfg.publicKey)});
+  const j=sub.toJSON();
+  const {error}=await sb.rpc("save_push_subscription",
+    {p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_user_agent:navigator.userAgent});
+  if(error)throw error;
+  return sub;
+}
+function currentPosition(){
+  if(myPos)return Promise.resolve(myPos);
+  return new Promise((resolve,reject)=>{
+    if(!navigator.geolocation)return reject(new Error("no-location"));
+    navigator.geolocation.getCurrentPosition(
+      p=>{myPos=[p.coords.latitude,p.coords.longitude];resolve(myPos);},
+      ()=>reject(new Error("no-location")),{enableHighAccuracy:true,timeout:12000});
+  });
+}
+async function enableAlerts(){
+  if(!user){show("auth");toast("Login or register first to turn on alerts.");return;}
+  if(!pushSupported()){
+    toast(isIOS()&&!isStandalone()
+      ?"On iPhone, add RoadMate to your Home Screen first (Share, then Add to Home Screen), open it from there, then turn on alerts."
+      :"This browser cannot do notifications. Open RoadMate from your Home Screen app instead.");
+    return;
+  }
+  const perm=await Notification.requestPermission();
+  if(perm!=="granted"){toast("Notifications are blocked. Allow notifications for RoadMate in your phone settings, then try again.");return;}
+  let pos;
+  try{pos=await currentPosition();}
+  catch(e){toast("RoadMate needs your location once to know your nearby area. Allow location, then try again.");return;}
+  try{await ensurePushSubscription();}
+  catch(e){
+    toast(e&&e.message==="not-configured"
+      ?"Alerts are not switched on in the backend yet. Try again after setup is finished."
+      :"Could not set up notifications on this phone. Check your connection and try again.");
+    return;
+  }
+  const a=approx(pos);
+  const {data,error}=await sb.rpc("set_alert_shift",
+    {p_active:true,p_lat:a[0],p_lng:a[1],p_radius_km:ALERT_RADIUS_KM,p_hours:SHIFT_HOURS});
+  const row=Array.isArray(data)?data[0]:data;
+  if(error||!row){toast("Could not turn alerts on. Check your connection and try again.");return;}
+  alertShift={active:true,expires_at:row.expires_at,paused_until:row.paused_until||null};alertAreaAt=Date.now();
+  renderAlerts();
+  toast("Alerts are on for "+SHIFT_HOURS+" hours. You can close the app now.");
+}
+async function disableAlerts(silent){
+  try{
+    const reg=await navigator.serviceWorker.getRegistration();
+    const sub=reg?await reg.pushManager.getSubscription():null;
+    if(sub){
+      if(sb&&user)await sb.rpc("delete_push_subscription",{p_endpoint:sub.endpoint});
+      await sub.unsubscribe().catch(()=>{});
+    }
+  }catch(e){}
+  if(sb&&user)await sb.rpc("set_alert_shift",{p_active:false}).catch(()=>{});
+  alertShift={active:false,expires_at:null,paused_until:null};
+  renderAlerts();
+  if(!silent)toast("Alerts are off. Your nearby area is no longer kept.");
+}
+async function refreshAlertArea(){
+  if(!sb||!user||!myPos||!alertShift.active)return;
+  alertAreaAt=Date.now();
+  const a=approx(myPos);
+  const {data}=await sb.rpc("set_alert_shift",
+    {p_active:true,p_lat:a[0],p_lng:a[1],p_radius_km:ALERT_RADIUS_KM,p_hours:null});
+  const row=Array.isArray(data)?data[0]:data;
+  if(row)alertShift={active:true,expires_at:row.expires_at,paused_until:row.paused_until||null};
+}
+async function restoreAlertShift(){
+  renderAlerts();
+  if(!sb||!user)return;
+  const {data,error}=await sb.from("alert_shifts").select("*").eq("driver_id",user.id).maybeSingle();
+  if(error||!data)return; // table not set up yet, or no shift: stay off, no noise
+  if(data.active&&data.expires_at&&Date.now()<new Date(data.expires_at).getTime()){
+    alertShift={active:true,expires_at:data.expires_at,paused_until:data.paused_until||null};alertAreaAt=Date.now();
+    renderAlerts();
+    // Re-save this device's subscription (covers account switch / rotation).
+    if(pushSupported()&&Notification.permission==="granted")
+      ensurePushSubscription().catch(()=>{});
+  }else if(data.active){
+    alertShift={active:false,expires_at:null,paused_until:null};renderAlerts();
+    sb.rpc("set_alert_shift",{p_active:false}).then(()=>{},()=>{});
+  }
+}
+$("#btn-alerts-toggle").addEventListener("click",()=>alertShift.active?disableAlerts(false):enableAlerts());
+$("#btn-alerts-pause").addEventListener("click",async()=>{
+  if(!sb||!user||!alertShift.active)return;
+  const paused=alertShift.paused_until&&Date.now()<new Date(alertShift.paused_until).getTime();
+  const {data,error}=await sb.rpc("pause_alert_shift",{p_minutes:paused?0:60});
+  const row=Array.isArray(data)?data[0]:data;
+  if(error||!row){toast("Could not change pause. Check your connection.");return;}
+  alertShift.paused_until=row.paused_until||null;renderAlerts();
+  toast(paused?"Alerts resumed.":"Alerts paused for 1 hour. Your shift stays on.");
+});
+async function mergeDeclinedFromNotification(){
+  // Android one-tap Decline stores ids on-device (service worker cache);
+  // fold them into the ignored set so those offers never re-pop here.
+  try{
+    const cache=await caches.open("roadmate-declined");
+    const res=await cache.match("declined");
+    if(!res)return;
+    const list=await res.json().catch(()=>[]);
+    let changed=false;
+    (list||[]).forEach(id=>{if(!ignored.has(id)){ignored.add(id);changed=true;}});
+    if(changed){
+      try{localStorage.setItem("rm_ignored",JSON.stringify([...ignored].slice(-200)));}catch(e){}
+      if(live)pollOffers();
+    }
+  }catch(e){}
+}
+$("#btn-alerts-test").addEventListener("click",async()=>{
+  if(!sb)return;
+  toast("Sending test notification…");
+  const {data,error}=await sb.functions.invoke("push-alerts",{body:{action:"test"}});
+  if(error||!data||!data.sent)toast("Test did not go through. Alerts backend may not be finished yet.");
+  else toast("Test sent. It should appear on this phone in a few seconds.");
+});
+$("#drawer-alerts").addEventListener("click",()=>{
+  closeDrawer();document.body.classList.remove("map-full");show("home");
+  setTimeout(()=>{const el=$("#alerts-section");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},80);
+});
+
 /* ---------- Polling / restore ---------- */
 async function pollActive(){
   if(activeRequest&&isClosedLocally(activeRequest.id)){clearActiveRequest();retryPendingCloses();return;}
@@ -1088,6 +1289,14 @@ async function restoreActiveRequest(){
 }
 async function pollAll(){
   if(!user)return;
+  if(alertShift.active&&alertShift.paused_until&&Date.now()>new Date(alertShift.paused_until).getTime()){
+    alertShift.paused_until=null;renderAlerts();
+  }
+  if(alertShift.active&&alertShift.expires_at&&Date.now()>new Date(alertShift.expires_at).getTime()){
+    alertShift={active:false,expires_at:null,paused_until:null};renderAlerts();
+    if(sb)sb.rpc("set_alert_shift",{p_active:false}).then(()=>{},()=>{});
+    toast("Alert shift ended. Turn alerts on again for your next shift.");
+  }
   retryPendingCloses();
   await pollOffers();
   await pollActive();
@@ -1099,6 +1308,24 @@ function startPolling(){
 
 /* ---------- Init ---------- */
 (async()=>{
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.get("view")==="offers"){
+      pendingOffers=true;
+      const act=q.get("action"),rid=q.get("request");
+      if(rid)pendingNotifAction={action:(act==="accept"||act==="ignore")?act:null,requestId:rid};
+    }
+  }catch(e){}
+  if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",async e=>{
+    if(e.data&&e.data.type==="push-resubscribe"&&user&&alertShift.active){
+      ensurePushSubscription().catch(()=>{});
+    }
+    if(e.data&&e.data.type==="notification-action"&&user){
+      show("home");await setLive(true,true);
+      await pollOffers();renderOffers();openSheet("sheet-offers");
+      handleNotificationAction(e.data.action,e.data.requestId);
+    }
+  });
   if(!sb){toast("Could not load RoadMate services. Check your connection.");return;}
   const {data}=await sb.auth.getSession();
   if(data.session){user=data.session.user;await enterApp();}
