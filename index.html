@@ -90,7 +90,7 @@ button{border-radius:10px;padding:16px}
 #btn-need-help.searching{background:linear-gradient(#f5a623,#f5a623) padding-box,conic-gradient(from var(--a),#fff,#f5a623,#fff) border-box;border:2px solid transparent;color:#000;animation:searchspin 1.2s linear infinite}
 #btn-need-help{margin-left:auto;width:auto;font-size:13px;background:#e11900;color:#fff;padding:8px 12px;border-radius:999px;box-shadow:none;white-space:nowrap}
 .chip{border-radius:999px;background:#1f1f1f}
-.chip.sel{background:#fff;color:#000;outline:0}
+.sheet .chip{background:#f2f2f2;color:#000}.sheet .chip.sel{background:#000;color:#fff;outline:0}
 .sheet{background:#fff;color:#000;border-radius:24px 24px 0 0;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:80}
 .sheet .small{color:#555}
 .sheet input[type=text],.sheet textarea,.sheet select{background:#f2f2f2;border-color:#e2e2e2;color:#000}
@@ -141,6 +141,7 @@ body.map-full #btn-need-help,body.is-live #btn-need-help{position:fixed;top:14px
 #view-home .card{flex:0 0 auto}
 body.map-full #view-home,body.is-live #view-home{height:100dvh}
 body.map-full #view-home #map,body.is-live #view-home #map{flex:1;height:auto!important;min-height:0}
+#btn-menu{z-index:40!important}.sheet{z-index:2000!important}
 </style>
 </head>
 <body>
