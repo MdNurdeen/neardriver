@@ -469,7 +469,7 @@ $("#btn-golive").addEventListener("touchend",e=>{
   if(dy>40 && t.checked){ if(typeof helpActive!=="undefined" && helpActive){ toast("Finish or cancel your request before going offline."); return; } t.checked=false; t.dispatchEvent(new Event("change")); }
 },{passive:true});
 $("#toggle-avail").addEventListener("change",e=>{
-  const on=e.target.checked; if(on && !sbUser){ e.target.checked=false; toast("Register or sign in first to go live."); show("profile"); return; }
+  const on=e.target.checked; if(on && !sbUser){ e.target.checked=false; toast("Sign in to go live."); show("setup"); setTimeout(()=>{const b=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Already registered")); if(b&&b.dataset.login!=="1")b.click();},50); return; }
   const gb=$("#btn-golive");
   gb.textContent = on ? "GO OFFLINE" : "GO LIVE";
   gb.classList.toggle("live",on);
