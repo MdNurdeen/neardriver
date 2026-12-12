@@ -813,8 +813,13 @@ b.onclick=()=>{show("setup");const n=document.getElementById("f-name");if(n)n.va
 (function(){const join=document.getElementById("btn-join");join.addEventListener("click",async e=>{if(!sbUser)return;e.stopImmediatePropagation();const nm=document.getElementById("f-name")?.value.trim();if(nm){profile.name=nm;profile.guest=false;localStorage.setItem("nd_profile",JSON.stringify(profile));await sb.from("profiles").upsert({id:sbUser.id,first_name:nm,platform:profile.platform||"",vehicle:profile.vehicle||"",help_offered:profile.offers||[]});}show("profile");toast("Profile saved.");},true);})();
 
 // Incoming auto + exit full
-(function(){const orig=window.pollOpenRequests;setInterval(async()=>{const b=document.querySelector("#open-requests button");if(b&&document.getElementById("sheet-incoming").classList.contains("hidden"))b.click();},6000);
+(function(){const orig=window.pollOpenRequests;setInterval(async()=>{const b=document.querySelector("#open-requests button");if(b&&document.getElementById("toggle-avail")?.checked&&document.getElementById("sheet-incoming").classList.contains("hidden"))b.click();},6000);
 const ex=[...document.querySelectorAll("button")].find(x=>x.textContent.includes("Exit full"));if(ex)ex.onclick=()=>{document.body.classList.remove("map-full","is-live");};})();
+
+// Logout + dedupe
+(function(){const v=document.getElementById("view-profile");const b=document.createElement("button");b.className="btn2";b.textContent="Log out / Switch account";b.style.marginTop="10px";v.appendChild(b);
+b.onclick=async()=>{if(sb)await sb.auth.signOut();sbUser=null;localStorage.removeItem("nd_profile");profile={name:"Guest Driver",guest:true};show("setup");};
+let seen=new Set();setInterval(()=>{document.querySelectorAll("#open-requests .driver").forEach((el,i)=>{if(i>0)el.remove();});},3000);})();
 </script>
 </body>
 </html>
