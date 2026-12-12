@@ -85,7 +85,7 @@ main{padding:0 0 18px;max-width:640px}
 .card{border-radius:20px;margin:12px 14px 0;padding:18px;background:#141414}
 #view-home .card:first-of-type{margin-top:-22px;position:relative;z-index:5;box-shadow:0 -6px 24px rgba(0,0,0,.45)}
 button{border-radius:10px;padding:16px}
-#btn-need-help{margin-left:auto;width:auto;font-size:13px;background:#e11900;color:#fff;padding:8px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(225,25,0,.4);white-space:nowrap}
+#btn-need-help{margin-left:auto;width:auto;font-size:13px;background:#e11900;color:#fff;padding:8px 12px;border-radius:999px;box-shadow:none;white-space:nowrap}
 .chip{border-radius:999px;background:#1f1f1f}
 .chip.sel{background:#fff;color:#000;outline:0}
 .sheet{background:#fff;color:#000;border-radius:24px 24px 0 0;max-height:calc(100dvh - 72px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:80}
@@ -530,7 +530,7 @@ $("#btn-back-step1").addEventListener("click",()=>{ $("#help-step2").classList.a
 let acceptTimer=null;
 $("#btn-send-help").addEventListener("click",async()=>{
   const t=$("#toggle-avail"); if(!t.checked){ t.checked=true; t.dispatchEvent(new Event("change")); }
-  helpActive=true; $("#btn-need-help").textContent="Help requested"; $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
+  helpActive=true; $("#btn-need-help").textContent="Help requested"; $("#btn-need-help").style.background="#06c167"; $("#btn-need-help").style.color="#000"; $("#update-offer").value=$("#help-offer").value; if(myMarker) myMarker.setIcon(myIcon("#e11900"));
   if(map && myPos && !helpPulse) helpPulse=L.marker(myPos,{interactive:false,icon:L.divIcon({className:"",iconSize:[70,70],iconAnchor:[35,57],html:'<div class="help-pulse"></div>'})}).addTo(map);
   openSheet("sheet-active");
   if(sb && sbUser){ sendLiveRequest(); return; }
@@ -595,7 +595,7 @@ function endRequest(msg){
     sb.from("help_requests").update({status:st,closed_at:new Date().toISOString()}).eq("id",activeRequestId).then(()=>{});
     activeRequestId=null;
   }
-  if(helpPulse && map){ map.removeLayer(helpPulse); helpPulse=null; } helpActive=false; $("#btn-need-help").textContent="I need help"; if(myMarker) myMarker.setIcon(myIcon("#1a73e8"));
+  if(helpPulse && map){ map.removeLayer(helpPulse); helpPulse=null; } helpActive=false; $("#btn-need-help").textContent="I need help"; $("#btn-need-help").style.background="#e11900"; $("#btn-need-help").style.color="#fff"; if(myMarker) myMarker.setIcon(myIcon("#1a73e8"));
   clearExactPair();
   closeSheets(); $("#chat-list").innerHTML=""; toast(msg);
 }
