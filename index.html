@@ -384,7 +384,7 @@ body.map-full #btn-recenter{display:flex}
 <div id="sheet-offers" class="sheet hidden">
   <button class="x" type="button" data-close aria-label="Close">✕</button>
   <h2>Offers near you</h2>
-  <p class="small">Live help requests from nearby drivers. Declined offers stay here quietly. Declining is silent — the other driver is never told, and it never affects your rating.</p>
+  <p class="small">Live help requests from nearby drivers. Declined offers stay here while they are still available, in case you change your mind — they only leave when taken, cancelled, or expired. Declining is silent — the other driver is never told, and it never affects your rating.</p>
   <div id="offers-list"></div>
 </div>
 <div id="sheet-driver" class="sheet hidden">
@@ -861,7 +861,7 @@ async function enterApp(){
   if(localStorage.getItem("rm_live")==="1"||pendingOffers)await setLive(true,true);
   startPolling();
   if(pendingOffers){
-    pendingOffers=false;
+    pendingOffers=false;unlockAudio();
     await pollOffers();renderOffers();openSheet("sheet-offers");
     if(pendingNotifAction){const a=pendingNotifAction;pendingNotifAction=null;handleNotificationAction(a.action,a.requestId);}
   }
@@ -1335,15 +1335,25 @@ function unlockAudio(){
 }
 document.addEventListener("pointerdown",unlockAudio,{once:false});
 function beep(){
+  // Clear, professional three-note alert chime (G5-B5-E6), soft attack and
+  // decay so it carries without sounding harsh. Loops with a pause until
+  // the offer is accepted, declined, or the driver goes offline.
   try{
     unlockAudio();if(!audioCtx)return;
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.frequency.value=880;g.gain.value=.16;o.connect(g);g.connect(audioCtx.destination);
-    o.start();o.stop(audioCtx.currentTime+.35);
+    const t0=audioCtx.currentTime+.02;
+    [784,988,1319].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=t0+i*.16;
+      o.type="triangle";o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(.14,t+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.55);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(t);o.stop(t+.6);
+    });
   }catch(e){}
-  if(navigator.vibrate)navigator.vibrate([200,100,200]);
+  if(navigator.vibrate)navigator.vibrate([250,100,250]);
 }
-function startSound(){if(!soundTimer){beep();soundTimer=setInterval(beep,2000);}}
+function startSound(){if(!soundTimer){beep();soundTimer=setInterval(beep,2800);}}
 function stopSound(){if(soundTimer){clearInterval(soundTimer);soundTimer=null;}}
 function visibleOffers(){return openOffers.filter(o=>o.requester_id!==user.id&&!hiddenDrivers.has(o.requester_id)&&!isClosedLocally(o.id));}
 function updateOfferCounts(){
@@ -1382,19 +1392,24 @@ function renderOffers(){
   const el=$("#offers-list");if(!el)return;
   if(!live){el.innerHTML=`<p class="small">Go live to see and accept offers near you.</p>`;return;}
   const rows=visibleOffers();
-  el.innerHTML=rows.length?rows.map(o=>
-    `<div class="driver">${avatarHtml(o._requester||{first_name:o.help_type})}<div class="grow"><strong>${o._requester?esc(o._requester.first_name)+" · ":""}${esc(o.help_type)}</strong> · offer $${esc(o.offer_amount??0)}<div class="small">~${o.km.toFixed(1)} km away${o.note?" · "+esc(o.note):""}</div></div>
+  el.innerHTML=rows.length?rows.map(o=>{
+    const declined=ignored.has(o.id);
+    return `<div class="driver">${avatarHtml(o._requester||{first_name:o.help_type})}<div class="grow"><strong>${o._requester?esc(o._requester.first_name)+" · ":""}${esc(o.help_type)}</strong> · offer $${esc(o.offer_amount??0)}${declined?` <span class="pill">Declined — still available</span>`:""}<div class="small">~${o.km.toFixed(1)} km away${o.note?" · "+esc(o.note):""}${declined?" · You can still accept it":""}</div></div>
      <button class="accept-btn" type="button" data-accept="${o.id}">Accept</button>
-     <button class="ignore-btn" type="button" data-ignore="${o.id}">Decline</button></div>`).join("")
+     ${declined?"":`<button class="ignore-btn" type="button" data-ignore="${o.id}">Decline</button>`}</div>`;
+  }).join("")
     :`<p class="small">No offers near you right now.</p>`;
   el.querySelectorAll("[data-accept]").forEach(b=>b.addEventListener("click",()=>acceptOffer(b.dataset.accept)));
   el.querySelectorAll("[data-ignore]").forEach(b=>b.addEventListener("click",()=>ignoreOffer(b.dataset.ignore)));
 }
-function ignoreOffer(id){
-  ignored.add(id);
-  try{localStorage.setItem("rm_ignored",JSON.stringify([...ignored].slice(-200)));}catch(e){}
+function persistIgnored(){try{localStorage.setItem("rm_ignored",JSON.stringify([...ignored].slice(-200)));}catch(e){}}
+function ignoreOffer(id,quiet){
+  // Declining only stops the popup/sound/banner re-alert. The offer stays
+  // in the Offers tab, still acceptable, until taken/cancelled/expired.
+  ignored.add(id);persistIgnored();
   if(incomingId===id){incomingId=null;$("#sheet-incoming").classList.add("hidden");}
-  stopSound();pollOffers();
+  stopSound();renderOffers();updateOfferCounts();pollOffers();
+  if(!quiet)toast("Declined quietly — it stays in Offers if you change your mind.");
 }
 $("#btn-ignore").addEventListener("click",()=>{if(incomingId)ignoreOffer(incomingId);});
 $("#btn-accept").addEventListener("click",()=>{if(incomingId)acceptOffer(incomingId);});
@@ -1405,7 +1420,8 @@ async function acceptOffer(id){
   // auth headers; empty result = already taken/expired (race-safe).
   const {data,error}=await sb.rpc("accept_help_request",{p_id:id});
   const row=Array.isArray(data)?data[0]:data;
-  if(error||!row){toast(error&&/blocked/i.test(error.message||"")?"You cannot match with this driver.":"That offer was already taken or expired.");pollOffers();return;}
+  if(error||!row){ignored.delete(id);persistIgnored();toast(error&&/blocked/i.test(error.message||"")?"You cannot match with this driver.":"That offer was already taken or expired.");pollOffers();return;}
+  ignored.delete(id);persistIgnored(); // accepting a declined offer clears its declined state
   activeRequest=row;iAmHelper=true;
   const {data:rp}=await sb.from("profiles").select("*").eq("id",row.requester_id).maybeSingle();
   otherProfile=rp;
@@ -2337,7 +2353,7 @@ window.addEventListener("pagehide",()=>{if(recState)stopRecording("page-hide").c
    The service worker never accepts on its own (it has no auth session). */
 function handleNotificationAction(action,requestId){
   if(!requestId||!action)return; // plain tap: offer sheet is already open
-  if(action==="ignore"){ignoreOffer(requestId);toast("Declined quietly. The other driver is not told.");return;}
+  if(action==="ignore"){ignoreOffer(requestId,true);toast("Declined quietly — it stays in Offers if you change your mind. The other driver is not told.");return;}
   if(action==="accept"){
     if(activeRequest){toast("Finish your current request first.");return;}
     if(!visibleOffers().some(o=>o.id===requestId)){
@@ -2747,7 +2763,7 @@ function startTripViewer(token){
       show("home");pollCallSignals();
     }
     if(e.data&&e.data.type==="notification-action"&&user){
-      show("home");await setLive(true,true);
+      unlockAudio();show("home");await setLive(true,true);
       await pollOffers();renderOffers();openSheet("sheet-offers");
       handleNotificationAction(e.data.action,e.data.requestId);
     }

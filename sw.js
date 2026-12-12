@@ -1,6 +1,6 @@
 // RoadMate service worker — caches the app shell so it opens fast from the Home Screen.
 // Live location / requests always come from the network, never from cache.
-const CACHE = "roadmate-v19";
+const CACHE = "roadmate-v20";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -41,7 +41,8 @@ self.addEventListener("push", (e) => {
       ? "roadmate-call-" + data.requestId
       : data.requestId ? "roadmate-request-" + data.requestId : "roadmate-alert",
     renotify: true,
-    vibrate: [200, 100, 200],
+    silent: false,
+    vibrate: [250, 100, 250, 100, 400],
     // Android/Chrome show Accept/Decline buttons on the notification.
     // iOS Home Screen web apps ignore actions: tapping opens RoadMate
     // straight on that offer with Accept/Ignore ready inside.
