@@ -548,7 +548,7 @@ $("#btn-send-help").addEventListener("click",async()=>{
     $("#active-sub").textContent=`${d.platform} · ${d.vehicle} · about ${d.km.toFixed(1)} km away and driving toward you. You can now see each other's exact live location — only you two.`;
     showExactPair(d);
     $("#active-body").innerHTML=`<div class="driver"><div class="avatar">${d.name[0]}</div><div class="grow"><strong>${d.name}</strong> <span class="pill">Accepted</span><div class="small">★ ${d.rating} · ${d.helps} helps given</div></div><button class="btn" id="btn-open-chat" style="width:auto;background:#06c167;color:#000;border-radius:999px;padding:11px 18px;font-weight:800">Chat</button></div>`;
-    $("#btn-resolved").classList.remove("hidden"); const oc=$("#btn-open-chat"); if(oc) oc.addEventListener("click",()=>$("#chat-box").classList.remove("hidden"));
+    $("#btn-resolved").classList.remove("hidden"); const oc=$("#btn-open-chat"); if(oc) oc.addEventListener("click",()=>{ $("#chat-box").classList.remove("hidden"); $("#btn-need-help").style.visibility="hidden"; });
     addChat(`Hi, I accepted your ${selectedHelp.toLowerCase()} request. On my way — stay somewhere safe.`,false);
     toast(`${d.name} accepted your request.`);
   },3500);
@@ -579,8 +579,8 @@ function addChat(text,me){
   const el=document.createElement("div");el.className="chatmsg"+(me?" me":"");el.textContent=text;
   $("#chat-list").appendChild(el); $("#chat-list").scrollTop=$("#chat-list").scrollHeight;
 }
-$("#btn-close-chat").addEventListener("click",()=>$("#chat-box").classList.add("hidden"));
-document.addEventListener("click",e=>{ if(e.target.id==="btn-open-chat") $("#chat-box").classList.remove("hidden"); });
+$("#btn-close-chat").addEventListener("click",()=>{ $("#chat-box").classList.add("hidden"); $("#btn-need-help").style.visibility="visible"; });
+document.addEventListener("click",e=>{ if(e.target.id==="btn-open-chat"){ $("#chat-box").classList.remove("hidden"); $("#btn-need-help").style.visibility="hidden"; } });
 $("#btn-chat-send").addEventListener("click",()=>{
   const v=$("#chat-input").value.trim(); if(!v) return;
   addChat(v,true); $("#chat-input").value="";
