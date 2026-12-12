@@ -192,11 +192,11 @@ textarea{resize:vertical;height:auto;padding:14px 16px}
 .terms-check input{width:23px;height:23px;flex:none;margin:1px 0 0;accent-color:var(--dark)}
 .terms-check a{color:var(--ink);font-weight:700}
 
-/* ---------- home (v58, Noor Dec 12 14:03) ----------
-   One page, no stacked cards: header, map at the TOP with the
-   GO LIVE pill on it, alerts status line, Safety plain text,
-   How RoadMate works plain text at the BOTTOM, then bottom tab.
-   No card backgrounds, borders, radii or shadows on home text. */
+/* ---------- home (v58, Noor: How RoadMate works stays at the
+   bottom, map stays on top with GO LIVE) ----------
+   One page, no stacked cards: header, map at the top with GO LIVE
+   on it, alerts status line, Safety plain text, How RoadMate
+   works plain text at the bottom, then the bottom tab. */
 #view-home{display:flex;flex-direction:column;gap:14px;margin-top:0}
 .plain{background:none;border:0;border-radius:0;padding:0;box-shadow:none}
 .plain>strong{font-size:16px;font-weight:700;letter-spacing:-.01em}
@@ -390,6 +390,7 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
 #online-sheet.open{transform:translateY(0);visibility:visible;transition:transform .32s ease}
 #online-sheet .grab{width:52px;height:5px;border-radius:var(--r-pill);background:#d5ddd3;margin:2px auto 16px;flex:none;touch-action:none}
 #online-sheet h2{margin:0 56px 4px 0;font-size:22px;font-weight:700}
+#online-sheet-sub{padding-right:64px}
 #online-sheet .x{
   align-self:flex-end;margin-bottom:-48px;
   width:var(--icon-btn);height:var(--icon-btn);border-radius:50%;background:var(--bg);color:var(--ink);
@@ -414,11 +415,25 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
 .online-row-btn[aria-expanded="true"] .online-row-chevron{transform:rotate(180deg)}
 .alert-shift-panel{padding:14px 2px 16px;border-bottom:1px solid var(--line)}
 .alert-shift-panel h3{margin:0 0 6px;font-size:16px;font-weight:700}
-.alert-shift-panel .lead{margin:0 0 12px;font-size:14.5px;line-height:1.5}
-.alert-shift-points{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.alert-shift-points li{display:flex;gap:10px;font-size:14px;line-height:1.45}
-.alert-shift-points .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--lemon-deep);margin-top:6px}
-.alert-shift-status{margin:14px 0 0;padding:10px 12px;border-radius:var(--r-md);background:var(--lemon-soft);font-size:14px;line-height:1.45}
+/* v66: explanation as short visual icon rows, not a plain paragraph */
+.alert-shift-panel .lead{margin:0 0 12px;font-size:14.5px;font-weight:600;line-height:1.4}
+.alert-shift-points{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.alert-shift-points li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r-md);background:#f6f9ef}
+.alert-shift-points .pt-icon{flex:none;width:38px;height:38px;border-radius:50%;background:var(--lemon-soft);color:var(--dark);display:grid;place-items:center}
+.alert-shift-points .pt-icon svg{width:20px;height:20px;display:block}
+.alert-shift-points strong{display:block;font-size:14.5px;line-height:1.3}
+.alert-shift-points .pt-sub{display:block;margin-top:1px;font-size:13px;line-height:1.4;color:var(--muted)}
+/* v66: 8-hour Alert shift timer bar, depletes as the shift runs out */
+.alert-shift-bar{height:10px;margin-top:10px;border-radius:var(--r-pill);background:rgba(255,255,255,.18);overflow:hidden}
+.alert-shift-bar .bar-fill{height:100%;border-radius:var(--r-pill);background:var(--lemon);transition:width 1s linear}
+.alert-shift-bar-row{height:6px;margin-top:7px;border-radius:var(--r-pill);background:var(--line);overflow:hidden}
+.alert-shift-bar-row .bar-fill{height:100%;border-radius:var(--r-pill);background:var(--lemon-deep);transition:width 1s linear}
+.alert-shift-timer{margin:14px 0 0;padding:12px;border-radius:var(--r-md);background:var(--dark);color:#fff;text-align:center}
+.alert-shift-timer .timer-label{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lemon)}
+.alert-shift-timer .timer-value{display:block;margin-top:2px;font-size:28px;font-weight:750;font-variant-numeric:tabular-nums;line-height:1.15}
+.alert-shift-timer .timer-sub{display:block;margin-top:2px;font-size:13px;color:#d8e2da;font-variant-numeric:tabular-nums}
+.alert-countdown{font-variant-numeric:tabular-nums;font-weight:650}
+.alert-shift-status{margin:10px 0 0;padding:10px 12px;border-radius:var(--r-md);background:var(--lemon-soft);font-size:14px;line-height:1.45}
 .alert-shift-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .alert-shift-actions button{width:auto;height:var(--btn-h-sm);min-height:var(--btn-h-sm);padding:var(--btn-pad)}
 .alert-shift-actions .primary{background:var(--dark);color:var(--lemon);border:1px solid var(--dark)}
@@ -599,17 +614,11 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
 }
 
 /* ---------- map pins: side-view car + name, no photo pins (v62) ----------
-   Noor: outline around the whole car. Sleek sedan proportions:
-   longer body, lower cabin, clean minimal SOLID side view facing
-   left-to-right, dark body with a THIN lime outline around the
-   whole body only (no lime background blob), subtle glass,
-   simple solid wheels with no heavy tire outline.
-   Name tight under the car (v62, Noor: YOU/name sat too far
-   from the car) — YOU for own pin, first name for other/
-   matched drivers. Profile photos stay in header/cards/chat,
-   never on the map. Car box is 58x30 centred in the 64px wrap
-   (was 58x48: ~13px dead space between wheels and label, now
-   ~4px); Leaflet anchor [32,15] is the car centre. */
+   Sleek longer/lower sedan with thin lime outline around the whole
+   car, simple solid wheels, name tight under the car — YOU for own
+   pin, first name for other/matched drivers. An open help request
+   gets a red pulse around the car on everyone's map. Profile photos
+   stay in header/cards/chat, never on the map. */
 .pin-wrap{width:64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
 .me-pin,.driver-pin{
   position:relative;flex:none;width:58px;height:30px;
@@ -617,7 +626,7 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   background:transparent;border:0;box-shadow:none;
 }
 .me-pin svg,.driver-pin svg{
-  width:56px;height:25px;display:block;margin:auto;
+  width:56px;height:25px;display:block;margin:auto;position:relative;z-index:1;
   filter:drop-shadow(0 2px 3px rgba(23,33,29,.35));
 }
 .driver-pin:after{
@@ -625,33 +634,25 @@ body.map-full #btn-go-big{bottom:calc(100px + env(safe-area-inset-bottom))}
   border-radius:50%;background:var(--green);border:2px solid #fff;z-index:2;
   box-shadow:0 1px 4px rgba(23,33,29,.3);
 }
+.driver-pin.need:after{display:none}
+.pin-pulse,.pin-pulse::after{
+  content:"";position:absolute;left:50%;top:50%;width:62px;height:34px;
+  margin:-17px 0 0 -31px;border:2px solid rgba(217,35,35,.75);
+  border-radius:50%;pointer-events:none;z-index:0;
+  animation:pinpulse 1.6s ease-out infinite;
+}
+.pin-pulse::after{left:0;top:0;margin:-2px;animation-delay:.8s}
+@keyframes pinpulse{
+  0%{transform:scale(.72);opacity:.9}
+  100%{transform:scale(1.28);opacity:0}
+}
 .me-pin-label,.driver-pin-label{
   background:var(--dark);color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.05em;line-height:1.3;
   padding:2px 8px;border-radius:var(--r-pill);text-align:center;align-self:center;margin:-1px auto 0;white-space:nowrap;
-  box-shadow:0 2px 8px rgba(23,33,29,.24);
+  box-shadow:0 2px 8px rgba(23,33,29,.24);position:relative;z-index:2;
 }
 .me-pin-label{color:var(--lemon);letter-spacing:.1em}
 .me-pin.need + .me-pin-label,.driver-pin.need + .driver-pin-label{background:var(--red);color:#fff}
-/* v58 (Noor): open help request = red pulse rings around the car,
-   own YOU pin and the requester's pin on other drivers' maps.
-   Rings stop once matched (need class only while status open). */
-.pin-pulse{
-  position:absolute;left:50%;top:50%;width:62px;height:34px;margin:-17px 0 0 -31px;
-  border:2.5px solid rgba(217,35,35,.9);border-radius:50%;
-  pointer-events:none;z-index:0;
-  animation:pin-pulse 1.6s ease-out infinite;
-}
-.pin-pulse::after{
-  content:"";position:absolute;inset:-2.5px;border:2.5px solid rgba(217,35,35,.9);
-  border-radius:50%;animation:pin-pulse 1.6s ease-out .8s infinite;
-}
-.me-pin.need svg,.driver-pin.need svg{position:relative;z-index:1}
-.driver-pin.need:after{display:none} /* red rings replace green live dot */
-@keyframes pin-pulse{
-  0%{transform:scale(.72);opacity:.95}
-  70%{opacity:.35}
-  100%{transform:scale(1.5);opacity:0}
-}
 
 /* ---------- turn-by-turn banner + steps (map view only) ---------- */
 #nav-banner{
@@ -1276,15 +1277,60 @@ body:not(.map-full) #nav-banner{display:none!important}
   <div id="chat-input-row" style="display:flex;gap:8px;margin-top:12px"><input type="text" id="chat-input" placeholder="Message…"><button id="btn-chat-send" type="button">Send</button></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
-const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v63"; /* bump with sw.js CACHE every publish */
+let sb=null,sbLoadPromise=null;
+const SUPABASE_CDNS=[
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js",
+  "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js",
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js",
+  "https://unpkg.com/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"
+];
+function createSupabaseClient(){
+  if(sb)return sb;
+  try{
+    if(window.supabase&&typeof window.supabase.createClient==="function")
+      sb=window.supabase.createClient(SB_URL,SB_KEY);
+  }catch(e){sb=null;}
+  return sb;
+}
+function loadExternalScript(src,timeoutMs){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    let done=false;
+    const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);fn(value);};
+    const timer=setTimeout(()=>{script.remove();finish(reject,new Error("script timeout"));},timeoutMs||9000);
+    script.src=src;script.async=true;
+    script.onload=()=>finish(resolve,true);
+    script.onerror=()=>{script.remove();finish(reject,new Error("script load failed"));};
+    document.head.appendChild(script);
+  });
+}
+/* v64: login services must survive one CDN failure (Noor: Home Screen
+   app said services could not load). Try two CDNs, then pinned builds,
+   with a second retry round; login/init await this instead of giving up. */
+async function ensureSupabase(){
+  if(createSupabaseClient())return sb;
+  if(sbLoadPromise)return sbLoadPromise;
+  sbLoadPromise=(async()=>{
+    for(let round=0;round<2;round++){
+      for(const base of SUPABASE_CDNS){
+        if(createSupabaseClient())return sb;
+        const src=round?base+(base.includes("?")?"&":"?")+"rm_retry="+Date.now():base;
+        try{await loadExternalScript(src,9000);}catch(e){}
+        if(createSupabaseClient())return sb;
+      }
+      if(round===0)await new Promise(r=>setTimeout(r,700));
+    }
+    return null;
+  })().finally(()=>{sbLoadPromise=null;});
+  return sbLoadPromise;
+}
+const APP_VERSION="v66"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 /* v43: map style choices removed (Noor: dark showed API required).
@@ -1900,15 +1946,19 @@ async function doLogin(){
   const btn=$("#btn-login");
   const email=$("#login-email").value.trim(),pass=$("#login-pass").value;
   if(!email||!pass){setLoginStatus("Enter your email and password.",true);toast("Enter your email and password.");return;}
-  if(!sb){
-    setLoginStatus("RoadMate services could not load. Check your connection, close the app fully and reopen it, then try again.",true);
-    toast("Could not load RoadMate services. Check your connection.");
-    return;
-  }
   loggingIn=true;
   if(btn){btn.disabled=true;btn.textContent="Logging in…";}
-  setLoginStatus("Logging in…",false);
   try{
+    if(!sb){
+      setLoginStatus("Loading RoadMate services…",false);
+      await ensureSupabase();
+    }
+    if(!sb){
+      setLoginStatus("RoadMate services could not load yet. Check your connection and tap Login again — RoadMate will retry automatically.",true);
+      toast("Could not load RoadMate services. Tap Login to retry.");
+      return;
+    }
+    setLoginStatus("Logging in…",false);
     const {data,error}=await withTimeout(sb.auth.signInWithPassword({email,password:pass}),15000);
     if(error){
       const m=/invalid login credentials/i.test(error.message||"")
@@ -1950,7 +2000,8 @@ $("#btn-register").addEventListener("click",async()=>{
   localStorage.setItem("rm_pending_vehicle",$("#reg-vehicle").value.trim());
   localStorage.setItem("rm_pending_offers",JSON.stringify([...regOffers]));
   localStorage.setItem("rm_pending_terms",TERMS_VERSION);
-  if(!sb){toast("Could not load RoadMate services. Check your connection, close the app fully and reopen it, then try again.");return;}
+  if(!sb){toast("Loading RoadMate services…");await ensureSupabase();}
+  if(!sb){toast("Could not load RoadMate services yet. Check your connection and tap Join RoadMate again to retry.");return;}
   const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){toast("Registration failed: "+error.message);return;}
   if(data.session){user=data.user;await enterApp();}
@@ -2329,19 +2380,54 @@ async function pushPresence(on,force){
   }catch(e){renderLiveStatus();return false;}
   finally{presenceInFlight=false;}
 }
-function presenceAgeText(){
-  if(!lastPresenceAt)return "not sent yet";
-  const sec=Math.max(0,Math.round((Date.now()-lastPresenceAt)/1000));
-  if(sec<8)return "updated just now";
-  if(sec<60)return "updated "+sec+"s ago";
-  return "last seen "+Math.round(sec/60)+" min ago";
-}
 function remainingText(ts){
   const ms=new Date(ts).getTime()-Date.now();
   if(!(ms>0))return "ended";
   const mins=Math.round(ms/60000);
   if(mins<60)return mins+" min left";
   return Math.floor(mins/60)+"h "+String(mins%60).padStart(2,"0")+"m left";
+}
+/* v66: share of the 8-hour shift still left, for the timer bar */
+function alertShiftBarPct(){
+  const ms=new Date(alertShift.expires_at).getTime()-Date.now();
+  if(!(ms>0))return 0;
+  return Math.min(100,Math.max(0,ms/(8*60*60*1000)*100));
+}
+function countdownText(ts){
+  const ms=new Date(ts).getTime()-Date.now();
+  if(!(ms>0))return "0s left";
+  const total=Math.ceil(ms/1000),h=Math.floor(total/3600),m=Math.floor(total%3600/60),sec=total%60;
+  if(h>0)return h+"h "+String(m).padStart(2,"0")+"m "+String(sec).padStart(2,"0")+"s left";
+  if(m>0)return m+"m "+String(sec).padStart(2,"0")+"s left";
+  return sec+"s left";
+}
+/* v65 Alert shift timer (Noor): tick only the countdown text each
+   second — no full sheet re-render, so buttons/scroll/focus stay put.
+   Pause remaining ticks too; expiry/pause-end re-renders once. */
+let alertCountdownTimer=null,alertCountdownState="";
+function tickAlertCountdown(){
+  const now=Date.now();
+  const shiftOn=!!alertShift.active&&alertShift.expires_at&&now<new Date(alertShift.expires_at).getTime();
+  const paused=shiftOn&&alertShift.paused_until&&now<new Date(alertShift.paused_until).getTime();
+  const state=shiftOn?(paused?"paused":"on"):"off";
+  if(state!==alertCountdownState){
+    alertCountdownState=state;
+    if(!shiftOn&&alertCountdownTimer){clearInterval(alertCountdownTimer);alertCountdownTimer=null;}
+    renderLiveStatus();if(typeof renderAlerts==="function")renderAlerts();
+    return;
+  }
+  if(!shiftOn)return;
+  $$("[data-alert-countdown]").forEach(el=>el.textContent=countdownText(alertShift.expires_at));
+  $$("[data-alert-bar]").forEach(el=>{el.style.width=alertShiftBarPct().toFixed(2)+"%";});
+  if(paused)$$("[data-alert-pause-countdown]").forEach(el=>el.textContent=countdownText(alertShift.paused_until));
+}
+function syncAlertCountdown(){
+  const now=Date.now();
+  const shiftOn=!!alertShift.active&&alertShift.expires_at&&now<new Date(alertShift.expires_at).getTime();
+  const paused=shiftOn&&alertShift.paused_until&&now<new Date(alertShift.paused_until).getTime();
+  alertCountdownState=shiftOn?(paused?"paused":"on"):"off";
+  if(shiftOn&&!alertCountdownTimer)alertCountdownTimer=setInterval(tickAlertCountdown,1000);
+  if(!shiftOn&&alertCountdownTimer){clearInterval(alertCountdownTimer);alertCountdownTimer=null;}
 }
 function timeText(ts){return new Date(ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
 function wakeLockSupported(){return "wakeLock" in navigator&&!!navigator.wakeLock.request;}
@@ -2365,9 +2451,9 @@ function liveStatusModel(){
   if(live){
     const fresh=lastPresenceAt&&Date.now()-lastPresenceAt<50000&&navigator.onLine!==false;
     if(fresh)return{cls:"on",main:"You're online · drivers near you can see you",
-      sub:presenceAgeText()+(wakeLockSentinel?" · screen stays on while LIVE (uses more battery)":wakeLockWanted&&wakeLockSupported()&&!wakeLockFailed?" · keeping screen on…":" · screen may sleep — alerts cover you if on")+(shiftOn?" · alerts also ON until "+timeText(alertShift.expires_at):"")};
+      sub:(wakeLockSentinel?"Screen stays on while LIVE (uses more battery)":wakeLockWanted&&wakeLockSupported()&&!wakeLockFailed?"Keeping screen on…":"Screen may sleep — alerts cover you if on")+(shiftOn?" · alerts also ON until "+timeText(alertShift.expires_at):"")};
     return{cls:"warn",main:"You're online, but connection paused",
-      sub:(navigator.onLine===false?"No internet. ":"")+"Reconnecting… "+presenceAgeText()+". Keep RoadMate open."};
+      sub:(navigator.onLine===false?"No internet. ":"")+"Reconnecting… Keep RoadMate open."};
   }
   if(shiftOn&&paused)return{cls:"warn",main:"GO LIVE when ready · alerts paused until "+timeText(alertShift.paused_until),
     sub:"Shift stays on until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+"). Resume alerts in the menu."};
@@ -2419,33 +2505,35 @@ function renderLiveStatus(){
     :live?(fresh?"You're online":"You're online · reconnecting"):"You're offline";
   centre.querySelector(".online-sub").textContent=req
     ?req.sub+(live&&!fresh?" · reconnecting":"")
-    :live?presenceAgeText()+" · swipe up to go offline"
+    :live?"Swipe up to go offline"
     :shiftOn?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · tap GO LIVE":"Alerts ON until "+timeText(alertShift.expires_at)+" · tap GO LIVE")
     :"Tap GO LIVE on map · swipe up for options";
   $("#online-sheet-title").textContent=req?req.main:live?"You're online":"You're offline";
   $("#online-sheet-sub").textContent=req
     ?req.sub+". You cannot go offline while a request or match is in process — finish or resolve it first."
     :m.main+". "+m.sub;
-  const since=live&&liveSinceAt?"LIVE since "+timeText(liveSinceAt)+" · "+presenceAgeText():"Not shown on the map. Nearby drivers cannot see you or send you offers while offline.";
+  const since=live&&liveSinceAt?"LIVE since "+timeText(liveSinceAt):"Not shown on the map. Nearby drivers cannot see you or send you offers while offline.";
   const alerts=shiftOn
-    ?(paused?"Alerts paused until "+timeText(alertShift.paused_until)+" · shift until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+")"
-      :"Reachable when app is closed · alerts ON until "+timeText(alertShift.expires_at)+" ("+remainingText(alertShift.expires_at)+")")
+    ?(paused?`Alerts paused · <span class="alert-countdown" data-alert-pause-countdown>${countdownText(alertShift.paused_until)}</span> of pause · shift <span class="alert-countdown" data-alert-countdown>${countdownText(alertShift.expires_at)}</span> (until ${timeText(alertShift.expires_at)})`
+      :`Reachable when app is closed · alerts ON · <span class="alert-countdown" data-alert-countdown>${countdownText(alertShift.expires_at)}</span> (until ${timeText(alertShift.expires_at)})`)
     :"Alerts are off. Turn them on to stay reachable when RoadMate is closed.";
+  const alertTimer=shiftOn?`<div class="alert-shift-timer" role="timer" aria-label="Alert shift time remaining"><span class="timer-label">${paused?"Alerts paused":"Alert shift remaining"}</span><span class="timer-value" ${paused?"data-alert-pause-countdown":"data-alert-countdown"}>${countdownText(paused?alertShift.paused_until:alertShift.expires_at)}</span><div class="alert-shift-bar" role="progressbar" aria-label="Alert shift time left" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(alertShiftBarPct())}"><div class="bar-fill" data-alert-bar style="width:${alertShiftBarPct().toFixed(2)}%"></div></div><span class="timer-sub">${paused?`pause left · shift <span data-alert-countdown>${countdownText(alertShift.expires_at)}</span> · until ${timeText(alertShift.expires_at)}`:"until "+timeText(alertShift.expires_at)}</span></div>`:"";
   $("#online-sheet-rows").innerHTML=
     `<div class="online-row"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg></span><span class="grow"><strong>${live?"Live now":"Offline now"}</strong><br><span class="small">${esc(since)}</span></span></div>`
-    +`<button type="button" class="online-row online-row-btn" data-alert-shift-open aria-expanded="${alertShiftSectionOpen}" aria-controls="alert-shift-panel"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="grow"><strong>Alert shift</strong><br><span class="small">${esc(alerts)}</span></span><span class="online-row-chevron" aria-hidden="true">⌄</span></button>`
+    +`<button type="button" class="online-row online-row-btn" data-alert-shift-open aria-expanded="${alertShiftSectionOpen}" aria-controls="alert-shift-panel"><span class="online-row-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="grow"><strong>Alert shift</strong><br><span class="small">${alerts}</span>${shiftOn?`<span class="alert-shift-bar-row" aria-hidden="true" style="display:block"><span class="bar-fill" data-alert-bar style="display:block;width:${alertShiftBarPct().toFixed(2)}%"></span></span>`:""}</span><span class="online-row-chevron" aria-hidden="true">⌄</span></button>`
     +(alertShiftSectionOpen?`<div class="alert-shift-panel" id="alert-shift-panel">
       <h3>How Alert shift works</h3>
-      <p class="lead">Alert shift keeps you reachable for help offers even when RoadMate is closed — without showing you live on the map.</p>
+      <p class="lead">Reachable for help offers with the app closed — without showing live on the map.</p>
       <ul class="alert-shift-points">
-        <li><span class="dot"></span><span><strong>Reachable with the app closed.</strong> If a nearby driver asks for help you can give, your phone gets a notification. Tap it to open the offer.</span></li>
-        <li><span class="dot"></span><span><strong>Approximate area only.</strong> RoadMate keeps only your nearby area (about 500 m) to match offers within about 5 km. You are <strong>not shown on the map</strong> and nearby drivers cannot see you unless you also GO LIVE.</span></li>
-        <li><span class="dot"></span><span><strong>8-hour shift.</strong> It turns off by itself after 8 hours. If you open RoadMate near the end, it renews so you stay reachable.</span></li>
-        <li><span class="dot"></span><span><strong>Accepting goes live.</strong> If you accept an offer, you go live and your exact location is shared only with that matched driver, only until the request ends.</span></li>
-        <li><span class="dot"></span><span><strong>You stay in control.</strong> Pause alerts for 1 hour when busy, or turn Alert shift off anytime — your nearby area is then no longer kept.</span></li>
-        <li><span class="dot"></span><span><strong>Privacy.</strong> No exact location is shared while you are only on Alert shift. Declining an offer is silent and never affects your rating. On iPhone, alerts need RoadMate added to your Home Screen with notifications allowed.</span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></span><span><strong>Reachable, app closed</strong><span class="pt-sub">Nearby help offer → notification on your phone. Tap to open it.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.8C18.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></svg></span><span><strong>Area only, about 500 m</strong><span class="pt-sub">Matches offers within ~5 km. Not on the map unless you GO LIVE.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span><strong>8-hour shift</strong><span class="pt-sub">Turns off by itself. Opening RoadMate near the end renews it.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.3 2.4 2.4 4.6-5"/></svg></span><span><strong>Accept = go live</strong><span class="pt-sub">Exact location only to the matched driver, only till the request ends.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 9v6M14 9v6"/></svg></span><span><strong>You're in control</strong><span class="pt-sub">Pause alerts 1 hour, or turn Alert shift off anytime.</span></span></li>
+        <li><span class="pt-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 5 6v5c0 4.6 3 7.7 7 9.5 4-1.8 7-4.9 7-9.5V6l-7-2.5z"/><path d="m9.3 11.8 2 2 3.4-3.8"/></svg></span><span><strong>Private</strong><span class="pt-sub">No exact location on shift. Declining is silent. iPhone: Home Screen + notifications on.</span></span></li>
       </ul>
-      <p class="alert-shift-status">${esc(alerts)}</p>
+      ${alertTimer}
+      <p class="alert-shift-status">${alerts}</p>
       <div class="alert-shift-actions">
         <button type="button" class="btn2 primary" data-alert-shift-toggle aria-pressed="${shiftOn}">${shiftOn?"Turn off Alert shift":"Turn on Alert shift"}</button>
         <button type="button" class="btn2" data-alert-shift-pause${shiftOn?"":" disabled aria-disabled=\"true\""}>${paused?"Resume alerts":"Pause alerts 1 hour"}</button>
@@ -2478,6 +2566,7 @@ function renderLiveStatus(){
   if(asPause)asPause.addEventListener("click",e=>{e.stopPropagation();if(asPause.disabled){toast("Turn on Alert shift first.");return;}if(typeof togglePauseAlerts==="function")togglePauseAlerts();});
   const asTest=sheet.querySelector("[data-alert-shift-test]");
   if(asTest)asTest.addEventListener("click",e=>{e.stopPropagation();if(asTest.disabled){toast("Turn on Alert shift first.");return;}if(typeof sendTestNotification==="function")sendTestNotification();});
+  syncAlertCountdown();
 }
 /* Return-to-app recovery: iOS pauses timers/GPS in background, so on
    foreground / bfcache restore / back online, re-push presence at once,
@@ -2803,12 +2892,13 @@ function renderAppSettings(){
   if(sheet&&keepScroll)sheet.scrollTop=keepScroll;
 }
 $("#drawer-settings").addEventListener("click",e=>{e.stopPropagation();openAppSettings();});
-/* v60 refresh (Noor): header + menu refresh button. Reloads live
-   data in place and checks for a new app version. Login session
-   (Supabase storage) and live/offline state (rm_live) are never
-   cleared; if an update is found the page reloads once and
-   enterApp restores the same login + live state. Icon spins and
-   buttons disable while it works; no silent dead tap. */
+/* v64 refresh/update (Noor: Home Screen app stuck on v62 while the
+   website was newer; refresh did not update it). Manual refresh now
+   proves the network can fetch the newest index bypassing every cache,
+   clears only RoadMate shell caches (login storage and declined-offer
+   cache are preserved), activates any waiting worker, then reloads a
+   cache-busted URL. If the newest index cannot be fetched, caches are
+   NOT cleared and the working app stays put. */
 let refreshingApp=false;
 async function refreshRoadMate(){
   if(refreshingApp)return;
@@ -2817,58 +2907,28 @@ async function refreshRoadMate(){
   btns.forEach(b=>{b.disabled=true;b.classList.add("refreshing");b.setAttribute("aria-busy","true");});
   const wasLive=live;
   let reloading=false;
-  const delay=ms=>new Promise(r=>setTimeout(r,ms));
   try{
     try{localStorage.setItem("rm_live",wasLive?"1":"0");}catch(e){}
-    if(user){
-      startWatching(true);
-      if(wasLive)await withTimeout(pushPresence(true,true),6000).catch(()=>{});
-      await withTimeout(pollAll(),10000).catch(()=>{});
-      if(typeof restoreAlertShift==="function")await withTimeout(restoreAlertShift(),6000).catch(()=>{});
-      renderLiveStatus();
-      if(typeof renderAlerts==="function")renderAlerts();
-      if(map)setTimeout(()=>map.invalidateSize(),60);
-    }
-    let updateReady=false;
-    if("serviceWorker" in navigator){
-      const hadController=!!navigator.serviceWorker.controller;
-      let controllerChanged=false;
-      const onControllerChange=()=>{controllerChanged=true;};
-      if(hadController)navigator.serviceWorker.addEventListener("controllerchange",onControllerChange);
-      try{
-        const reg=await withTimeout(registerServiceWorker(),5000).catch(()=>null);
-        if(reg){
-          await withTimeout(reg.update(),7000).catch(()=>{});
-          const worker=reg.waiting||reg.installing;
-          if(worker){
-            if(reg.waiting){try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}}
-            const deadline=Date.now()+6000;
-            while(Date.now()<deadline&&!controllerChanged
-              &&worker.state!=="activated"&&worker.state!=="redundant"){
-              if(worker.state==="installed"&&reg.waiting){
-                try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}
-              }
-              await delay(200);
-            }
-            updateReady=hadController&&(controllerChanged||worker.state==="activated");
-          }else if(hadController){
-            await delay(350);
-            updateReady=controllerChanged;
-          }
-        }
-      }finally{
-        if(hadController)navigator.serviceWorker.removeEventListener("controllerchange",onControllerChange);
-      }
-    }
-    // State must be exactly as before the tap.
-    try{localStorage.setItem("rm_live",wasLive?"1":"0");}catch(e){}
-    if(updateReady){
-      reloading=true;
-      toast("Update found — refreshing RoadMate…");
-      setTimeout(()=>location.reload(),400);
+    if(typeof callState!=="undefined"&&(callState||incomingCall)){
+      if(user)await withTimeout(pollAll(),8000).catch(()=>{});
+      toast("Refreshed. Finish the call before updating RoadMate.");
       return;
     }
-    toast(wasLive?"Refreshed — you're up to date and still online.":"Refreshed — you're up to date.");
+    if(user&&wasLive)await withTimeout(pushPresence(true,true),5000).catch(()=>{});
+    const latest=await fetchLatestAppVersion();
+    if(!latest){
+      if(user){
+        startWatching(true);
+        await withTimeout(pollAll(),8000).catch(()=>{});
+        renderLiveStatus();
+      }
+      toast("Could not check for the newest RoadMate. Check your connection and tap Refresh again.");
+      return;
+    }
+    try{localStorage.setItem("rm_live",wasLive?"1":"0");}catch(e){}
+    reloading=true;
+    toast(latest===APP_VERSION?"Refreshing RoadMate…":"Update found — refreshing RoadMate…");
+    await forceReloadNewestApp(latest,true);
   }catch(e){
     toast("Could not refresh. Check your connection and tap Refresh again.");
   }finally{
@@ -4438,7 +4498,129 @@ function appBasePath(){
 }
 function registerServiceWorker(){
   const base=appBasePath();
-  return navigator.serviceWorker.register(base+"sw.js",{scope:base});
+  /* Versioned script URL + updateViaCache:"none": a Home Screen app
+     must never keep an old worker because sw.js came from HTTP cache. */
+  return navigator.serviceWorker.register(
+    base+"sw.js?rmv="+encodeURIComponent(APP_VERSION),
+    {scope:base,updateViaCache:"none"});
+}
+/* ---------- v64 robust app updates ----------
+   Check the deployed index.html directly (cache:"no-store", unique
+   query, service worker bypass) on open/focus/return/online. A newer
+   version clears shell caches, activates the waiting worker and
+   reloads once per target version, so a stuck Home Screen app heals
+   itself without a reload loop if the server still serves old HTML. */
+let appUpdateCheckAt=0,appUpdateCheckPromise=null,appReloadingForUpdate=false,appAutoUpdateReady=false;
+const hadServiceWorkerController=("serviceWorker" in navigator)&&!!navigator.serviceWorker.controller;
+function appVersionNumber(v){const m=/^v(\d+)$/.exec(v||"");return m?Number(m[1]):0;}
+async function fetchLatestAppVersion(){
+  try{
+    const url=new URL(appBasePath()+"index.html",location.origin);
+    url.searchParams.set("rm_version_check",String(Date.now()));
+    const response=await withTimeout(fetch(url.href,{
+      cache:"no-store",credentials:"same-origin",
+      headers:{"Cache-Control":"no-cache"}
+    }),9000);
+    if(!response||!response.ok)return null;
+    const html=await response.text();
+    const match=/APP_VERSION\s*=\s*"(v\d+)"/.exec(html);
+    return match?match[1]:null;
+  }catch(e){return null;}
+}
+async function clearRoadMateShellCaches(){
+  if(typeof caches==="undefined")return;
+  const keys=await caches.keys().catch(()=>[]);
+  await Promise.all(keys
+    .filter(k=>k.startsWith("roadmate-")&&k!=="roadmate-declined")
+    .map(k=>caches.delete(k).catch(()=>false)));
+}
+async function activateWaitingServiceWorker(timeoutMs){
+  if(!("serviceWorker" in navigator))return null;
+  const reg=await withTimeout(registerServiceWorker(),6000).catch(()=>null);
+  if(!reg)return null;
+  await withTimeout(reg.update(),7000).catch(()=>{});
+  const deadline=Date.now()+(timeoutMs||5000);
+  while(Date.now()<deadline){
+    const worker=reg.waiting||reg.installing;
+    if(!worker)break;
+    if(reg.waiting){try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}}
+    if(worker.state==="activated"||worker.state==="redundant")break;
+    await new Promise(r=>setTimeout(r,180));
+  }
+  if(reg.waiting){try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}}
+  return reg;
+}
+async function forceReloadNewestApp(targetVersion,manual){
+  if(appReloadingForUpdate)return false;
+  appReloadingForUpdate=true;
+  try{localStorage.setItem("rm_live",live?"1":"0");}catch(e){}
+  try{sessionStorage.setItem("rm_update_attempt",targetVersion||APP_VERSION);}catch(e){}
+  await clearRoadMateShellCaches().catch(()=>{});
+  await activateWaitingServiceWorker(manual?6000:4500).catch(()=>null);
+  const url=new URL(location.href);
+  url.searchParams.set("rm_refresh",String(Date.now()));
+  if(targetVersion)url.searchParams.set("rmv",targetVersion);
+  location.replace(url.href);
+  return true;
+}
+async function checkForAppUpdate(options){
+  const force=!!(options&&options.force),manual=!!(options&&options.manual);
+  if(appReloadingForUpdate)return false;
+  if(typeof callState!=="undefined"&&(callState||incomingCall))return false;
+  const now=Date.now();
+  if(!force&&now-appUpdateCheckAt<20000)return false;
+  if(appUpdateCheckPromise)return appUpdateCheckPromise;
+  appUpdateCheckAt=now;
+  appUpdateCheckPromise=(async()=>{
+    const latest=await fetchLatestAppVersion();
+    if(!latest){
+      await activateWaitingServiceWorker(2500).catch(()=>null);
+      return false;
+    }
+    if(appVersionNumber(latest)<=appVersionNumber(APP_VERSION)){
+      await activateWaitingServiceWorker(2500).catch(()=>null);
+      return false;
+    }
+    let attempted="";
+    try{attempted=sessionStorage.getItem("rm_update_attempt")||"";}catch(e){}
+    if(attempted===latest&&!manual)return false;
+    toast("Update found — refreshing RoadMate…");
+    return forceReloadNewestApp(latest,manual);
+  })().finally(()=>{appUpdateCheckPromise=null;});
+  return appUpdateCheckPromise;
+}
+function setupAppAutoUpdate(){
+  if(appAutoUpdateReady)return;
+  appAutoUpdateReady=true;
+  if("serviceWorker" in navigator){
+    navigator.serviceWorker.addEventListener("controllerchange",()=>{
+      if(!hadServiceWorkerController||appReloadingForUpdate||refreshingApp)return;
+      if(typeof callState!=="undefined"&&(callState||incomingCall))return;
+      forceReloadNewestApp(null,false).catch(()=>{});
+    });
+    registerServiceWorker().then(reg=>{
+      if(!reg)return;
+      if(reg.waiting){try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}}
+      reg.addEventListener("updatefound",()=>{
+        const worker=reg.installing;
+        if(!worker)return;
+        worker.addEventListener("statechange",()=>{
+          if(worker.state==="installed"&&reg.waiting){
+            try{reg.waiting.postMessage({type:"SKIP_WAITING"});}catch(e){}
+          }
+        });
+      });
+    }).catch(()=>{});
+  }
+  const check=()=>{checkForAppUpdate().catch(()=>{});};
+  setTimeout(check,600);
+  window.addEventListener("focus",check);
+  window.addEventListener("pageshow",check);
+  window.addEventListener("online",check);
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState==="visible")check();
+  });
+  setInterval(()=>{if(document.visibilityState==="visible")check();},5*60*1000);
 }
 function stageError(stage,message,cause){
   const e=new Error(message);e.stage=stage;
@@ -4849,22 +5031,45 @@ function startTripViewer(token){
       handleNotificationAction(e.data.action,e.data.requestId);
     }
   });
+  /* Update checks run even on the login screen / when services fail,
+     so a stuck Home Screen build can heal itself on open or focus. */
+  setupAppAutoUpdate();
+  show("auth");
   if(!sb){
-    show("auth");
-    setLoginStatus("RoadMate services could not load. Check your connection, close the app fully and reopen it, then tap Login.",true);
-    toast("Could not load RoadMate services. Check your connection.");
-    if("serviceWorker" in navigator)registerServiceWorker().catch(()=>{});
+    setLoginStatus("Loading RoadMate services…",false);
+    await ensureSupabase();
+  }
+  if(!sb){
+    setLoginStatus("RoadMate services could not load yet. Check your connection and tap Login — RoadMate will retry automatically.",true);
+    toast("Could not load RoadMate services. Tap Login to retry.");
+    const retryServices=async()=>{
+      if(sb||user||document.visibilityState!=="visible")return;
+      if(await ensureSupabase()){
+        setLoginStatus("",false);
+        try{
+          const {data}=await sb.auth.getSession();
+          if(data.session&&!user){user=data.session.user;await enterApp();}
+        }catch(e){}
+      }
+    };
+    window.addEventListener("focus",retryServices);
+    window.addEventListener("online",retryServices);
+    document.addEventListener("visibilitychange",retryServices);
     return;
   }
   const tripToken=q.get("trip");
   if(tripToken&&tripToken.length>=32){startTripViewer(tripToken);return;}
-  const {data}=await sb.auth.getSession();
-  if(data.session){user=data.session.user;await enterApp();}
-  else show("auth");
+  try{
+    const {data}=await sb.auth.getSession();
+    if(data.session){user=data.session.user;await enterApp();}
+    else show("auth");
+  }catch(e){
+    show("auth");
+    setLoginStatus("RoadMate could not check your login. Check your connection and tap Login to retry.",true);
+  }
   sb.auth.onAuthStateChange(async(event,session)=>{
     if(event==="SIGNED_IN"&&session&&!user){user=session.user;await enterApp();}
   });
-  if("serviceWorker" in navigator)registerServiceWorker().catch(()=>{});
 })();
 </script>
 </body>
