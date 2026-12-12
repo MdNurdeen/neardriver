@@ -1,6 +1,6 @@
 // RoadMate service worker — caches the app shell so it opens fast from the Home Screen.
 // Live location / requests always come from the network, never from cache.
-const CACHE = "roadmate-v15";
+const CACHE = "roadmate-v16";
 const SHELL = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
@@ -37,17 +37,19 @@ self.addEventListener("push", (e) => {
     body: data.body,
     icon: "icon.svg",
     badge: "icon.svg",
-    tag: data.requestId ? "roadmate-request-" + data.requestId : "roadmate-alert",
+    tag: data.kind === "call" && data.requestId
+      ? "roadmate-call-" + data.requestId
+      : data.requestId ? "roadmate-request-" + data.requestId : "roadmate-alert",
     renotify: true,
     vibrate: [200, 100, 200],
     // Android/Chrome show Accept/Decline buttons on the notification.
     // iOS Home Screen web apps ignore actions: tapping opens RoadMate
     // straight on that offer with Accept/Ignore ready inside.
-    actions: data.requestId ? [
+    actions: data.kind === "call" ? [] : data.requestId ? [
       { action: "accept", title: "Accept" },
       { action: "ignore", title: "Decline" }
     ] : [],
-    data: { url: data.url || "./?view=offers", requestId: data.requestId || null }
+    data: { url: data.url || "./?view=offers", requestId: data.requestId || null, kind: data.kind || null }
   }));
 });
 
@@ -57,6 +59,21 @@ self.addEventListener("notificationclick", (e) => {
   // worker has no signed-in session, so it never accepts by itself: it
   // hands the action + request id to the app, which runs the secure
   // accept_help_request RPC with the driver's auth.
+  if (e.notification.data.kind === "call") {
+    const callTarget = new URL(e.notification.data.url || "./?view=call", self.registration.scope).href;
+    e.waitUntil(
+      clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+        for (const client of list) {
+          if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+            client.postMessage({ type: "incoming-call", requestId: e.notification.data.requestId || null });
+            return client.focus();
+          }
+        }
+        return clients.openWindow(callTarget);
+      })
+    );
+    return;
+  }
   const action = e.action === "accept" || e.action === "ignore" ? e.action : null;
   const requestId = e.notification.data.requestId || null;
   let path = e.notification.data.url || "./?view=offers";

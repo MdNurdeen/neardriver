@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2624;--muted:#5d6966;--lemon:#b6e62e;--lemon-soft:#eef8d8;--red:#e11900;--amber:#f5a623;--line:#dbe0dd;--slate:#26302e}
+:root{--bg:#f6f7f5;--card:#fff;--ink:#1d2624;--muted:#5d6966;--lemon:#b6e62e;--lemon-soft:#eef8d8;--sea:#0e7c66;--sea-dark:#0a6650;--sea-soft:#dff2ec;--red:#e11900;--line:#dbe0dd;--slate:#26302e}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;overflow-x:hidden;max-width:100vw}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
@@ -58,13 +58,14 @@ body.map-full #btn-offers-map{display:block}
 .count{background:var(--red);color:#fff;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:5px}
 /* Home: in-flow in the header beside the profile icon, scrolls away with the page.
    Full-screen map only: fixed floating pill, top-right. */
-#btn-need-help{position:relative;margin-left:auto;flex:none;height:42px;border-radius:999px;background:var(--red);color:#fff;padding:0 13px;font-size:13.5px;white-space:nowrap}
+#btn-need-help{position:relative;margin-left:auto;flex:none;height:42px;border-radius:999px;background:var(--sea);color:#fff;padding:0 13px;font-size:13.5px;font-weight:700;white-space:nowrap}
+#btn-need-help:active{background:var(--sea-dark)}
 header #btn-need-help:not(.hidden)+#btn-profile-icon{margin-left:0}
 body.map-full #btn-need-help{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:900;margin-left:0;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 @media(max-width:420px){#btn-need-help{padding:0 10px;font-size:12.5px}}
-#btn-need-help.searching{background:var(--amber);color:#000}
-#btn-need-help.matched{background:var(--lemon);color:#000}
-.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(0,0,0,.3);border-top-color:#000;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+#btn-need-help.searching{background:var(--sea-soft);color:var(--slate);border:1.5px solid var(--sea)}
+#btn-need-help.matched{background:var(--lemon);color:var(--slate)}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(14,124,102,.3);border-top-color:var(--sea);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
 @keyframes sp{to{transform:rotate(360deg)}}
 #golive-wrap{display:none;position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;justify-content:center;pointer-events:none}
 body.map-full #golive-wrap{display:flex}
@@ -130,6 +131,58 @@ body.map-full #btn-recenter{display:flex}
 .photo-edit{display:flex;align-items:center;gap:14px;margin-top:14px}
 .photo-edit .avatar{width:64px;height:64px;font-size:26px}
 .stars{display:flex;gap:6px;justify-content:center;margin:14px 0}.stars button{background:none;font-size:38px;line-height:1;padding:4px;color:#c9d4d0}.stars button.sel{color:#f5b301}
+
+/* v16 voice call — full-screen call screens, Slate + lemon */
+.call-sheet{position:fixed;inset:0;left:0;right:0;bottom:0;max-width:none;margin:0;border-radius:0;z-index:3500;text-align:center;background:radial-gradient(120% 70% at 50% 0%,#35443f 0%,var(--slate) 55%,#18211f 100%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));overflow-y:auto}
+.call-sheet .eyebrow{color:var(--lemon)}
+.call-avatar-wrap{position:relative;margin:26px auto 14px;width:112px;height:112px}
+.call-avatar-wrap .avatar{width:112px;height:112px;font-size:46px;margin:0;border:3px solid rgba(182,230,46,.65)}
+.call-avatar-wrap.ringing::before,.call-avatar-wrap.ringing::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(182,230,46,.55);animation:callring 1.8s ease-out infinite}
+.call-avatar-wrap.ringing::after{animation-delay:.9s}
+@keyframes callring{0%{transform:scale(.82);opacity:1}100%{transform:scale(1.28);opacity:0}}
+.call-name{font-size:30px;font-weight:900;margin:0;letter-spacing:-.4px;color:#fff}
+.call-context{display:inline-block;margin-top:10px;background:rgba(255,255,255,.12);color:#eef8d8;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:700}
+.call-status{font-size:17px;color:#d7e2dc;margin:16px 0 0;min-height:24px}
+.call-status .spin{border-color:rgba(255,255,255,.35);border-top-color:var(--lemon)}
+#call-timer{font-size:34px;font-weight:900;letter-spacing:1px;margin:8px 0 0;color:#fff;font-variant-numeric:tabular-nums}
+.call-rec{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(225,25,0,.18);border:1px solid rgba(255,120,100,.55);color:#ffd9d2;border-radius:999px;padding:7px 14px;font-weight:900;letter-spacing:1px;font-size:13px}
+.call-rec .rec-dot{width:11px;height:11px;border-radius:50%;background:#ff3b24;animation:recblink 1.1s steps(2,start) infinite}
+@keyframes recblink{50%{opacity:.25}}
+.call-controls{display:flex;justify-content:center;align-items:flex-start;gap:26px;margin-top:auto;padding-top:34px;flex-wrap:wrap}
+.call-control{background:none;color:#fff;display:flex;flex-direction:column;align-items:center;gap:9px;font-size:13.5px;font-weight:700;min-width:78px;padding:0}
+.call-round{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.35);color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22)}
+.call-round svg{width:30px;height:30px}
+.call-control:active .call-round{transform:scale(.96)}
+.call-control:disabled{opacity:.42}
+.call-control .call-round.accept{background:#22c55e;border-color:#22c55e}
+.call-control .call-round.hangup{background:var(--red);border-color:var(--red)}
+.call-control .call-round.hangup svg{transform:rotate(135deg)}
+#btn-call-mute.muted .call-round{background:var(--lemon);color:#000;border-color:var(--lemon)}
+#btn-call-record .call-round .rec-core{width:24px;height:24px;border-radius:50%;background:#ff3b24}
+#btn-call-record.recording .call-round{background:#fff;border-color:#fff}
+#btn-call-record.recording .rec-core{border-radius:6px;animation:recblink 1.1s steps(2,start) infinite}
+.call-note{font-size:13px;color:#b9c8c1;line-height:1.55;max-width:420px;margin:20px auto 0}
+.call-outcome-actions{display:flex;gap:12px;width:100%;max-width:440px;margin-top:auto;padding-top:34px}
+.call-outcome-actions button{flex:1;padding:17px 10px;border-radius:16px;font-size:16px}
+.btn-call-again{background:var(--lemon);color:#000}
+.btn-call-back{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.recording-save{width:100%;max-width:440px;margin-top:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px;color:#fff}
+.recording-save strong{display:block;margin-bottom:4px}
+.recording-save .small{color:#cfe0d7}
+.recording-save a{display:block;margin-top:11px;background:var(--lemon);color:#000;text-decoration:none;font-weight:900;border-radius:12px;padding:14px}
+.recording-save button{width:100%;margin-top:9px;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:13px}
+#btn-chat-call{width:42px;height:42px;border-radius:50%;background:var(--lemon);color:#000;display:flex;align-items:center;justify-content:center;padding:0;flex:none}
+
+/* v16 terms */
+.disclaimer{background:var(--lemon-soft);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-top:16px;font-size:13.5px;line-height:1.55}
+.terms-check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:14.5px;color:var(--ink);line-height:1.5}
+.terms-check input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--slate)}
+.terms-check a{color:var(--ink);font-weight:700}
+#sheet-terms{z-index:3700;max-height:calc(100dvh - 40px)}
+#sheet-terms h3{margin:18px 0 6px;font-size:16px}
+#sheet-terms p,#sheet-terms li{font-size:14.5px;line-height:1.6;color:var(--ink)}
+#terms-gate{position:fixed;inset:0;z-index:3600;background:var(--bg);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+#terms-gate .card{max-width:560px;margin:0 auto}
 </style>
 </head>
 <body>
@@ -182,6 +235,8 @@ body.map-full #btn-recenter{display:flex}
         <label>Email<input type="email" id="reg-email" autocomplete="email" placeholder="you@example.com"></label>
         <label>Password</label>
         <div class="pass-wrap"><input type="password" id="reg-pass" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" data-show-pass="reg-pass">Show</button></div>
+        <div class="disclaimer"><strong>Before you join — please read.</strong> <strong>Payments are between the two drivers only.</strong> RoadMate does not process, hold, guarantee, or take responsibility for any payment between drivers. Any cash offer, amount, non-payment, damage, or dispute is solely between the two drivers. <strong>RoadMate is not responsible for any damage or safety risk</strong> — including vehicle or property damage, personal injury, accidents during help, towing or a jump start, theft or fraud, wrong or incomplete help, delays or no-shows. Meeting another driver is at your own risk; your insurance is your own responsibility. RoadMate connects drivers for peer-to-peer help. It is <strong>not</strong> emergency services and not a tow company: in an emergency call <strong>911</strong> first. Meet in a safe, public place. Your approximate area is shared only while you are live or on alert shift; your exact location is shared only with your matched driver after they accept. There is no guarantee a helper will come, or of any user's identity or conduct. Use your judgement and report or block anyone who makes you uncomfortable.</div>
+        <label class="terms-check"><input type="checkbox" id="reg-terms-check"><span>I agree to the <a href="#" data-open-terms="terms">Terms and Conditions</a> and <a href="#" data-open-terms="privacy">Privacy Policy</a> (Terms v1, Dec 12, 2026), including that payments are between drivers only, and RoadMate is not responsible for payments, damage, or safety risks.</span></label>
         <div style="height:16px"></div>
         <button class="btn" id="btn-register" type="button">Join RoadMate</button>
         <div style="height:10px"></div>
@@ -193,8 +248,9 @@ body.map-full #btn-recenter{display:flex}
   <section id="view-home" class="hidden">
     <div class="plain">
       <strong>How RoadMate works</strong>
-      <p class="small" style="margin:6px 0 0">1. Tap the map, then <b>GO LIVE</b> so nearby drivers can see you can help.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat, and live locations connect until resolved.</p>
+      <p class="small" style="margin:6px 0 0">1. Tap the map, then <b>GO LIVE</b> so nearby drivers can see you can help.<br>2. Need help? Tap <b>I need help</b>, pick what you need, make an offer.<br>3. A nearby driver accepts, you chat or call in the app, and live locations connect until resolved.</p>
     </div>
+    <div id="alerts-home-slot"></div>
     <div class="plain" id="alerts-section">
       <strong>Available for alerts</strong>
       <p class="small" style="margin:6px 0 0">Turn this on for your shift and you can close RoadMate. If a driver near you asks for help you can give, your phone gets a notification. Only your nearby area (about 500 m) is kept while alerts are on, it turns off by itself after 8 hours, and you are not shown on the map unless you also GO LIVE. On iPhone, alerts only work after you add RoadMate to your Home Screen (Share, then Add to Home Screen) and allow notifications; tapping a notification opens that offer here with Accept and Decline ready. On Android, the notification itself has Accept and Decline buttons — Decline is one tap, silent, and never affects your rating. Busy on a trip? Pause alerts for an hour without turning your shift off.</p>
@@ -296,7 +352,7 @@ body.map-full #btn-recenter{display:flex}
       </div>
       <div class="small" style="color:#c9d4d0;margin-top:10px">Tap an amount or type your own.</div>
     </div>
-    <button class="btn" id="btn-send-help" type="button" style="background:var(--red);color:#fff">Request help</button>
+    <button class="btn" id="btn-send-help" type="button" style="background:var(--sea);color:#fff">Request help</button>
     <div style="height:10px"></div>
     <button class="btn2" id="btn-back-step1" type="button">Back</button>
   </div>
@@ -318,6 +374,10 @@ body.map-full #btn-recenter{display:flex}
   </div>
   <div style="height:10px"></div>
   <button class="btn2" id="btn-cancel-request" type="button" style="background:rgba(225,25,0,.1);color:var(--red);border-color:rgba(225,25,0,.3)">Cancel request</button>
+</div>
+<div id="sheet-alerts" class="sheet hidden" role="dialog" aria-label="Available for alerts">
+  <button class="x" type="button" id="btn-close-alerts" aria-label="Close alerts">✕</button>
+  <div id="alerts-panel-body"></div>
 </div>
 <div id="sheet-offers" class="sheet hidden">
   <button class="x" type="button" data-close aria-label="Close">✕</button>
@@ -360,9 +420,133 @@ body.map-full #btn-recenter{display:flex}
   </div>
   <button class="btn2" id="btn-rating-skip" type="button">Skip</button>
 </div>
+
+<div id="sheet-call-incoming" class="sheet call-sheet hidden" role="alertdialog" aria-label="Incoming call">
+  <div class="eyebrow">Incoming RoadMate call</div>
+  <div class="call-avatar-wrap ringing" id="call-incoming-avatar"></div>
+  <h2 class="call-name" id="call-incoming-name">Driver</h2>
+  <div><span class="call-context" id="call-incoming-context">Accepted request</span></div>
+  <p class="call-status" id="call-incoming-sub">is calling you about your accepted request.</p>
+  <div class="call-controls">
+    <button class="call-control" id="btn-call-decline" type="button" aria-label="Decline call"><span class="call-round hangup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span>Decline</span></button>
+    <button class="call-control" id="btn-call-accept" type="button" aria-label="Accept call"><span class="call-round accept"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span>Accept</span></button>
+  </div>
+  <p class="call-note">Declining is silent and never affects your rating. No phone numbers are shared.</p>
+</div>
+<div id="sheet-call" class="sheet call-sheet hidden" role="dialog" aria-label="Voice call">
+  <div class="eyebrow" id="call-eyebrow">RoadMate voice call</div>
+  <div class="call-avatar-wrap ringing" id="call-avatar"></div>
+  <h2 class="call-name" id="call-name">Driver</h2>
+  <div><span class="call-context" id="call-context">Accepted request</span></div>
+  <p class="call-status" id="call-state">Calling…</p>
+  <div id="call-timer" class="hidden">0:00</div>
+  <div><span class="call-rec hidden" id="call-rec-indicator"><span class="rec-dot"></span>REC <span id="call-rec-timer">0:00</span></span></div>
+  <div class="recording-save hidden" data-recording-save></div>
+  <div class="call-controls">
+    <button class="call-control" id="btn-call-mute" type="button" aria-pressed="false" aria-label="Mute microphone"><span class="call-round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></span><span id="call-mute-label">Mute</span></button>
+    <button class="call-control" id="btn-call-record" type="button" aria-pressed="false" aria-label="Record call on this phone"><span class="call-round"><span class="rec-core"></span></span><span id="call-record-label">Record</span></button>
+    <button class="call-control" id="btn-call-end" type="button" aria-label="Hang up"><span class="call-round hangup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><span id="call-end-label">Cancel</span></button>
+  </div>
+  <p class="call-note">Audio only. Keep RoadMate open during the call — closing the app ends it. Use your phone volume buttons for volume; speaker or earpiece is controlled by your phone or browser. Recording, if you start it, stays on this phone only and a notice is posted in chat.</p>
+</div>
+<div id="sheet-call-ended" class="sheet call-sheet hidden" role="dialog" aria-label="Call ended">
+  <div class="eyebrow">RoadMate voice call</div>
+  <div class="call-avatar-wrap" id="call-ended-avatar"></div>
+  <h2 class="call-name" id="call-ended-name">Driver</h2>
+  <div><span class="call-context" id="call-ended-context">Accepted request</span></div>
+  <p class="call-status" id="call-ended-title">Call ended</p>
+  <div id="call-ended-duration" style="font-size:34px;font-weight:900;letter-spacing:1px;margin-top:8px">0:00</div>
+  <div class="recording-save hidden" data-recording-save></div>
+  <div class="call-outcome-actions">
+    <button class="btn-call-back" id="btn-call-back-chat" type="button">Back to chat</button>
+    <button class="btn-call-again" id="btn-call-again" type="button">Call again</button>
+  </div>
+  <p class="call-note">No phone numbers were shared.</p>
+</div>
+<div id="sheet-call-failed" class="sheet call-sheet hidden" role="alertdialog" aria-label="Call could not connect">
+  <div class="eyebrow">RoadMate voice call</div>
+  <div class="call-avatar-wrap" id="call-failed-avatar"></div>
+  <h2 class="call-name" id="call-failed-name">Driver</h2>
+  <div><span class="call-context" id="call-failed-context">Accepted request</span></div>
+  <p class="call-status" id="call-failed-title" style="font-weight:900;color:#fff">Call could not connect</p>
+  <p class="call-note" id="call-failed-message" style="font-size:15px">Please use chat instead.</p>
+  <div class="recording-save hidden" data-recording-save></div>
+  <div class="call-outcome-actions">
+    <button class="btn-call-back" id="btn-call-failed-chat" type="button">Back to chat</button>
+    <button class="btn-call-again" id="btn-call-failed-again" type="button">Call again</button>
+  </div>
+</div>
+<audio id="call-remote-audio" autoplay playsinline></audio>
+
+<div id="sheet-terms" class="sheet hidden" role="dialog" aria-label="Terms and Conditions and Privacy Policy">
+  <button class="x" type="button" id="btn-close-terms" aria-label="Close terms">✕</button>
+  <div class="eyebrow">RoadMate</div>
+  <h2 id="terms-heading">Terms and Conditions</h2>
+  <p class="small">Terms v1 · Dec 12, 2026. Plain-language summary of the rules for using RoadMate. If you do not agree, do not create an account or use the app.</p>
+  <h3>1. Who can use RoadMate</h3>
+  <p>You must be 18 or older. Give accurate account information (your real first name, platform, vehicle and the help you can offer) and keep it up to date. One account per person. You are responsible for activity on your account.</p>
+  <h3>2. What RoadMate is — and is not</h3>
+  <p>RoadMate connects drivers who need roadside help with nearby drivers willing to help. It is peer-to-peer: helpers are not employees, contractors or agents of RoadMate, and RoadMate does not provide towing, repair or emergency services. In an emergency, call 911 first.</p>
+  <h3>3. Offers and payment</h3>
+  <p><strong>RoadMate does not process, hold, guarantee, or take responsibility for payments between drivers.</strong> A cash offer is an agreement between the two drivers only, and RoadMate is not part of that agreement. Any payment, amount, non-payment, or dispute arising from a request is solely between the two drivers involved. Agree the amount in the app before work starts, and pay what you agreed. Asking for more than the agreed amount after accepting is against these terms. If a payment dispute happens, RoadMate may review reports and suspend abusive accounts, but RoadMate will not pay either driver or settle the amount.</p>
+  <h3>4. Safety — risks are yours</h3>
+  <p><strong>RoadMate is not responsible for any safety risk.</strong> Meeting another driver, accepting help, giving help, towing, jump-starting, changing a tire, or doing any other roadside work can be dangerous, and you do it at your own risk. RoadMate does not check drivers in person and cannot guarantee that any user is who they say they are, or that a situation is safe.</p>
+  <p>Meet in a safe, public, well-lit place when you can. You decide whether a situation feels safe — you may decline, cancel, or leave at any time, for any reason. If you feel unsafe, leave and call 911. Do not drive distracted: decline requests while driving and only use the app when it is safe. Never share your home address or financial details in chat. Report and block anyone who makes you uncomfortable.</p>
+  <p>Theft, fraud, threats, or harm by another user are that user's responsibility, not RoadMate's. Report crime to police first, then report the account in the app.</p>
+  <h3>5. Location sharing</h3>
+  <p>By using RoadMate you consent to location sharing as described in the Privacy Policy: your approximate area (about 500 m) is shown to nearby drivers only while you are live, and kept while your alert shift is on; your exact live location is shared only with your matched driver, only after a request is accepted, and stops when the request ends. A trip-share link you create shows your location to anyone with that link until it ends.</p>
+  <h3>6. Chat and calls</h3>
+  <p>Chat and in-app voice calls are for arranging the help. No harassment, threats, discrimination, spam or scams. Calls are audio only. RoadMate does not record calls and does not store call audio. A driver on the call may record it on their own phone using the Record button; when they do, a “Recording started” notice is posted in the match chat, and the recording file stays on that driver's phone only. Recording is that driver's responsibility: follow the consent and recording laws that apply to you, and do not record where the law or the other driver does not allow it. If you do not want to be recorded, say so in chat or hang up. Use Report and Block for anyone who breaks these rules; blocking stops matching, chat and calls between you.</p>
+  <h3>7. Your vehicle and competence</h3>
+  <p>Only offer help you can actually and safely give, with equipment you know how to use. You are responsible for your own vehicle, driving, tools and actions. Do not attempt repairs beyond your competence. Wrong or incomplete help — for example a jump start done incorrectly, a tow that damages a vehicle, or advice that makes a problem worse — is the responsibility of the drivers involved, not RoadMate.</p>
+  <p><strong>Insurance is each driver's own responsibility.</strong> Keep your own vehicle insurance valid and check that it covers what you do, including carrying passengers, towing, or helping another vehicle. RoadMate provides no insurance for you, your vehicle, the other driver, or the help given.</p>
+  <h3>8. No guarantee</h3>
+  <p>RoadMate does not guarantee that a helper will accept, arrive on time, arrive at all, or be able to fix the problem. Delays, cancellations and no-shows are between the two drivers. RoadMate does not guarantee any user's identity, qualifications, honesty or conduct. Ratings and history are user-provided signals, not a guarantee.</p>
+  <h3>9. Suspension</h3>
+  <p>Accounts that abuse the service — harassment, scams, no-shows, demanding extra money, false information, or breaking these terms — may be suspended or removed.</p>
+  <h3>10. Liability, in plain words</h3>
+  <p>RoadMate provides the connection tool as-is. <strong>To the extent the law allows, RoadMate is not responsible or liable for:</strong> any vehicle or property damage; personal injury or death; accidents during help, towing, a jump start, or travel to or from a request; safety risks from meeting another user; theft or fraud; wrong, incomplete or unsuccessful help; delays, cancellations or no-shows; non-payment or payment disputes; missed work or lost income; or losses from using or not being able to use the app. Those risks and responsibilities belong to the drivers involved. Nothing in these terms removes rights you have under consumer or other law that cannot be waived.</p>
+  <h3>11. Changes</h3>
+  <p>These terms may change. When they do, the version and date above will change and you will be asked to accept the new version in the app before continuing to use RoadMate.</p>
+  <h2 id="privacy-heading" style="margin-top:26px">Privacy Policy</h2>
+  <p class="small">Privacy v1 · Dec 12, 2026.</p>
+  <h3>What we collect and why</h3>
+  <ul>
+    <li><b>Account:</b> email and password (password handled by our auth provider, Supabase; we never see it), so you can sign in.</li>
+    <li><b>Profile:</b> first name, platform, help you offer, optional photo, ratings and help history — shown to other verified drivers so they can decide to match with you.</li>
+    <li><b>Vehicle:</b> make, colour and plate — shown only to your matched driver after a request is accepted, never on the map or in offers.</li>
+    <li><b>Location:</b> approximate area while you are live or on alert shift (to show nearby drivers and match requests); exact live location only during an accepted request, shared only with your matched driver, stopping when the request ends. Trip-share links show your location only, to whoever holds the link, until the request ends, you stop it, or it expires.</li>
+    <li><b>Chat and calls:</b> chat messages are stored so both drivers can see the conversation and history. Voice calls connect directly between the two phones where possible; call signalling metadata (who called whom, when, connection data) passes through our server to set the call up. RoadMate does not record calls or store call audio. A participant may record a call on their own device; a “Recording started” / “Recording stopped” notice is then posted in the stored match chat, and the audio file stays on that participant's device only — it is not uploaded to RoadMate.</li>
+    <li><b>Safety:</b> reports (private — no driver can read them), blocks, ratings.</li>
+    <li><b>Notifications:</b> a push subscription for your device if you turn alerts on.</li>
+  </ul>
+  <h3>Who sees your data</h3>
+  <p>Other verified drivers see your name, photo, platform, help offered, rating and approximate area while you are live. Only your matched driver sees your exact location and vehicle details, and only while the request is accepted. We do not sell personal data. Data is stored with our backend provider (Supabase, Canada region) and map tiles come from OpenStreetMap.</p>
+  <h3>How long we keep it</h3>
+  <p>Profile and history are kept while your account exists. Exact-location updates stop at the end of a request; request and chat history are kept so both drivers have a record. Call signalling is pruned automatically (about a day). Alert-shift area is cleared when the shift ends.</p>
+  <h3>Deleting your data</h3>
+  <p>You can ask for your account and personal data to be deleted. Until an in-app delete button exists, make the request through the contact route provided where you got the app, from your account email so we can verify it is you. Some records may be kept where the law requires it, or to prevent abuse.</p>
+  <h3>Your choices</h3>
+  <p>You control location and notification permissions in your phone settings; turning them off limits matching and alerts. You can remove your photo and vehicle details in your profile, block other drivers, and log out at any time.</p>
+  <div style="height:10px"></div>
+  <button class="btn" type="button" id="btn-terms-done">Done reading</button>
+</div>
+<div id="terms-gate" class="hidden" role="dialog" aria-label="Accept Terms and Conditions">
+  <div class="card">
+    <div class="eyebrow">RoadMate update</div>
+    <h2 style="margin:6px 0 0">Terms and Conditions</h2>
+    <div class="disclaimer"><strong>Please read and accept to keep using RoadMate.</strong> <strong>Payments are between the two drivers only.</strong> RoadMate does not process, hold, guarantee, or take responsibility for any payment between drivers. Any cash offer, amount, non-payment, damage, or dispute is solely between the two drivers. <strong>RoadMate is not responsible for any damage or safety risk</strong> — including vehicle or property damage, personal injury, accidents during help, towing or a jump start, theft or fraud, wrong or incomplete help, delays or no-shows. Meeting another driver is at your own risk; your insurance is your own responsibility. RoadMate connects drivers for peer-to-peer help. It is <strong>not</strong> emergency services and not a tow company: in an emergency call <strong>911</strong> first. Meet in a safe, public place. Your approximate area is shared only while you are live or on alert shift; your exact location is shared only with your matched driver after they accept. There is no guarantee a helper will come, or of any user's identity or conduct.</div>
+    <label class="terms-check"><input type="checkbox" id="gate-terms-check"><span>I agree to the <a href="#" data-open-terms="terms">Terms and Conditions</a> and <a href="#" data-open-terms="privacy">Privacy Policy</a> (Terms v1, Dec 12, 2026), including that payments are between drivers only, and RoadMate is not responsible for payments, damage, or safety risks.</span></label>
+    <div style="height:16px"></div>
+    <button class="btn" id="btn-gate-accept" type="button">Accept and continue</button>
+    <div style="height:10px"></div>
+    <button class="btn2" id="btn-gate-logout" type="button">Log out instead</button>
+  </div>
+</div>
 <div id="chat-box" class="hidden">
   <div id="chat-head">
     <div id="chat-header-profile" style="display:flex;align-items:center;gap:12px;min-width:0;flex:1;cursor:pointer"><strong style="font-size:18px">Messages</strong></div>
+    <button type="button" id="btn-chat-call" class="hidden" aria-label="Call driver"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
     <button type="button" id="btn-close-chat" aria-label="Close chat" style="width:38px;height:38px;border-radius:50%;background:#f2f2f2;color:var(--ink);display:flex;align-items:center;justify-content:center;padding:0">✕</button>
   </div>
   <div id="chat-safety" class="hidden"></div>
@@ -378,6 +562,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
 const OFFER_TYPES=["General help","Jump start","Booster cables","Booster pack","Flat tire","Out of fuel","Need a tow","Tow strap","Translation help"];
 let user=null,profile=null,map=null,myMarker=null,driverLayers=[],exactMarker=null;
@@ -390,6 +575,9 @@ let chatMsgs=new Map(),countedUnread=new Set(),chatPollingFor=null,chatReadOnly=
 /* v15 trust & safety */
 let hiddenDrivers=new Set(),pendingPhoto=undefined,myVehicle=null,matchedVehicle=null;
 let reportTarget=null,reportReason="Other",tripShareToken=null,tripMap=null,tripMarker=null,tripTimer=null;
+/* v16 voice call */
+let callState=null,incomingCall=null,callPollTimer=null,callPollFor=null,lastSignalId=0,ringTimer=null,pendingCallView=false;
+let callOutcomeTimer=null,lastCallContext=null,recState=null,lastRecording=null,recordingStopPromise=null;
 const REPORT_REASONS=["Unsafe driving","Harassment or abuse","No-show","Asked for more money","Damage to my vehicle","Other"];
 let ignored=new Set(); try{ignored=new Set(JSON.parse(localStorage.getItem("rm_ignored")||"[]"));}catch(e){}
 try{const p=JSON.parse(localStorage.getItem("rm_last_pos")||"null"); if(p&&p[0])myPos=p;}catch(e){}
@@ -539,7 +727,7 @@ function show(view){
   if(view==="history")loadHistory();
 }
 function openSheet(id){$("#"+id).classList.remove("hidden");}
-function closeSheets(){$$(".sheet").forEach(s=>s.classList.add("hidden"));}
+function closeSheets(){const ap=$("#sheet-alerts");if(ap&&!ap.classList.contains("hidden")&&typeof closeAlertsPanel==="function")closeAlertsPanel();$$(".sheet").forEach(s=>{if(!s.classList.contains("call-sheet"))s.classList.add("hidden");});}
 $$("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 document.addEventListener("click",e=>{
   const open=$$(".sheet:not(.hidden)");
@@ -562,6 +750,55 @@ function chipGrid(el,items,selected){
 }
 const regOffers=new Set(["General help"]),editOffers=new Set(["General help"]);
 chipGrid($("#reg-offers"),OFFER_TYPES,regOffers);
+
+
+/* ---------- Terms acceptance (v16) ---------- */
+function openTerms(which){
+  openSheet("sheet-terms");
+  const sheet=$("#sheet-terms");
+  const target=which==="privacy"?$("#privacy-heading"):$("#terms-heading");
+  setTimeout(()=>{ if(target)sheet.scrollTop=Math.max(0,target.offsetTop-16); },30);
+}
+$$("[data-open-terms]").forEach(a=>a.addEventListener("click",e=>{
+  e.preventDefault();e.stopPropagation();openTerms(a.dataset.openTerms);
+}));
+$("#btn-close-terms").addEventListener("click",()=>$("#sheet-terms").classList.add("hidden"));
+$("#btn-terms-done").addEventListener("click",()=>$("#sheet-terms").classList.add("hidden"));
+async function recordTermsAcceptance(){
+  if(!sb||!user)return false;
+  const {data,error}=await sb.rpc("accept_terms",{p_version:TERMS_VERSION});
+  if(error)return false;
+  const row=Array.isArray(data)?data[0]:data;
+  if(profile&&row){profile.terms_version=row.terms_version;profile.terms_accepted_at=row.terms_accepted_at;}
+  try{localStorage.removeItem("rm_pending_terms");}catch(e){}
+  return true;
+}
+function maybeShowTermsGate(){
+  // Column missing entirely = backend SQL not applied yet: do not lock
+  // anyone out. Column present but not current version = accept screen.
+  if(!profile||!("terms_version" in profile))return;
+  if(profile.terms_version===TERMS_VERSION)return;
+  $("#gate-terms-check").checked=false;
+  $("#terms-gate").classList.remove("hidden");
+}
+$("#btn-gate-accept").addEventListener("click",async()=>{
+  if(!$("#gate-terms-check").checked){
+    toast("Please tick the box to accept the Terms and Conditions and Privacy Policy first.");
+    $("#gate-terms-check").focus();return;
+  }
+  const ok=await recordTermsAcceptance();
+  if(!ok){toast("Acceptance could not be saved yet. Check your connection and try again.");return;}
+  $("#terms-gate").classList.add("hidden");
+  toast("Terms accepted. Welcome to RoadMate.");
+});
+$("#btn-gate-logout").addEventListener("click",async()=>{
+  $("#terms-gate").classList.add("hidden");
+  cleanupCall();hideIncomingCall(null);stopCallPolling();
+  await setLive(false,true).catch(()=>{});
+  if(sb)await sb.auth.signOut();
+  user=null;profile=null;activeRequest=null;localStorage.removeItem("rm_live");
+  closeDrawer();show("auth");
+});
 
 /* ---------- Auth ---------- */
 $("#btn-goto-register").addEventListener("click",()=>{$("#auth-login").classList.add("hidden");$("#auth-register").classList.remove("hidden");});
@@ -590,6 +827,12 @@ async function loadProfile(){
     }
   }
   renderProfileIcon();
+  try{
+    if(localStorage.getItem("rm_pending_terms")===TERMS_VERSION
+       && profile && profile.terms_version!==TERMS_VERSION){
+      await recordTermsAcceptance();
+    }
+  }catch(e){}
   return profile;
 }
 function renderProfileIcon(){
@@ -599,10 +842,12 @@ function renderProfileIcon(){
 }
 async function enterApp(){
   await loadProfile();
+  maybeShowTermsGate();
   await loadHiddenDrivers();await loadMyVehicle();
   show("home"); initMap(); startWatching();
   activeRequest=null;setNeedHelpButton();
   await restoreActiveRequest();
+  if(pendingCallView){pendingCallView=false;pollCallSignals();}
   await restoreAlertShift();
   mergeDeclinedFromNotification();
   // Clear notifications whose 30-minute request has already expired.
@@ -628,12 +873,17 @@ $("#btn-login").addEventListener("click",async()=>{
   user=data.user; toast("Welcome back."); await enterApp();
 });
 $("#btn-register").addEventListener("click",async()=>{
+  if(!$("#reg-terms-check").checked){
+    toast("Please read and tick the box to accept the Terms and Conditions and Privacy Policy before joining. Payments are between drivers only — RoadMate is not responsible for them.");
+    $("#reg-terms-check").focus();return;
+  }
   const email=$("#reg-email").value.trim(),pass=$("#reg-pass").value;
   if(!email||pass.length<6){toast("Enter your email and a password of at least 6 characters.");return;}
   localStorage.setItem("rm_pending_name",$("#reg-name").value.trim());
   localStorage.setItem("rm_pending_platform",$("#reg-platform").value);
   localStorage.setItem("rm_pending_vehicle",$("#reg-vehicle").value.trim());
   localStorage.setItem("rm_pending_offers",JSON.stringify([...regOffers]));
+  localStorage.setItem("rm_pending_terms",TERMS_VERSION);
   const {data,error}=await sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.origin+location.pathname}});
   if(error){toast("Registration failed: "+error.message);return;}
   if(data.session){user=data.user;await enterApp();}
@@ -641,6 +891,7 @@ $("#btn-register").addEventListener("click",async()=>{
 });
 async function logout(){
   if(activeRequest){toast("Finish or cancel your active request before logging out.");return;}
+  cleanupCall();hideIncomingCall(null);stopCallPolling();
   if(alertShift.active)await disableAlerts(true);
   await setLive(false,true);
   if(sb)await sb.auth.signOut();
@@ -776,6 +1027,8 @@ function wireSafetyButtons(root){
     const {error}=await sb.rpc("block_driver",{p_blocked:b.dataset.block});
     if(error){toast("Could not block. Check your connection.");return;}
     await loadHiddenDrivers();closeSheets();pollAll();
+    if(callState){const cid=callState.id;cleanupCall();sendCallSignal("end",{reason:"blocked"},cid);}
+    hideIncomingCall(null);
     toast(name+" blocked. They are not told.");
   }));
 }
@@ -991,6 +1244,7 @@ async function openHistoryChat(r){
   safety.classList.toggle("hidden",!r._otherId);
   wireSafetyButtons(safety);
   $("#chat-input-row").classList.add("hidden");
+  $("#btn-chat-call").classList.add("hidden");
   $("#chat-list").innerHTML=`<p class="small">Loading chat…</p>`;
   $("#chat-box").classList.remove("hidden");
   const {data}=await sb.from("messages").select("*").eq("request_id",r.id).order("created_at",{ascending:true});
@@ -1193,6 +1447,12 @@ function requestIsDead(r){
   return !isNaN(t)&&Date.now()-t>30*60*1000;
 }
 function clearActiveRequest(){
+  const wasInCall=!!(callState&&callState.state==="in-call");
+  const wasCalling=!!callState;
+  cleanupCall();hideIncomingCall(null);stopCallPolling();
+  if(wasInCall||wasCalling)
+    setTimeout(()=>showCallFailed("Match ended","The request ended, so the call ended too. Any recording is saved on this phone only.",false),50);
+  const cc=$("#btn-chat-call");if(cc)cc.classList.add("hidden");
   stopLiveLocation(true);
   if(activeRequest){try{localStorage.removeItem("rm_trip_share_"+activeRequest.id);}catch(e){}}
   tripShareToken=null;matchedVehicle=null;
@@ -1233,8 +1493,8 @@ function showActive(){
       `<div class="driver" id="helper-row" style="cursor:pointer">${avatarHtml(otherProfile)}
        <div class="grow"><strong>${esc(otherProfile.first_name)}</strong> <span class="pill">Accepted</span>
        <div class="small">★ ${otherProfile.rating||"New"} · ${otherProfile.helps_given||0} helps given</div></div>
-       <button type="button" id="btn-open-chat" aria-label="Chat" style="position:relative;width:auto;background:var(--lemon);color:#000;border-radius:999px;padding:12px 16px">
-       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+       <button type="button" id="btn-open-chat" aria-label="Chat or call" title="Chat or call" style="position:relative;width:auto;background:var(--lemon);color:#000;border-radius:999px;padding:12px 16px;display:inline-flex;align-items:center;gap:7px">
+       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
        <span id="chat-badge" class="badge-dot ${unread?"":"hidden"}">${unread}</span></button></div>
        <p class="small" id="matched-vehicle-line" style="margin-top:10px">${matchedVehicle&&vehicleText(matchedVehicle)?"Vehicle: "+esc(vehicleText(matchedVehicle)):""}</p>
        <p class="small" id="live-loc-line" style="margin-top:6px"></p>
@@ -1250,6 +1510,7 @@ function showActive(){
     $("#btn-stop-share-trip").addEventListener("click",stopShareMyTrip);
     renderShareTripButtons();
     $("#btn-open-chat").addEventListener("click",e=>{e.stopPropagation();openChat();});
+    $("#btn-chat-call").classList.remove("hidden");
     updateUnreadBadge();
     const ch=$("#chat-header-profile");
     ch.innerHTML=`${avatarHtml(otherProfile)}<div><div style="font-weight:800">${esc(otherProfile.first_name)}</div><div class="small">★ ${otherProfile.rating||"New"} · ${otherProfile.helps_given||0} helps given</div></div>`;
@@ -1353,6 +1614,8 @@ async function closeRequest(status,msg){
   if(!confirm(status==="resolved"?"Resolved? This ends the request.":"Cancel this request?"))return;
   const id=activeRequest.id;
   const other=otherProfile,helpType=activeRequest.help_type;
+  if(callState)await sendCallSignal("end",{reason:"match-ended"},callState.id).catch(()=>false);
+  if(incomingCall)await sendCallSignal("decline",{reason:"match-ended"},incomingCall.id).catch(()=>false);
   // Close locally FIRST: spinner/pulse stop now and this request can never
   // resurrect on refresh, even if the DB update fails or lags.
   rememberClosed(id);
@@ -1397,6 +1660,7 @@ function markChatRead(){
 }
 function openChat(){
   chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");
+  $("#btn-chat-call").classList.toggle("hidden",!(activeRequest&&activeRequest.status==="accepted"));
   if(activeRequest&&otherProfile){
     const safety=$("#chat-safety");
     safety.innerHTML=safetyButtonsHtml(otherProfile.id,otherProfile.first_name,activeRequest.id);
@@ -1407,13 +1671,20 @@ function openChat(){
   renderChat();markChatRead();pollMessages();
 }
 $("#btn-close-chat").addEventListener("click",()=>{$("#chat-box").classList.add("hidden");chatReadOnly=false;$("#chat-input-row").classList.remove("hidden");$("#chat-safety").classList.add("hidden");});
-async function sendChat(text){
-  if(chatReadOnly||!activeRequest||!text)return;
+async function sendChatForRequest(requestId,text,opts){
+  if(!sb||!user||!requestId||!text)return false;
   const {data,error}=await sb.from("messages")
-    .insert({request_id:activeRequest.id,sender_id:user.id,body:text}).select().single();
-  if(error){toast(/blocked/i.test(error.message||"")?"Messages are blocked between you and this driver.":"Message failed: "+error.message);return;}
-  chatMsgs.set(data.id,data);renderChat();
-  pollMessages(); // pull any earlier incoming now; renderChat sorts chronologically
+    .insert({request_id:requestId,sender_id:user.id,body:text}).select().single();
+  if(error){
+    if(!(opts&&opts.silent))toast(/blocked/i.test(error.message||"")?"Messages are blocked between you and this driver.":"Message failed: "+error.message);
+    return false;
+  }
+  if(activeRequest&&activeRequest.id===requestId){chatMsgs.set(data.id,data);renderChat();pollMessages();}
+  return true;
+}
+async function sendChat(text,opts){
+  if(chatReadOnly||!activeRequest||!text)return false;
+  return sendChatForRequest(activeRequest.id,text,opts);
 }
 $("#btn-chat-send").addEventListener("click",async()=>{
   const v=$("#chat-input").value.trim();if(!v)return;
@@ -1443,6 +1714,7 @@ async function pollMessages(){
 }
 function startChatPolling(){
   if(!activeRequest)return;
+  if(activeRequest.status==="accepted")startCallPolling();
   if(chatPollingFor===activeRequest.id&&chatTimer){pollMessages();return;}
   clearInterval(chatTimer);
   chatPollingFor=activeRequest.id;
@@ -1451,6 +1723,583 @@ function startChatPolling(){
   pollMessages();chatTimer=setInterval(pollMessages,2000);
 }
 
+
+
+/* ---------- Voice call (v16, WebRTC audio only, accepted match only) ----------
+   Signalling goes through Supabase RPCs (send_call_signal /
+   poll_call_signals): only the two participants of an accepted request
+   can signal, blocked pairs cannot call, and nothing works before accept
+   or after resolve/cancel. No phone numbers are ever shared. Public
+   STUN only for now: most home/mobile networks connect directly, but
+   some strict networks may need a TURN relay later. */
+const CALL_STUN=[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478"]}];
+const CALL_RING_TIMEOUT_MS=30000;
+function callSupported(){
+  return typeof RTCPeerConnection!=="undefined"
+    && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+}
+function callFallbackMessage(err){
+  if(err&&(err.name==="NotAllowedError"||err.name==="SecurityError"))
+    return "Microphone is blocked. Allow microphone access for RoadMate in your browser or phone settings, then tap Call again. Chat still works.";
+  if(isIOS()&&isStandalone())
+    return "Calling could not start in the Home Screen app on this iPhone. Open RoadMate in Safari to call, or use chat here.";
+  if(!callSupported())
+    return "Voice calls are not supported in this browser. Open RoadMate in Safari or Chrome to call, or use chat here.";
+  return "The call could not start. Check your connection and microphone, then try again — or use chat.";
+}
+async function sendCallSignal(kind,payload,callId){
+  if(!sb||!activeRequest)return false;
+  const {error}=await sb.rpc("send_call_signal",{
+    p_request:activeRequest.id,p_call:callId,p_kind:kind,p_payload:payload||null});
+  return !error;
+}
+function newCallId(){
+  return (crypto.randomUUID?crypto.randomUUID()
+    :"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+      const r=Math.random()*16|0;return (c==="x"?r:(r&0x3|0x8)).toString(16);}));
+}
+function startCallPolling(){
+  if(!activeRequest||activeRequest.status!=="accepted")return;
+  if(callPollFor===activeRequest.id&&callPollTimer){pollCallSignals();return;}
+  stopCallPolling();
+  callPollFor=activeRequest.id;lastSignalId=0;
+  pollCallSignals();
+  callPollTimer=setInterval(pollCallSignals,1500);
+}
+function stopCallPolling(){
+  clearInterval(callPollTimer);callPollTimer=null;callPollFor=null;
+}
+async function pollCallSignals(){
+  if(!sb||!user||!activeRequest||activeRequest.status!=="accepted")return;
+  const reqId=activeRequest.id;
+  let data,error;
+  try{
+    ({data,error}=await sb.rpc("poll_call_signals",{p_request:reqId,p_after:lastSignalId}));
+  }catch(e){error=e;}
+  if(error){
+    // Signalling backend not applied yet (or offline): back off, retry
+    // quietly, never break the match screen.
+    stopCallPolling();
+    setTimeout(()=>{if(activeRequest&&activeRequest.id===reqId)startCallPolling();},20000);
+    return;
+  }
+  if(!activeRequest||activeRequest.id!==reqId)return;
+  for(const sig of (data||[])){
+    if(sig.id>lastSignalId)lastSignalId=sig.id;
+    handleCallSignal(sig);
+  }
+}
+function signalAgeMs(sig){
+  const t=new Date(sig.created_at).getTime();
+  return isNaN(t)?0:Date.now()-t;
+}
+function handleCallSignal(sig){
+  if(!activeRequest||activeRequest.status!=="accepted")return;
+  if(sig.sender_id!==otherDriverId())return;
+  const fresh=signalAgeMs(sig)<45000;
+  if(sig.kind==="offer"){
+    if(!fresh)return;
+    if(callState){
+      // Both tapped Call at once: deterministic tie-break so one call wins.
+      if(callState.state==="calling"&&user.id<sig.sender_id)return; // mine wins, ignore theirs
+      if(callState.state==="calling"){
+        const mine=callState.id;cleanupCall();
+        sendCallSignal("end",{reason:"glare"},mine);
+      }else{
+        sendCallSignal("busy",null,sig.call_id);return;
+      }
+    }
+    if(incomingCall&&incomingCall.id===sig.call_id)return;
+    incomingCall={id:sig.call_id,offer:sig.payload&&sig.payload.sdp,ice:[],at:Date.now()};
+    showIncomingCall();
+    return;
+  }
+  if(incomingCall&&sig.call_id===incomingCall.id){
+    if(sig.kind==="ice"&&sig.payload&&sig.payload.candidate)incomingCall.ice.push(sig.payload.candidate);
+    else if(sig.kind==="end"||sig.kind==="decline"){hideIncomingCall(null);showCallFailed("Call ended","The other driver hung up before you answered. You can call back or use chat.",true);}
+    return;
+  }
+  if(!callState||sig.call_id!==callState.id)return;
+  if(sig.kind==="answer"&&sig.payload&&sig.payload.sdp){
+    callState.pc.setRemoteDescription({type:"answer",sdp:sig.payload.sdp})
+      .then(()=>flushPendingIce()).catch(()=>endCallWithMessage("Call connection failed. Please use chat.",{failed:true,title:"Connection failed"}));
+    setCallPhase("connecting","Connecting…");
+    clearTimeout(callState.ringTimeout);
+    callState.connectTimeout=setTimeout(()=>{
+      if(callState&&callState.state!=="in-call")
+        endCallWithMessage("Call could not connect on this network. Some networks need a relay RoadMate does not have yet. Please use chat.",{failed:true,title:"Connection failed"});
+    },20000);
+  }else if(sig.kind==="ice"&&sig.payload&&sig.payload.candidate){
+    if(callState.pc.remoteDescription)
+      callState.pc.addIceCandidate(sig.payload.candidate).catch(()=>{});
+    else callState.pendingIce.push(sig.payload.candidate);
+  }else if(sig.kind==="decline"){
+    endCallWithMessage("The other driver declined the call. You can try chat, or call again in a moment.",{failed:true,title:"Call declined"});
+  }else if(sig.kind==="busy"){
+    endCallWithMessage("The other driver is already on a call. Try chat, or call again in a moment.",{failed:true,title:"Driver busy"});
+  }else if(sig.kind==="end"){
+    endCallWithMessage("Call ended.",{title:"Call ended"});
+  }
+}
+function flushPendingIce(){
+  if(!callState)return;
+  const queued=callState.pendingIce.splice(0);
+  queued.forEach(c=>callState.pc.addIceCandidate(c).catch(()=>{}));
+}
+function ringBeep(){
+  try{
+    unlockAudio();if(!audioCtx)return;
+    [660,880].forEach((f,i)=>{
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.frequency.value=f;g.gain.value=.14;o.connect(g);g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime+i*.28);o.stop(audioCtx.currentTime+i*.28+.24);
+    });
+  }catch(e){}
+  if(navigator.vibrate)navigator.vibrate([400,200,400]);
+}
+function startRinging(){stopRinging();ringBeep();ringTimer=setInterval(ringBeep,2400);}
+function stopRinging(){if(ringTimer){clearInterval(ringTimer);ringTimer=null;}}
+function callContextNow(){
+  const name=otherProfile?otherProfile.first_name:"Your matched driver";
+  const ctx={name,profile:otherProfile||{first_name:name},
+    help:activeRequest?activeRequest.help_type:"",
+    offer:activeRequest?(activeRequest.offer_amount??null):null,
+    requestId:activeRequest?activeRequest.id:null};
+  lastCallContext=ctx;return ctx;
+}
+function callContextText(ctx){
+  const bits=[];
+  if(ctx.help)bits.push(ctx.help);
+  if(ctx.offer!=null)bits.push("offer $"+ctx.offer);
+  return bits.length?bits.join(" · "):"Accepted request";
+}
+function fillCallScreen(prefix,ctx){
+  const av=$("#"+prefix+"-avatar"),nm=$("#"+prefix+"-name"),cx=$("#"+prefix+"-context");
+  if(av)av.innerHTML=avatarHtml(ctx.profile,"width:112px;height:112px;font-size:46px;margin:0");
+  if(nm)nm.textContent=ctx.name;
+  if(cx)cx.textContent=callContextText(ctx);
+}
+function fmtCallDuration(sec){
+  sec=Math.max(0,Math.floor(sec||0));
+  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;
+  return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0");
+}
+function showIncomingCall(){
+  const ctx=callContextNow();
+  fillCallScreen("call-incoming",ctx);
+  $("#call-incoming-sub").textContent="is calling you about your "+(ctx.help||"accepted")+" request.";
+  hideCallOutcome();
+  openSheet("sheet-call-incoming");
+  startRinging();
+  clearTimeout(incomingCall.timeout);
+  incomingCall.timeout=setTimeout(()=>{
+    if(incomingCall){const id=incomingCall.id;hideIncomingCall(null);sendCallSignal("decline",{reason:"no-answer"},id);
+      showCallFailed("Missed call","You did not answer in time. You can call back or use chat.",true);}
+  },CALL_RING_TIMEOUT_MS);
+}
+function hideIncomingCall(msg){
+  if(incomingCall)clearTimeout(incomingCall.timeout);
+  incomingCall=null;stopRinging();
+  $("#sheet-call-incoming").classList.add("hidden");
+  if(msg)toast(msg);
+}
+function setCallStateText(t){const el=$("#call-state");if(el)el.textContent=t;}
+function setCallPhase(phase,text){
+  if(callState)callState.phase=phase;
+  setCallStateText(text);
+  const wrap=$("#call-avatar");
+  if(wrap)wrap.classList.toggle("ringing",phase==="calling"||phase==="connecting"||phase==="reconnecting");
+  const eyebrow=$("#call-eyebrow");
+  if(eyebrow)eyebrow.textContent=phase==="calling"?"Calling…":phase==="connecting"?"Connecting…":phase==="reconnecting"?"Reconnecting…":"RoadMate voice call";
+  const inCall=phase==="in-call"||phase==="reconnecting";
+  const mute=$("#btn-call-mute"),rec=$("#btn-call-record");
+  if(mute)mute.disabled=!inCall&&phase!=="connecting";
+  if(rec)rec.disabled=phase!=="in-call";
+  const endLabel=$("#call-end-label");
+  if(endLabel)endLabel.textContent=inCall?"Hang up":"Cancel";
+  const timer=$("#call-timer");
+  if(timer)timer.classList.toggle("hidden",!(callState&&callState.startedAt));
+}
+function showCallSheet(stateText,phase){
+  const ctx=callContextNow();
+  fillCallScreen("call",ctx);
+  hideCallOutcome();
+  const mute=$("#btn-call-mute");mute.classList.remove("muted");mute.setAttribute("aria-pressed","false");
+  $("#call-mute-label").textContent="Mute";
+  $("#call-timer").textContent="0:00";
+  openSheet("sheet-call");
+  setCallPhase(phase||"calling",stateText);
+  renderRecordingUi();
+}
+function hideCallOutcome(){
+  clearTimeout(callOutcomeTimer);callOutcomeTimer=null;
+  const e=$("#sheet-call-ended"),f=$("#sheet-call-failed");
+  if(e)e.classList.add("hidden");
+  if(f)f.classList.add("hidden");
+}
+function callAgainAvailable(){
+  return !!(activeRequest&&activeRequest.status==="accepted"&&otherProfile&&!chatReadOnly);
+}
+function showCallEnded(durationSec,title){
+  const ctx=lastCallContext||callContextNow();
+  fillCallScreen("call-ended",ctx);
+  $("#call-ended-title").textContent=title||"Call ended";
+  $("#call-ended-duration").textContent=fmtCallDuration(durationSec);
+  $("#btn-call-again").classList.toggle("hidden",!callAgainAvailable());
+  $("#sheet-call-failed").classList.add("hidden");
+  openSheet("sheet-call-ended");
+  renderRecordingSave();
+  clearTimeout(callOutcomeTimer);
+  // Auto-dismiss, unless a recording file is waiting to be saved.
+  if(!recState&&!lastRecording){
+    callOutcomeTimer=setTimeout(()=>{$("#sheet-call-ended").classList.add("hidden");},10000);
+  }
+}
+function showCallFailed(title,message,canRetry){
+  const ctx=lastCallContext||callContextNow();
+  fillCallScreen("call-failed",ctx);
+  $("#call-failed-title").textContent=title||"Call could not connect";
+  $("#call-failed-message").textContent=message||"Please use chat instead.";
+  $("#btn-call-failed-again").classList.toggle("hidden",!(canRetry&&callAgainAvailable()));
+  $("#sheet-call-ended").classList.add("hidden");
+  openSheet("sheet-call-failed");
+  renderRecordingSave();
+}
+/* ---- Local-only call recording ----
+   Audio is mixed on this phone (mic + remote) with AudioContext and
+   MediaRecorder. The file never uploads: RoadMate stores nothing.
+   Starting/stopping posts a notice in the match chat. */
+function recordingSupported(){
+  return typeof MediaRecorder!=="undefined"
+    && !!((window.AudioContext||window.webkitAudioContext))
+    && !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+}
+function pickRecordingMime(){
+  const types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus","audio/ogg"];
+  for(const t of types){try{if(MediaRecorder.isTypeSupported(t))return t;}catch(e){}}
+  return "";
+}
+function recordingExt(mime){
+  if(/mp4/.test(mime||""))return "m4a";
+  if(/ogg/.test(mime||""))return "ogg";
+  return "webm";
+}
+function renderRecordingUi(){
+  const btn=$("#btn-call-record"),label=$("#call-record-label"),ind=$("#call-rec-indicator");
+  if(btn){btn.classList.toggle("recording",!!recState);btn.setAttribute("aria-pressed",!!recState);
+    btn.setAttribute("aria-label",recState?"Stop recording":"Record call on this phone");}
+  if(label)label.textContent=recState?"Stop":"Record";
+  if(ind)ind.classList.toggle("hidden",!recState);
+  if(recState)$("#call-rec-timer").textContent=fmtCallDuration((Date.now()-recState.startedAt)/1000);
+}
+function renderRecordingSave(){
+  $$("[data-recording-save]").forEach(box=>{
+    if(!lastRecording){box.classList.add("hidden");box.innerHTML="";return;}
+    box.classList.remove("hidden");
+    box.innerHTML=`<strong>Call recording saved on this phone</strong>
+      <span class="small">${esc(lastRecording.name)} · ${fmtCallDuration(lastRecording.durationSec)} · RoadMate did not upload or store it.</span>
+      <a href="${lastRecording.url}" download="${esc(lastRecording.name)}" data-recording-download>Save recording</a>
+      <button type="button" data-recording-share>Share recording</button>`;
+  });
+}
+async function postRecordingNotice(started,requestId){
+  const name=(profile&&profile.first_name)||"A driver";
+  const text=started
+    ?"Recording started — "+name+" is recording this call on their phone. The file stays on their phone; RoadMate does not store it."
+    :"Recording stopped.";
+  return sendChatForRequest(requestId,text,{silent:true});
+}
+async function startRecording(){
+  if(recState){await stopRecording("manual");return;}
+  if(!callState||callState.state!=="in-call"){toast("Recording opens once the call connects.");return;}
+  if(!recordingSupported()){
+    toast(isIOS()
+      ?"Recording is not supported in this browser on this iPhone. The call itself still works; nothing was recorded."
+      :"Recording is not supported in this browser. The call itself still works; nothing was recorded.");
+    return;
+  }
+  const requestId=activeRequest&&activeRequest.id;
+  const localStream=callState.stream;
+  const remoteStream=callState.remoteStream||($("#call-remote-audio")&&$("#call-remote-audio").srcObject);
+  if(!localStream||!remoteStream||!remoteStream.getAudioTracks().length){
+    toast("Recording could not start — the other driver's audio is not ready yet. Try again in a moment.");return;
+  }
+  // The other driver must be told first. If the notice cannot post, do not record.
+  const noticed=await postRecordingNotice(true,requestId);
+  if(!noticed){toast("Recording did not start: the chat notice could not be posted, so the other driver would not be told. Check your connection and try again.");return;}
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new Ctx();
+    if(ctx.resume)await ctx.resume();
+    const dest=ctx.createMediaStreamDestination();
+    const sources=[];
+    [localStream,remoteStream].forEach(stream=>{
+      const src=ctx.createMediaStreamSource(stream);src.connect(dest);sources.push(src);
+    });
+    const mime=pickRecordingMime();
+    const recorder=mime?new MediaRecorder(dest.stream,{mimeType:mime}):new MediaRecorder(dest.stream);
+    const chunks=[];
+    const state={recorder,chunks,ctx,dest,sources,requestId,startedAt:Date.now(),mime:recorder.mimeType||mime,timer:null,stopping:false};
+    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+    recorder.onerror=()=>{toast("Recording hit a problem and stopped. Any audio captured so far is offered below.");stopRecording("error");};
+    recState=state;
+    recorder.start(1000);
+    state.timer=setInterval(renderRecordingUi,500);
+    renderRecordingUi();
+    toast("Recording on this phone. A notice was posted in chat.");
+  }catch(e){
+    recState=null;renderRecordingUi();
+    await postRecordingNotice(false,requestId).catch(()=>false);
+    toast("Recording could not start on this phone. The call itself still works; nothing was recorded.");
+  }
+}
+function finalizeRecording(state){
+  const mime=state.mime||"audio/webm";
+  const blob=new Blob(state.chunks,{type:mime});
+  const durationSec=Math.max(0,Math.round((Date.now()-state.startedAt)/1000));
+  if(lastRecording&&lastRecording.url){try{URL.revokeObjectURL(lastRecording.url);}catch(e){}}
+  const stamp=new Date().toISOString().replace(/[:.]/g,"-").slice(0,19);
+  lastRecording={blob,url:URL.createObjectURL(blob),mime,durationSec,
+    name:"roadmate-call-"+stamp+"."+recordingExt(mime)};
+  renderRecordingSave();
+  return lastRecording;
+}
+async function stopRecording(reason){
+  if(recordingStopPromise)return recordingStopPromise;
+  const state=recState;
+  if(!state)return null;
+  recordingStopPromise=(async()=>{
+    state.stopping=true;
+    clearInterval(state.timer);
+    const stopped=new Promise(resolve=>{
+      let done=false;const finish=()=>{if(!done){done=true;resolve();}};
+      state.recorder.onstop=finish;
+      setTimeout(finish,4000);
+      try{if(state.recorder.state!=="inactive")state.recorder.stop();else finish();}
+      catch(e){finish();}
+    });
+    await stopped;
+    try{state.sources.forEach(src=>src.disconnect());}catch(e){}
+    try{await state.ctx.close();}catch(e){}
+    if(recState===state)recState=null;
+    renderRecordingUi();
+    const saved=state.chunks.length?finalizeRecording(state):null;
+    const noticed=await postRecordingNotice(false,state.requestId).catch(()=>false);
+    if(!noticed)toast("Recording stopped and saved on this phone, but the chat notice could not be posted. Tell the other driver in chat when you can.");
+    else if(reason==="manual")toast("Recording stopped. Save it from the call screen — it stays on this phone only.");
+    // If the call screen is already gone, surface the ended screen so the
+    // file can actually be saved (unless we are logged out / in auth).
+    const anyCallSheet=["sheet-call","sheet-call-ended","sheet-call-failed"]
+      .some(id=>!$("#"+id).classList.contains("hidden"));
+    if(saved&&!anyCallSheet&&user){
+      showCallEnded(saved.durationSec,"Call ended");
+    }
+    return saved;
+  })();
+  try{return await recordingStopPromise;}
+  finally{recordingStopPromise=null;}
+}
+function makePeerConnection(callId){
+  const pc=new RTCPeerConnection({iceServers:CALL_STUN});
+  pc.onicecandidate=e=>{
+    if(e.candidate)sendCallSignal("ice",{candidate:e.candidate.toJSON?e.candidate.toJSON():e.candidate},callId);
+  };
+  pc.ontrack=e=>{
+    const stream=(e.streams&&e.streams[0])||new MediaStream([e.track]);
+    if(callState&&callState.pc===pc)callState.remoteStream=stream;
+    const audio=$("#call-remote-audio");
+    if(audio){audio.srcObject=stream;audio.play().catch(()=>{});}
+  };
+  pc.onconnectionstatechange=()=>{
+    if(!callState||callState.pc!==pc)return;
+    const st=pc.connectionState;
+    if(st==="connected"){
+      callState.state="in-call";clearTimeout(callState.connectTimeout);clearTimeout(callState.ringTimeout);
+      setCallPhase("in-call",callState.muted?"You are muted":"Connected");
+      if(!callState.startedAt){
+        callState.startedAt=Date.now();
+        $("#call-timer").classList.remove("hidden");
+        callState.timerInt=setInterval(()=>{
+          const sec=Math.floor((Date.now()-callState.startedAt)/1000);
+          $("#call-timer").textContent=fmtCallDuration(sec);
+        },500);
+      }
+    }else if(st==="disconnected"){
+      if(callState.state==="in-call")setCallPhase("reconnecting","Reconnecting… keep RoadMate open.");
+      else setCallPhase("connecting","Connecting…");
+    }else if(st==="failed"){
+      endCallWithMessage("Call could not connect on this network. Some networks need a relay RoadMate does not have yet. Please use chat.",{failed:true,title:"Connection failed"});
+    }else if(st==="closed"&&callState.state==="in-call"){
+      endCallWithMessage("Call ended.",{title:"Call ended"});
+    }
+  };
+  return pc;
+}
+async function getMicStream(){
+  return navigator.mediaDevices.getUserMedia({
+    audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+}
+async function startCall(){
+  if(callState||incomingCall)return;
+  if(!activeRequest||activeRequest.status!=="accepted"||!otherProfile){
+    toast("Calls open after a driver accepts your request.");return;
+  }
+  if(hiddenDrivers.has(otherDriverId())){toast("Calls are blocked between you and this driver.");return;}
+  callContextNow();
+  if(!callSupported()){showCallFailed("Calling not supported here",callFallbackMessage(null),false);return;}
+  let stream;
+  try{stream=await getMicStream();}
+  catch(e){showCallFailed("Microphone unavailable",callFallbackMessage(e),true);return;}
+  const callId=newCallId();
+  const pc=makePeerConnection(callId);
+  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+  callState={id:callId,role:"caller",state:"calling",pc,stream,pendingIce:[],muted:false,startedAt:0};
+  showCallSheet("Ringing "+(otherProfile.first_name||"driver")+"…","calling");
+  try{
+    const offer=await pc.createOffer({offerToReceiveAudio:true,offerToReceiveVideo:false});
+    await pc.setLocalDescription(offer);
+    const ok=await sendCallSignal("offer",{sdp:offer.sdp},callId);
+    if(!ok)throw new Error("signal-rejected");
+  }catch(e){
+    cleanupCall();
+    showCallFailed("Call could not start","The match may have ended, or calling is not switched on yet. Chat still works.",true);
+    return;
+  }
+  // Best-effort incoming-call push via the existing push function, so a
+  // closed app still rings. In-app ringing works either way.
+  try{sb.functions.invoke("push-alerts",{body:{action:"call",requestId:activeRequest.id}}).catch(()=>{});}catch(e){}
+  callState.ringTimeout=setTimeout(()=>{
+    if(callState&&callState.id===callId&&callState.state==="calling"){
+      sendCallSignal("end",{reason:"no-answer"},callId);
+      endCallWithMessage("No answer after 30 seconds. Try chat, or call again in a moment.",{failed:true,title:"No answer"});
+    }
+  },CALL_RING_TIMEOUT_MS);
+}
+async function acceptIncomingCall(){
+  if(!incomingCall)return;
+  if(!callSupported()){const id=incomingCall.id;hideIncomingCall(null);sendCallSignal("decline",{reason:"unsupported"},id);
+    showCallFailed("Calling not supported here",callFallbackMessage(null),false);return;}
+  const inc=incomingCall;
+  let stream;
+  try{stream=await getMicStream();}
+  catch(e){
+    hideIncomingCall(null);
+    sendCallSignal("decline",{reason:"mic-unavailable"},inc.id);
+    showCallFailed("Microphone unavailable",callFallbackMessage(e),true);
+    return;
+  }
+  hideIncomingCall(null);
+  const pc=makePeerConnection(inc.id);
+  stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+  callState={id:inc.id,role:"callee",state:"connecting",pc,stream,pendingIce:inc.ice.slice(),muted:false,startedAt:0};
+  showCallSheet("Connecting…","connecting");
+  try{
+    await pc.setRemoteDescription({type:"offer",sdp:inc.offer});
+    flushPendingIce();
+    const answer=await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    const ok=await sendCallSignal("answer",{sdp:answer.sdp},inc.id);
+    if(!ok)throw new Error("signal-rejected");
+  }catch(e){
+    cleanupCall();
+    showCallFailed("Connection failed","Call could not connect. Please use chat, or call again.",true);
+    return;
+  }
+  callState.connectTimeout=setTimeout(()=>{
+    if(callState&&callState.id===inc.id&&callState.state!=="in-call")
+      endCallWithMessage("Call could not connect on this network. Some networks need a relay RoadMate does not have yet. Please use chat.",{failed:true,title:"Connection failed"});
+  },20000);
+}
+function declineIncomingCall(){
+  if(!incomingCall)return;
+  const id=incomingCall.id;
+  hideIncomingCall(null); // silent, no penalty, other side just sees declined
+  sendCallSignal("decline",null,id);
+}
+function cleanupCall(){
+  // Recording stops cleanly on hang-up, match end, block and logout; the
+  // file is still offered for saving once the recorder flushes.
+  if(recState)stopRecording("call-ended").catch(()=>{});
+  if(callState){
+    clearTimeout(callState.ringTimeout);clearTimeout(callState.connectTimeout);
+    clearInterval(callState.timerInt);
+    try{callState.stream&&callState.stream.getTracks().forEach(t=>t.stop());}catch(e){}
+    try{callState.pc&&callState.pc.close();}catch(e){}
+    callState=null;
+  }
+  const audio=$("#call-remote-audio");if(audio)audio.srcObject=null;
+  $("#sheet-call").classList.add("hidden");
+  renderRecordingUi();
+}
+function endCallWithMessage(msg,opts){
+  opts=opts||{};
+  const durationSec=callState&&callState.startedAt
+    ?Math.floor((Date.now()-callState.startedAt)/1000):0;
+  cleanupCall();
+  if(opts.failed)showCallFailed(opts.title||"Call could not connect",msg,true);
+  else showCallEnded(durationSec,opts.title||"Call ended");
+}
+async function endCallFromUi(){
+  if(!callState)return;
+  const id=callState.id;
+  const wasCalling=callState.state!=="in-call";
+  const durationSec=callState.startedAt?Math.floor((Date.now()-callState.startedAt)/1000):0;
+  cleanupCall();
+  showCallEnded(durationSec,wasCalling?"Call cancelled":"Call ended");
+  sendCallSignal("end",null,id);
+}
+$("#btn-call-accept").addEventListener("click",acceptIncomingCall);
+$("#btn-call-decline").addEventListener("click",declineIncomingCall);
+$("#btn-call-end").addEventListener("click",endCallFromUi);
+$("#btn-call-mute").addEventListener("click",()=>{
+  if(!callState||!callState.stream)return;
+  callState.muted=!callState.muted;
+  callState.stream.getAudioTracks().forEach(t=>t.enabled=!callState.muted);
+  const b=$("#btn-call-mute");
+  $("#call-mute-label").textContent=callState.muted?"Unmute":"Mute";
+  b.classList.toggle("muted",callState.muted);
+  b.setAttribute("aria-pressed",callState.muted);
+  b.setAttribute("aria-label",callState.muted?"Unmute microphone":"Mute microphone");
+  if(callState.state==="in-call")setCallStateText(callState.muted?"You are muted":"Connected");
+});
+$("#btn-call-record").addEventListener("click",()=>{startRecording();});
+function backToChatFromCall(){
+  hideCallOutcome();
+  if(activeRequest&&activeRequest.status==="accepted")openChat();
+  else toast("This match has ended. Chat is in Help History.");
+}
+function callAgainFromOutcome(){
+  hideCallOutcome();
+  if(callAgainAvailable()){openChat();startCall();}
+  else toast("Calls open only while a request is accepted.");
+}
+$("#btn-call-back-chat").addEventListener("click",backToChatFromCall);
+$("#btn-call-failed-chat").addEventListener("click",backToChatFromCall);
+$("#btn-call-again").addEventListener("click",callAgainFromOutcome);
+$("#btn-call-failed-again").addEventListener("click",callAgainFromOutcome);
+document.addEventListener("click",async e=>{
+  const dl=e.target.closest("[data-recording-download]");
+  if(dl){
+    // File is being saved; now the ended screen may auto-dismiss.
+    clearTimeout(callOutcomeTimer);
+    callOutcomeTimer=setTimeout(()=>{hideCallOutcome();lastRecording=null;renderRecordingSave();},6000);
+    return;
+  }
+  const share=e.target.closest("[data-recording-share]");
+  if(share&&lastRecording){
+    const file=new File([lastRecording.blob],lastRecording.name,{type:lastRecording.mime});
+    try{
+      if(navigator.canShare&&navigator.canShare({files:[file]}))
+        await navigator.share({files:[file],title:"RoadMate call recording"});
+      else toast("Sharing is not available here. Use Save recording instead.");
+    }catch(err){if(!err||err.name!=="AbortError")toast("Sharing did not work. Use Save recording instead.");}
+  }
+});
+$("#btn-chat-call").addEventListener("click",()=>{
+  if(chatReadOnly||!activeRequest||activeRequest.status!=="accepted")return;
+  startCall();
+});
+window.addEventListener("pagehide",()=>{if(recState)stopRecording("page-hide").catch(()=>{});});
 
 /* Notification Accept/Ignore: runs in the signed-in app, so Accept goes
    through the same secure accept_help_request RPC as the in-app button.
@@ -1472,10 +2321,17 @@ const SHIFT_HOURS=8,ALERT_RADIUS_KM=5;
 function isStandalone(){return window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;}
 function isIOS(){return /iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);}
 function pushSupported(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;}
+let alertsPanelOpen=false;
+function alertsHomeCardHidden(){
+  // Noor: once alerts are allowed and on, the big paragraph leaves home.
+  return !!alertShift.active&&pushSupported()&&Notification.permission==="granted"&&!alertsPanelOpen;
+}
 function renderAlerts(){
   const b=$("#btn-alerts-toggle"),st=$("#alerts-status"),t=$("#btn-alerts-test"),pz=$("#btn-alerts-pause");
   if(!b)return;
   const on=!!alertShift.active;
+  const sec=$("#alerts-section");if(sec)sec.classList.toggle("hidden",alertsHomeCardHidden());
+  const dr=$("#drawer-alerts");if(dr)dr.textContent=on?"Available for alerts · On":"Available for alerts";
   b.textContent=on?"Turn off alerts":"Turn on alerts";
   b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
   t.classList.toggle("hidden",!on);
@@ -1491,19 +2347,89 @@ function urlB64ToUint8(b64){
   const raw=atob((b64+pad).replace(/-/g,"+").replace(/_/g,"/"));
   return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));
 }
-async function ensurePushSubscription(){
-  const cfg=await fetch(SB_URL+"/functions/v1/push-alerts?action=config",
-    {headers:{apikey:SB_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);
-  if(!cfg||!cfg.publicKey)throw new Error("not-configured");
-  const reg=await navigator.serviceWorker.register("sw.js");
-  await navigator.serviceWorker.ready;
+function appBasePath(){
+  // Correct scope on GitHub Pages subpath (/neardriver/) and Home Screen app,
+  // even if the URL has no trailing slash or ends in index.html.
+  let path=location.pathname;
+  if(/\.html?$/i.test(path))path=path.replace(/[^/]*$/,"");
+  else if(!path.endsWith("/"))path+="/";
+  return path;
+}
+function registerServiceWorker(){
+  const base=appBasePath();
+  return navigator.serviceWorker.register(base+"sw.js",{scope:base});
+}
+function stageError(stage,message,cause){
+  const e=new Error(message);e.stage=stage;
+  if(cause&&(cause.message||cause.name))e.serverMessage=String(cause.message||cause.name);
+  return e;
+}
+async function fetchPushConfig(){
+  let last=null;
+  for(let attempt=0;attempt<2;attempt++){
+    try{
+      const r=await fetch(SB_URL+"/functions/v1/push-alerts?action=config",{headers:{apikey:SB_KEY}});
+      if(!r.ok)throw new Error("config HTTP "+r.status);
+      const cfg=await r.json();
+      if(!cfg||!cfg.publicKey)throw new Error("no public key in config");
+      return cfg;
+    }catch(e){last=e;if(attempt===0)await new Promise(r=>setTimeout(r,800));}
+  }
+  throw stageError("config","not-configured",last);
+}
+function keyBytesEqual(a,b){
+  if(!a||!b||a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++)if(a[i]!==b[i])return false;
+  return true;
+}
+async function subscribePush(reg,appKey){
   let sub=await reg.pushManager.getSubscription();
-  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(cfg.publicKey)});
+  if(sub&&sub.options&&sub.options.applicationServerKey){
+    const existing=new Uint8Array(sub.options.applicationServerKey);
+    if(!keyBytesEqual(existing,appKey)){
+      await sub.unsubscribe().catch(()=>{});
+      sub=null;
+    }
+  }
+  if(sub)return sub;
+  try{
+    return await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});
+  }catch(e){
+    // Stale subscription under a different key: drop it and resubscribe once.
+    if(e&&(e.name==="InvalidStateError"||/different applicationServerKey|already exists/i.test(e.message||""))){
+      const stale=await reg.pushManager.getSubscription().catch(()=>null);
+      if(stale)await stale.unsubscribe().catch(()=>{});
+      return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:appKey});
+    }
+    throw e;
+  }
+}
+async function ensurePushSubscription(){
+  const cfg=await fetchPushConfig();
+  const appKey=urlB64ToUint8(cfg.publicKey);
+  let reg;
+  try{reg=await registerServiceWorker();}
+  catch(e){throw stageError("service-worker","service worker registration failed",e);}
+  // Wait briefly for activation; never hang forever on serviceWorker.ready.
+  await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,5000))]).catch(()=>{});
+  let sub=null,lastSubError=null;
+  for(let attempt=0;attempt<2&&!sub;attempt++){
+    try{sub=await subscribePush(reg,appKey);}
+    catch(e){lastSubError=e;if(attempt===0)await new Promise(r=>setTimeout(r,800));}
+  }
+  if(!sub)throw stageError("subscribe","push subscription failed",lastSubError);
   const j=sub.toJSON();
-  const {error}=await sb.rpc("save_push_subscription",
-    {p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_user_agent:navigator.userAgent});
-  if(error)throw error;
-  return sub;
+  if(!j.endpoint||!j.keys||!j.keys.p256dh||!j.keys.auth)
+    throw stageError("subscribe","push subscription incomplete");
+  let lastSaveError=null;
+  for(let attempt=0;attempt<2;attempt++){
+    const {error}=await sb.rpc("save_push_subscription",
+      {p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_user_agent:navigator.userAgent});
+    if(!error)return sub;
+    lastSaveError=error;
+    if(attempt===0)await new Promise(r=>setTimeout(r,800));
+  }
+  throw stageError("save-subscription","saving push subscription failed",lastSaveError);
 }
 function currentPosition(){
   if(myPos)return Promise.resolve(myPos);
@@ -1514,7 +2440,9 @@ function currentPosition(){
       ()=>reject(new Error("no-location")),{enableHighAccuracy:true,timeout:12000});
   });
 }
+let alertsEnabling=false;
 async function enableAlerts(){
+  if(alertsEnabling)return;
   if(!user){show("auth");toast("Login or register first to turn on alerts.");return;}
   if(!pushSupported()){
     toast(isIOS()&&!isStandalone()
@@ -1522,30 +2450,57 @@ async function enableAlerts(){
       :"This browser cannot do notifications. Open RoadMate from your Home Screen app instead.");
     return;
   }
-  const perm=await Notification.requestPermission();
-  if(perm!=="granted"){toast("Notifications are blocked. Allow notifications for RoadMate in your phone settings, then try again.");return;}
-  let pos;
-  try{pos=await currentPosition();}
-  catch(e){toast("RoadMate needs your location once to know your nearby area. Allow location, then try again.");return;}
-  try{await ensurePushSubscription();}
-  catch(e){
-    toast(e&&e.message==="not-configured"
-      ?"Alerts are not switched on in the backend yet. Try again after setup is finished."
-      :"Could not set up notifications on this phone. Check your connection and try again.");
-    return;
+  alertsEnabling=true;
+  const btn=$("#btn-alerts-toggle");
+  if(btn){btn.disabled=true;btn.textContent="Turning on alerts…";}
+  try{
+    if(Notification.permission==="denied"){
+      toast("Notifications are blocked for RoadMate. Allow notifications in your phone settings, then try again.");return;
+    }
+    if(Notification.permission!=="granted"){
+      const perm=await Notification.requestPermission().catch(()=>Notification.permission);
+      if(perm!=="granted"){toast("Notifications were not allowed. Tap Turn on alerts and choose Allow, or allow notifications in your phone settings.");return;}
+    }
+    let pos;
+    try{pos=await currentPosition();}
+    catch(e){toast("RoadMate needs your location once to know your nearby area. Allow location for RoadMate, then try again.");return;}
+    try{await ensurePushSubscription();}
+    catch(e){
+      const detail=e&&e.serverMessage?" ("+e.serverMessage+")":"";
+      toast(e&&e.stage==="config"
+        ?"Alerts backend did not answer its setup check. Try again in a minute."+detail
+        :e&&e.stage==="service-worker"
+        ?"RoadMate could not start its background worker on this phone. Close and reopen the Home Screen app, then try again."+detail
+        :e&&e.stage==="save-subscription"
+        ?"Notifications are allowed, but saving this phone for alerts failed. Try again."+detail
+        :"Notifications are allowed, but this phone could not subscribe for push. Close and reopen the Home Screen app, then try again."+detail);
+      return;
+    }
+    const a=approx(pos);
+    let row=null,lastShiftError=null;
+    for(let attempt=0;attempt<2&&!row;attempt++){
+      const {data,error}=await sb.rpc("set_alert_shift",
+        {p_active:true,p_lat:a[0],p_lng:a[1],p_radius_km:ALERT_RADIUS_KM,p_hours:SHIFT_HOURS});
+      row=Array.isArray(data)?data[0]:data;
+      if(error||!row){lastShiftError=error;row=null;if(attempt===0)await new Promise(r=>setTimeout(r,800));}
+    }
+    if(!row){
+      toast("Notifications are set up, but starting your alert shift failed. Try again."
+        +(lastShiftError&&lastShiftError.message?" ("+lastShiftError.message+")":""));
+      return;
+    }
+    alertShift={active:true,expires_at:row.expires_at,paused_until:row.paused_until||null};alertAreaAt=Date.now();
+    renderAlerts();
+    toast("Alerts are on for "+SHIFT_HOURS+" hours. You can close the app now.");
+  }finally{
+    alertsEnabling=false;
+    if(btn)btn.disabled=false;
+    renderAlerts();
   }
-  const a=approx(pos);
-  const {data,error}=await sb.rpc("set_alert_shift",
-    {p_active:true,p_lat:a[0],p_lng:a[1],p_radius_km:ALERT_RADIUS_KM,p_hours:SHIFT_HOURS});
-  const row=Array.isArray(data)?data[0]:data;
-  if(error||!row){toast("Could not turn alerts on. Check your connection and try again.");return;}
-  alertShift={active:true,expires_at:row.expires_at,paused_until:row.paused_until||null};alertAreaAt=Date.now();
-  renderAlerts();
-  toast("Alerts are on for "+SHIFT_HOURS+" hours. You can close the app now.");
 }
 async function disableAlerts(silent){
   try{
-    const reg=await navigator.serviceWorker.getRegistration();
+    const reg=await navigator.serviceWorker.getRegistration(appBasePath());
     const sub=reg?await reg.pushManager.getSubscription():null;
     if(sub){
       if(sb&&user)await sb.rpc("delete_push_subscription",{p_endpoint:sub.endpoint});
@@ -1615,9 +2570,23 @@ $("#btn-alerts-test").addEventListener("click",async()=>{
   if(error||!data||!data.sent)toast("Test did not go through. Alerts backend may not be finished yet.");
   else toast("Test sent. It should appear on this phone in a few seconds.");
 });
+function openAlertsPanel(){
+  const sec=$("#alerts-section"),body=$("#alerts-panel-body");
+  if(sec&&body)body.appendChild(sec);
+  alertsPanelOpen=true;renderAlerts();
+  openSheet("sheet-alerts");
+}
+function closeAlertsPanel(){
+  const sec=$("#alerts-section"),slot=$("#alerts-home-slot");
+  if(sec&&slot)slot.after(sec);
+  alertsPanelOpen=false;
+  $("#sheet-alerts").classList.add("hidden");
+  renderAlerts();
+}
+$("#btn-close-alerts").addEventListener("click",closeAlertsPanel);
 $("#drawer-alerts").addEventListener("click",()=>{
   closeDrawer();document.body.classList.remove("map-full");show("home");
-  setTimeout(()=>{const el=$("#alerts-section");if(el)el.scrollIntoView({behavior:"smooth",block:"start"});},80);
+  openAlertsPanel();
 });
 
 /* ---------- Polling / restore ---------- */
@@ -1635,13 +2604,13 @@ async function pollActive(){
   }else if(["resolved","cancelled","expired"].includes(data.status)){
     const other=otherProfile,helpType=data.help_type,closedId=data.id;
     rememberClosed(closedId);
-    clearActiveRequest(); // button red, pulse stops, exact marker + chat cleared
+    clearActiveRequest(); // button resets to sea-green, pulse stops, exact marker + chat cleared
     toast(data.status==="resolved"?"Resolved — thank you.":"Request "+data.status+".");
     if(data.status==="resolved"&&other)showRatingPrompt(closedId,other.first_name,helpType);
   }else{setNeedHelpButton();if(data.status==="accepted")startLiveLocation();}
 }
 async function restoreActiveRequest(){
-  setNeedHelpButton(); // default red "I need help" until a genuinely live request is proven
+  setNeedHelpButton(); // default sea-green "I need help" until a genuinely live request is proven
   if(!sb||!user)return;
   await retryPendingCloses();
   const cutoff=new Date(Date.now()-30*60*1000).toISOString();
@@ -1732,6 +2701,7 @@ function startTripViewer(token){
 (async()=>{
   const q=new URLSearchParams(location.search);
   try{
+    if(q.get("view")==="call"){pendingCallView=true;}
     if(q.get("view")==="offers"){
       pendingOffers=true;
       const act=q.get("action"),rid=q.get("request");
@@ -1741,6 +2711,9 @@ function startTripViewer(token){
   if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",async e=>{
     if(e.data&&e.data.type==="push-resubscribe"&&user&&alertShift.active){
       ensurePushSubscription().catch(()=>{});
+    }
+    if(e.data&&e.data.type==="incoming-call"&&user){
+      show("home");pollCallSignals();
     }
     if(e.data&&e.data.type==="notification-action"&&user){
       show("home");await setLive(true,true);
@@ -1757,7 +2730,7 @@ function startTripViewer(token){
   sb.auth.onAuthStateChange(async(event,session)=>{
     if(event==="SIGNED_IN"&&session&&!user){user=session.user;await enterApp();}
   });
-  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if("serviceWorker" in navigator)registerServiceWorker().catch(()=>{});
 })();
 </script>
 </body>
