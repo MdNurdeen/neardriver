@@ -430,7 +430,7 @@ body.map-full #btn-recenter{display:flex}
     <button type="button" data-stars="4" aria-label="4 stars">★</button>
     <button type="button" data-stars="5" aria-label="5 stars">★</button>
   </div>
-  <button class="btn2" id="btn-rating-skip" type="button">Skip</button>
+  <button class="btn2" id="btn-rating-skip" type="button">Skip — don't ask again</button>
 </div>
 
 <div id="sheet-call-incoming" class="sheet call-sheet hidden" role="alertdialog" aria-label="Incoming call">
@@ -740,7 +740,7 @@ function show(view){
   if(view==="history")loadHistory();
 }
 function openSheet(id){$("#"+id).classList.remove("hidden");}
-function closeSheets(){const ap=$("#sheet-alerts");if(ap&&!ap.classList.contains("hidden")&&typeof closeAlertsPanel==="function")closeAlertsPanel();$$(".sheet").forEach(s=>{if(!s.classList.contains("call-sheet"))s.classList.add("hidden");});}
+function closeSheets(){const ap=$("#sheet-alerts");if(ap&&!ap.classList.contains("hidden")&&typeof closeAlertsPanel==="function")closeAlertsPanel();try{const rs=$("#sheet-rating");if(rs&&!rs.classList.contains("hidden")&&ratingFor){dismissRating(ratingFor);ratingFor=null;}}catch(e){}$$(".sheet").forEach(s=>{if(!s.classList.contains("call-sheet"))s.classList.add("hidden");});}
 $$("[data-close]").forEach(b=>b.addEventListener("click",closeSheets));
 document.addEventListener("click",e=>{
   const open=$$(".sheet:not(.hidden)");
@@ -931,7 +931,7 @@ function clearLocalAccountState(){
     const drop=[];
     for(let i=0;i<localStorage.length;i++){
       const k=localStorage.key(i);if(!k)continue;
-      if(k.startsWith("rm_")||(k.startsWith("sb-")&&k.endsWith("-auth-token")))drop.push(k);
+      if((k.startsWith("rm_")&&!k.startsWith("rm_rating_done_")&&!k.startsWith("rm_rating_skipped_"))||(k.startsWith("sb-")&&k.endsWith("-auth-token")))drop.push(k);
     }
     drop.forEach(k=>localStorage.removeItem(k));
   }catch(e){}
@@ -1700,11 +1700,38 @@ async function retryPendingCloses(){
   for(const x of a){ if(!(await pushCloseToDb(x.id,x.status).catch(()=>false)))left.push(x); }
   try{localStorage.setItem("rm_pending_closes",JSON.stringify(left));}catch(e){}
 }
-let ratingFor=null,ratingPromptedFor=null;
+let ratingFor=null,ratingOwnerId=null;
+const ratingPromptedIds=new Set(); // shown this session, never re-open by poll/restore
+function ratingDoneKey(uid){const id=uid||(user&&user.id)||ratingOwnerId;return id?("rm_rating_done_"+id):null;}
+function ratingDoneIds(uid){
+  const k=ratingDoneKey(uid);if(!k)return [];
+  try{const a=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(a)?a:[];}catch(e){return [];}
+}
+function ratingIsDone(requestId){
+  if(!requestId)return true;
+  if(ratingPromptedIds.has(requestId))return true;
+  if(ratingDoneIds().includes(requestId))return true;
+  try{if(localStorage.getItem("rm_rating_skipped_"+requestId))return true;}catch(e){}
+  return false;
+}
+function markRatingDone(requestId){
+  if(!requestId)return;
+  ratingPromptedIds.add(requestId);
+  const k=ratingDoneKey();if(!k)return;
+  try{
+    const a=ratingDoneIds(k.slice("rm_rating_done_".length)).filter(x=>x!==requestId);a.push(requestId);
+    localStorage.setItem(k,JSON.stringify(a.slice(-200)));
+  }catch(e){}
+}
+function dismissRating(requestId){
+  // Skip/dismiss: persist locally at once (works even before the v23 SQL
+  // is applied), then tell the server so other devices stop asking too.
+  markRatingDone(requestId);
+  if(sb&&requestId)sb.rpc("dismiss_rating",{p_request:requestId}).then(()=>{},()=>{});
+}
 function showRatingPrompt(requestId,otherName,helpType){
-  if(!requestId||ratingPromptedFor===requestId)return;
-  try{if(localStorage.getItem("rm_rating_skipped_"+requestId))return;}catch(e){}
-  ratingPromptedFor=requestId;ratingFor=requestId;
+  if(!requestId||ratingIsDone(requestId))return;
+  ratingPromptedIds.add(requestId);ratingFor=requestId;ratingOwnerId=user?user.id:null;
   $("#rating-title").textContent="Rate "+(otherName||"your driver");
   $("#rating-sub").textContent="How was the "+(helpType||"help")+"? Tap a star — it goes on their profile.";
   $$("#rating-stars button").forEach(b=>b.classList.remove("sel"));
@@ -1718,18 +1745,28 @@ $$("#rating-stars button").forEach(b=>b.addEventListener("click",async()=>{
   if(error){toast("Rating could not be saved yet. You can skip for now.");return;}
   const row=Array.isArray(data)?data[0]:data;
   toast(row&&row.inserted===false?"You already rated this request.":"Thanks — rating saved.");
+  markRatingDone(ratingFor);
   ratingFor=null;$("#sheet-rating").classList.add("hidden");
 }));
 $("#btn-rating-skip").addEventListener("click",()=>{
-  if(ratingFor){try{localStorage.setItem("rm_rating_skipped_"+ratingFor,"1");}catch(e){}}
+  if(ratingFor)dismissRating(ratingFor);
   ratingFor=null;$("#sheet-rating").classList.add("hidden");
 });
 async function checkPendingRating(){
   if(activeRequest||!sb||!user)return;
-  const {data,error}=await sb.rpc("pending_rating");
-  if(error)return;
-  const row=Array.isArray(data)?data[0]:data;
-  if(row&&row.request_id)showRatingPrompt(row.request_id,row.other_name,row.help_type);
+  for(let i=0;i<5;i++){
+    const {data,error}=await sb.rpc("pending_rating");
+    if(error)return;
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row||!row.request_id)return;
+    if(!ratingIsDone(row.request_id)){showRatingPrompt(row.request_id,row.other_name,row.help_type);return;}
+    // Already submitted/skipped on this phone: sync dismissal to the
+    // server, then ask for the next pending one. If the v23 SQL is not
+    // applied yet the RPC errors and we stop — local record still
+    // prevents the sheet from ever reappearing here.
+    const res=await sb.rpc("dismiss_rating",{p_request:row.request_id}).then(r=>r,()=>null);
+    if(!res||res.error)return;
+  }
 }
 async function closeRequest(status,msg){
   if(!activeRequest)return;
