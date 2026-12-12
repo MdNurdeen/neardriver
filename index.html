@@ -850,6 +850,13 @@ setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").len
 // Stay live after refresh
 (function(){const t=document.getElementById("toggle-avail");if(t)t.addEventListener("change",()=>localStorage.setItem("nd_live",t.checked?"1":"0"));
 if(localStorage.getItem("nd_live")==="1")setTimeout(()=>{if(t&&!t.checked&&sbUser){t.checked=true;t.dispatchEvent(new Event("change"));}},1500);})();
+
+// Continuous offer sound until ignored/accepted
+(function(){let timer=null,ctx=null;function beep(){try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ctx.destination);o.start();o.stop(ctx.currentTime+.35);}catch(e){}}
+setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;if(n&&!timer){beep();if(navigator.vibrate)navigator.vibrate([200,100,200]);timer=setInterval(beep,2000);}if(!n&&timer){clearInterval(timer);timer=null;}},3000);})();
+
+// Offers never below Call 911 on home
+(function(){const o=document.getElementById("open-requests");if(o)o.style.display="none";})();
 </script>
 </body>
 </html>
