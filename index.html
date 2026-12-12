@@ -73,12 +73,13 @@ body.map-full #golive-wrap{display:flex}
 #btn-golive{pointer-events:auto;border-radius:999px;background:var(--lemon);color:#000;font-size:16px;font-weight:900;letter-spacing:.4px;padding:16px 40px;box-shadow:0 4px 16px rgba(0,0,0,.28)}
 #btn-golive.live{background:var(--red);color:#fff}
 #btn-enable-sound{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:3000;border-radius:999px;background:var(--lemon);color:#000;font-size:15px;font-weight:900;padding:12px 22px;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
-#btn-recenter{display:none;position:fixed;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.22);align-items:center;justify-content:center;padding:0;color:#80868b}
+#btn-recenter{display:none;position:fixed;right:16px;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(0,0,0,.22);align-items:center;justify-content:center;padding:0;color:#80868b}
 body.map-full #btn-recenter{display:flex}
-#btn-recenter svg{width:24px;height:24px}
+#btn-recenter svg{width:26px;height:26px}
 #btn-recenter .ring{fill:none;stroke:currentColor;stroke-width:1.6}
 #btn-recenter .dot{fill:currentColor}
-#btn-recenter.in-view{color:#1a73e8}
+#btn-recenter.in-view{color:var(--dark)}
+#btn-recenter.in-view .dot{fill:var(--lemon);stroke:var(--dark);stroke-width:.8}
 #drawer{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);background:#fff;color:var(--ink);z-index:1200;padding:18px;overflow-y:auto;box-shadow:4px 0 24px rgba(0,0,0,.25)}
 .drawer-head{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:14px}
 .drawer-head button{background:none;font-size:18px;color:var(--ink)}
@@ -112,7 +113,7 @@ body.map-full #btn-recenter{display:flex}
 .driver-pin:after{content:'';position:absolute;right:-2px;top:-2px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid #fff}
 .driver-pin svg{width:22px;height:22px}
 .driver-pin-label{background:var(--ink);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;text-align:center;margin-top:2px;white-space:nowrap}
-.me-pin{width:46px;height:46px;border-radius:50%;background:var(--lemon);border:3px solid #1a73e8;display:grid;place-items:center;font-weight:900;font-size:11px;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.me-pin{width:46px;height:46px;border-radius:50%;background:var(--lemon);border:3px solid var(--dark);display:grid;place-items:center;font-weight:900;font-size:11px;color:#000;box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .me-pin.need{border-color:var(--red);animation:pulse 1.1s ease-out infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(225,25,0,.55)}100%{box-shadow:0 0 0 26px rgba(225,25,0,0)}}
 #chat-box{position:fixed;inset:0;z-index:3000;background:var(--bg);padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
@@ -577,7 +578,7 @@ const HALIFAX=[44.6488,-63.5752];
 const SB_URL="https://wyljntcvemegfogokwbi.supabase.co";
 const SB_KEY="sb_publishable_BCrY1y03auKd904Gxz9KdA_S2xg8pc4";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
-const APP_VERSION="v26"; /* bump with sw.js CACHE every publish */
+const APP_VERSION="v27"; /* bump with sw.js CACHE every publish */
 $$(".app-version").forEach(el=>el.textContent=APP_VERSION);
 const TERMS_VERSION="v1-2026-12-12";
 const HELP_TYPES=["General help","Jump start","Flat tire","Out of fuel","Accident witness","Unsafe passenger","Need a tow","Translation help","Other"];
@@ -1396,7 +1397,7 @@ async function fetchNearby(radiusKm){
   if(!ids.length)return[];
   const {data:profs}=await sb.from("profiles").select("id,first_name,platform,help_offered,rating,helps_given,photo_data").in("id",ids);
   const byId={};(profs||[]).forEach(p=>byId[p.id]=p);
-  return pres.filter(p=>!hiddenDrivers.has(p.driver_id)).map(p=>({profile:byId[p.driver_id]||{first_name:"Driver"},pos:[p.approx_lat,p.approx_lng],km:distKm(myPos,[p.approx_lat,p.approx_lng])}))
+  return pres.filter(p=>!hiddenDrivers.has(p.driver_id)).map(p=>({driver_id:p.driver_id,profile:byId[p.driver_id]||{first_name:"Driver"},pos:[p.approx_lat,p.approx_lng],km:distKm(myPos,[p.approx_lat,p.approx_lng])}))
     .filter(d=>d.km<=radiusKm).sort((a,b)=>a.km-b.km);
 }
 async function renderNearby(radiusKm){
@@ -1411,7 +1412,9 @@ async function renderNearby(radiusKm){
 function drawDriverPins(rows){
   if(!map)return;
   driverLayers.forEach(l=>map.removeLayer(l));driverLayers=[];
-  rows.forEach(d=>{
+  /* Matched driver already has exact live marker; skip their approx nearby pin or they appear twice. */
+  const matchedId=(activeRequest&&activeRequest.status==="accepted")?otherDriverId():null;
+  rows.filter(d=>d.driver_id!==matchedId).forEach(d=>{
     const icon=L.divIcon({className:"",iconSize:[64,58],iconAnchor:[32,44],
       html:`<div style="display:flex;flex-direction:column;align-items:center"><div class="driver-pin">${carSvg()}</div><div class="driver-pin-label">${esc(d.profile.first_name)}</div></div>`});
     const m=L.marker(d.pos,{icon}).addTo(map);
