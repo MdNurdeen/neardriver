@@ -841,6 +841,11 @@ const t=[...document.querySelectorAll("button")].find(x=>x.textContent.includes(
 // Menu offers count + radius
 (function(){const o=document.getElementById("drawer-offers");setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;if(o)o.textContent="Offers"+(n?" ("+n+")":"");},3000);
 const d=document.getElementById("drawer-drivers");if(d)d.onclick=()=>{document.getElementById("drawer").classList.add("hidden");if(map)map.setZoom(11);};})();
+
+// Offers button on map
+(function(){const b=document.createElement("button");b.id="btn-offers-map";b.textContent="Offers";b.style.cssText="position:fixed;left:14px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:900;background:#fff;border:1px solid #dbe0dd;border-radius:999px;padding:10px 16px;font-weight:800";document.body.appendChild(b);
+b.onclick=()=>{document.getElementById("btn-menu")?.click();setTimeout(()=>document.getElementById("drawer-offers")?.click(),100);};
+setInterval(()=>{const n=document.querySelectorAll("#open-requests .driver").length;b.textContent="Offers"+(n?" ("+n+")":"");},3000);})();
 </script>
 </body>
 </html>
